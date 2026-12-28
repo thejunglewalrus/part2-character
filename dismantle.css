@@ -1,0 +1,133 @@
+/* Ten-column receiving tray and the same live inventory used by the forge. */
+.packTools .salLaunch{flex:0 0 auto;max-width:none;padding:4px 7px;min-height:28px;gap:5px;border:1px solid #866645;color:#f5d3a1;font-size:14px;background:linear-gradient(#473929,#29231e);box-shadow:inset 0 0 0 1px #1a1510}
+.packTools .salLaunch svg{width:17px;height:17px}
+.packTools .salLaunch:hover,.salSingle:hover,.toSalvage:hover{filter:brightness(1.35)}
+.salSingle{display:flex;min-height:37px;width:100%;background:#32251c;color:#e4bd89;border-top:1px solid #6e5037}
+.salBagLabel{font-size:14px;color:#cfbdac;white-space:nowrap}
+.dismantleWindow{width:min(1050px,calc(100% - 22px));background:#0c0e14}
+.dismantleWindow #content{padding:0}
+.dismantleWindow>.titlebar{height:45px}
+.salSurface{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.salSide{padding:8px 17px 10px;min-width:0;background:radial-gradient(ellipse at 45% 0%,#282733,#11151b 46%,#0b0d13)}
+.salHeading,.salActions,.salGrades,.salGain,.tuneStock,.tuneCost{display:flex;align-items:center}
+.salHeading{height:32px;gap:8px;color:var(--gold)}
+.salHeading svg{color:#f0bc79}
+.salHeading h3,.salSide h4{margin:0;font:550 18px var(--serif);color:#f1d8ae}
+.salHeading>b{margin-left:auto;white-space:nowrap}
+.salSide h4{font-size:16px;margin:6px 0 4px}
+#content .salHelp{font-size:13px;color:#b7b6bb;line-height:1.3;margin:4px 0 6px}
+#content .salGuide{margin:14px 0;color:#e0d5c2}
+#content .salWarning{color:#ffc17d;padding:8px 10px;margin:7px 0;background:#382117;border-left:2px solid #d79757;font-size:14px}
+.salTray{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;padding:3px;background:#0b0c10;border:1px solid #4f483d;box-shadow:0 0 0 2px #08090d}
+.salTray>button,.salTray>i{min-width:0;position:relative;aspect-ratio:1;background:#050609;box-shadow:inset 0 0 0 1px #25252a}
+.salTray .icon{position:absolute;inset:0;width:100%;height:100%;box-shadow:none}
+.salTray b{font-size:12px;position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#08080bcf);text-shadow:0 0 3px black}
+.salTray button:hover:after{content:"×";position:absolute;inset:0;display:grid;place-items:center;background:#3208059c;border:1px solid #d7836f;font-size:23px}
+.salGrades{gap:4px;margin-top:12px}
+.salGrades button{flex:1;min-height:34px;color:var(--tone);font-size:13px;font-weight:600;line-height:1.05;background:linear-gradient(var(--lo),color-mix(in srgb,var(--hi),#101117 51%));border:1px solid color-mix(in srgb,var(--tone),#111318 63%);text-shadow:0 1px 4px #000}
+.salGrades .g1{flex:1.5}
+.salGrades button:hover{border-color:var(--tone);filter:brightness(1.26)}
+.salResults{border:1px solid #484139;background:linear-gradient(110deg,#1e1b1d,#101217);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:4px}
+.salResults>span{grid-column:1/-1;color:#c2bfbc;margin:7px;font-size:14px}
+.salGain{gap:8px;font-size:13px;color:#e8ded1;padding:4px 5px}
+.salGain strong{margin-left:auto;color:#a8ea99;font-size:16px}
+.salGain img,.salCoin{width:31px;height:31px;object-fit:contain;flex-shrink:0;background:linear-gradient(140deg,#53452e,#e4cb92);border:1px solid #b69d73}
+.salCoin{display:grid;place-items:center;border-radius:50%;background:radial-gradient(ellipse at 37% 27%,#fff,#ced1d2 40%,#696868 87%);border:2px ridge silver;font:700 18px var(--serif);color:#686869}
+.salGain small{display:block;color:#b6b7c1;font-size:12px}
+.salGain:has(button),.salGain:only-child{grid-column:1/-1}
+.salGain button{font-size:13px;min-height:33px;padding:6px 10px}
+.salMessage{color:#dec6a3;font-size:13px;min-height:27px;display:flex;align-items:center}
+.salActions{justify-content:flex-end;gap:8px;margin-top:6px}
+.salActions button{min-width:116px}
+.salSurface #playerBag{border-left:1px solid #554839}
+.salBlocked{filter:brightness(.67)}
+.salSide.paidOut .salHeading{position:relative;isolation:isolate}
+.salSide.paidOut .salHeading:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at center,#b6ebffbf,#477edc61 25%,transparent 68%);animation:salvageLight .52s ease-out forwards}
+@keyframes salvageLight{from{transform:scale(.12,1.25);opacity:1}to{transform:scale(1,.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.salSide.paidOut .salHeading:before{display:none}}
+@media(min-width:761px){.dismantleWindow #playerBag #bagGrid{height:clamp(286px,calc(100dvh - 400px),560px)}}
+#bagGrid .bagItem.salPicked{filter:brightness(.57) grayscale(.75);border-color:#e0c386;box-shadow:0 0 0 1px #e9cf97}
+#bagGrid .bagItem.salPicked:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:24px;text-shadow:0 0 4px black,0 1px 3px #000}
+.salSurface .packButtons>span{font-size:14px;color:var(--dim)}
+.tuneCost,.tuneStock{flex-direction:column;justify-content:center}
+.tuneCost{background:linear-gradient(143deg,#342118de,#111015ed);border:2px ridge #b1733f;gap:6px;color:#ddd1c6;padding:6px 3px;font-size:13px}
+.tuneStock{gap:4px}
+.tuneStock img{width:41px;height:41px;background:linear-gradient(135deg,#493e2f,#efcd8b);border:1px solid #9e845e;box-shadow:0 0 0 2px #130f0f}
+.tuneStock strong{font-size:15px}
+.tuneFee{color:var(--gold)}
+.tuneFee small{display:block;color:#ddd1c6;font-size:12px;line-height:1.1}
+.toSalvage{border:1px solid #9c7b50;box-shadow:inset 0 0 0 1px #15110d;background:linear-gradient(#604729,#362719);color:#ffe1b4;min-height:29px;padding:4px 9px}
+.tuneHelp{font-size:13px;color:#d4c7bf;padding:3px 5px;background:#0f0b0dae}
+.refineEntry button:disabled{opacity:.35}
+@media(max-height:800px) and (min-width:761px){
+  .dismantleWindow{width:min(935px,calc(100% - 22px))}
+  .salSide{padding:9px 13px}
+  .salHeading{height:28px}
+  .salGrades{margin-top:7px}
+  .salSide h4{margin:6px 0}
+  .salActions{margin-top:3px}
+  .salTray{gap:2px}
+}
+@media(min-width:761px) and (max-width:920px){
+  .salGrades button{font-size:11px}
+  .salGain{font-size:12px;gap:4px}
+  .salGain img,.salCoin{height:24px;width:24px}
+}
+@media(max-width:760px){
+  .growth.refine:has(.ancientBox) .vCrest{height:73px}
+  .growth.refine:has(.ancientBox) .itemNest{--size:45px}
+  .growth.refine .ancientBox{margin-block:3px}
+  .refineEntry{height:40px}
+  .refineEntry button{width:44px;height:36px;--hit:-4px 0px}
+  .lockedLine{height:30px}
+  .growth.refine:has(.ancientBox) .feedRow{padding-block:4px}
+  .growth.refine:has(.ancientBox) .forgeMessage{padding-top:2px;font-size:13px}
+  .growth.refine:has(.ancientBox) .vNote{margin-bottom:1px}
+  .dismantleWindow{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}
+  .dismantleWindow>.titlebar{height:44px}
+  .salSurface{grid-template-columns:minmax(0,1fr)}
+  .salSide{padding:6px 9px 9px}
+  .salHeading{height:27px;font-size:13px}
+  .salHeading h3,.salSide h4{font-size:15px}
+  #content .salHelp{font-size:12px;margin:4px 0 6px}
+  .salTray{gap:2px;grid-template-columns:repeat(8,minmax(0,1fr));max-height:104px;overflow:auto;scrollbar-width:thin}
+  .salTray b{font-size:10px}
+  .salGrades{gap:3px;margin-top:8px}
+  .salSingle{min-height:44px}
+  .salGrades button{font-size:11px;min-height:44px}
+  .salSide h4{margin:6px 0 4px}
+  .salResults{gap:2px;padding:3px}
+  .salResults>span{font-size:12px;margin:6px}
+  .salGain{font-size:12px;gap:4px;padding:3px}
+  .salGain strong{font-size:14px}
+  .salGain img,.salCoin{width:24px;height:24px}
+  .salGain button{padding:5px 7px;max-width:38%;min-height:34px}
+  .salGain:has(button){min-height:46px}
+  .salMessage{min-height:20px;font-size:12px}
+  .salActions button{min-width:86px;font-size:14px;min-height:44px;padding:6px 12px}
+  .salSurface .packTitle{height:35px}
+  .salSurface #playerBag{border:0;border-top:1px solid #5c5140}
+  .salSurface:has(.salBlocked) #playerBag{display:none}
+  .tuneCost,.tuneStock{flex-direction:row;gap:7px;justify-content:center;font-size:12px}
+  .tuneStock img{width:26px;height:26px}
+  .tuneStock strong{font-size:13px}
+  .toSalvage{min-height:32px;padding:3px 8px}
+  .tuneHelp{font-size:12px}
+}
+@container(max-width:389px){
+  .packTools .salLaunch{font-size:12px;padding:4px 5px}
+  .packTools .salLaunch svg{display:none}
+  .packTools{gap:3px}
+  .packTools button svg{width:16px}
+}
+@media(max-width:360px){
+  .salGrades{display:grid;grid-template-columns:repeat(3,1fr)}
+  .salGrades button{font-size:12px}
+  .tuneCost{flex-wrap:wrap;gap:4px}
+  .tuneStock span{max-width:52px}
+  .salTray{max-height:72px}
+}
+@media(min-width:761px){
+  .salActions{position:sticky;bottom:0;z-index:1;padding:5px 0 3px;margin:0;background:#0b0d13}
+  .salTray{max-height:max(140px,calc(100dvh - 516px));overflow:auto;scrollbar-width:thin}
+}

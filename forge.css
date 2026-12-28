@@ -1,0 +1,299 @@
+/* The desktop vendor at the game's own scale. One unit is one pixel of a
+   1920 x 1080 game frame, and --k scales the finished scene to the window. */
+.workshop:has(.fg){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;background:radial-gradient(ellipse 70% 60% at var(--mid,38%) 46%,#100c14,#060509 74%);box-shadow:none}
+.workshop:has(.fg):before,.workshop:has(.fg):after{display:none}
+.workshop:has(.fg) .titlebar{height:40px;background:linear-gradient(#0d0c10,#08070b);border-top:0;border-bottom:1px solid #241f22}
+.workshop:has(.fg) .titlebar h2{font-size:17px;color:#cdbfa6}
+.workshop:has(.fg) #content{display:flex;justify-content:center;align-items:stretch;gap:10px;height:calc(100dvh - 40px);max-height:none;overflow:hidden;padding:0}
+.fg{display:flex;flex-direction:column;flex:none;width:calc(1180px*var(--k,1));background:none;color:#f1ece3;min-width:0}
+.fgFit{position:relative;flex:none;width:calc(1180px*var(--k,1));height:calc(930px*var(--k,1));margin:auto 0 0}
+.fgStage{position:absolute;inset:0 auto auto 0;width:1180px;height:930px;transform:scale(var(--k,1));transform-origin:0 0;overflow:hidden;font:500 15px/1.25 var(--font);background:none}
+.fgStage:before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/forge/refine.webp) 0 0/1190px 960px no-repeat;mask-image:linear-gradient(90deg,transparent,#000 14px calc(100% - 46px),transparent),linear-gradient(#000 calc(100% - 60px),transparent);mask-composite:intersect}
+.fg.hone .fgStage:before{background-image:url(assets/forge/hone.webp)}
+.fg.magic .fgStage:before{background-image:url(assets/forge/magic.webp)}
+.fgStage button,.fgStage select{font:inherit}
+.fgT{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}
+.fgT.l{transform:translateY(-50%)}
+.fgT.r{transform:translate(-100%,-50%)}
+.fgT small{font-size:.82em}
+.ok{color:#a9dc3a}
+.short,.fgSum.short{color:#d8513f}
+/* tabs */
+.fgTabs button{position:absolute;top:0;width:230px;height:80px;padding:9px 0 0 118px;justify-content:flex-start;color:#a9a296;font:550 20px var(--serif);background:none;z-index:1}
+.fgTabs .s-hone{padding-left:120px}
+.fgTabs .s-magic{padding-left:94px;font-size:18px;letter-spacing:-.2px}
+.fgTabs button[aria-pressed=true]{color:#fff8ea;text-shadow:0 0 12px #ffcf80a8,0 1px 2px #000}
+.fgTabs button:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;mix-blend-mode:screen;transition:opacity .12s}
+.fgTabs .s-refine:before{background:url(assets/forge/tab-refine.webp)}
+.fgTabs .s-hone:before{background:url(assets/forge/tab-hone.webp)}
+.fgTabs .s-magic:before{background:url(assets/forge/tab-magic.webp)}
+.fgTabs button:before{mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
+.fgTabs button[aria-pressed=true]:before{opacity:1}
+.fgTabs button:not([aria-pressed=true]):hover{color:#e9dcc2}
+.fgTabs button:not([aria-pressed=true]):hover:before{opacity:.4}
+.fgElse{position:absolute;top:0;height:80px;padding:32px 0 0 74px;color:#6f6a62;font:550 18px var(--serif)}
+/* left rail */
+.fgPower{position:absolute;left:12px;top:81px;width:350px;height:36px;display:flex;align-items:center;padding:0 47px 0 26px;justify-content:space-between;text-shadow:0 1px 2px #000}
+.fgPower b{font:500 23px var(--serif);color:#fff;font-variant-numeric:lining-nums tabular-nums}
+.fgPower small{font-size:15px}
+.fgHead{font-size:16px;color:#ddd6c7}
+.fgRail{position:static;display:block;padding:0;background:none}
+.fgRail button{position:absolute;left:20px;width:365px;height:72px;padding:0;background:none;border:0;justify-content:flex-start;text-align:left;box-shadow:none}
+.fgRail button:before{content:"";position:absolute;inset:0;background:url(assets/forge/row-on.webp);opacity:0;mask-image:linear-gradient(90deg,#000 62%,transparent)}
+.fgRail button.atMax:before{background-image:url(assets/forge/row-max.webp);opacity:.86}
+.fgRail button:hover:before{opacity:.45}
+.fgRail button.atMax:hover:before{opacity:1}
+.fgRail button[aria-pressed=true]:before{opacity:1}
+.fgNest{position:absolute;left:18px;top:12px;width:50px;height:50px;--size:50px;overflow:hidden}
+.fgNest .icon{width:50px;height:50px;box-shadow:none!important;border:0}
+.fgWho{position:absolute;left:98px;top:14px;display:flex;flex-direction:column;gap:1px;text-shadow:0 1px 2px #000}
+.fgWho small{font-size:14px;color:#f0cf4a;margin:0}
+.fgWho b{font-weight:500;font-size:16px;color:var(--tone,#fff)}
+.hone .fgWho b,.magic .fgWho b{color:#fff}
+.fgRail .atMax .fgWho{top:25px}
+.fgSlot{display:block;width:100%;height:100%;background:url(assets/forge/slots.webp) calc(var(--i)*100%/15) 0/1600% 100% no-repeat}
+/* Piece or slot: a tag that points at the icon, gold for one and teal for the other */
+.stays{--tag:#e0b266;--ink:#ffe2a8;position:absolute;top:50%;right:calc(50% + 46px);transform:translateY(-50%);padding:5px 9px;border:1px solid var(--tag);border-radius:3px;background:#0b090df2;color:#f4ecdf;font:600 15px/1.15 var(--font);text-align:center;text-shadow:0 1px 2px #000}
+:is(.hone,.magic) .stays{--tag:#5fb0a6;--ink:var(--teal)}
+.stays:after{content:"";position:absolute;right:-5px;top:50%;width:8px;height:8px;border:solid var(--tag);border-width:1px 1px 0 0;background:#0b090d;transform:translateY(-50%) rotate(45deg)}
+.stays b{display:block;color:var(--ink);font-weight:700}
+.fg .stays{top:212px;right:516px;padding:6px 14px 7px;font-size:max(20px,calc(13px/var(--k,1)));white-space:nowrap}
+.fg.hone .stays{top:202px}
+.fg.magic .stays{top:157px}
+.fg .stays b{display:inline}
+/* item in its frame */
+.fgIcon{position:absolute;--size:62px;overflow:hidden}
+.fgIcon .icon{width:100%;height:100%;box-shadow:none;border:0}
+.fgName{font:550 19px var(--serif);color:var(--tone)}
+.fgName.white{color:#fff}
+.fgStep{font:500 18px var(--serif);display:flex;align-items:center;gap:4px;font-variant-numeric:lining-nums}
+.fgStep .was{color:#f5d38e}
+.fgStep .now{color:#98da47}
+.fgChev{display:inline-block;width:36px;height:34px;margin:-8px 0;background:url(assets/forge/chevrons.webp)}
+.fgCoin{display:inline-block;width:20px;height:20px;vertical-align:-4px;background:url(assets/forge/coin-gold.webp)}
+.fgCoin.silver{background-image:url(assets/forge/coin-silver.webp)}
+.fgCoinAt{position:absolute;line-height:0}
+.fgLabel{color:#e6e0d4}
+.fgSum{font-variant-numeric:tabular-nums;color:#f4efe6}
+.fgPart{color:#8fa6b8;font-size:16px}
+.fgQ{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:4px;border-radius:50%;background:#1c211d;border:1px solid #3f463f;font:600 13px var(--font);color:#9adf69}
+.fgDim{color:#a9a196;font-size:14px}
+.fgTiny{font-size:13px}
+.fgGold{color:#f0cf8c}
+.fgGreen{color:#8bd23f;font-size:16px}
+.fgBig{font:550 25px var(--serif)}
+/* game buttons */
+.fgBtn{position:absolute;width:230px;height:45px;background:url(assets/forge/btn.webp) center/100% 100%;color:#fcfeff;font-size:16px!important;text-shadow:0 1px 2px #000;z-index:2}
+.fgBtn.gold{background-image:url(assets/forge/btn-gold.webp)}
+.fgBtn:hover:not(:disabled){filter:brightness(1.3)}
+.fgBtn:active:not(:disabled){filter:brightness(.86)}
+.fgBtn:disabled{background-image:url(assets/forge/btn-off.webp);color:#7d7a77;opacity:1}
+.fgSmall{position:absolute;min-height:27px;padding:2px 11px;font-size:13px!important;color:#e8dcc4;background:linear-gradient(#33312f,#1f1d1f);border:1px solid #665746;z-index:2}
+.fgSmall:hover{filter:brightness(1.35)}
+.fgSmall.in{position:static;margin-left:9px}
+.fgWarn{color:#ecd24c;display:flex;align-items:center;z-index:2}
+.fg .forgeMessage{position:absolute;left:385px;width:690px;top:838px;padding:0;margin:0;font-size:15px;color:#ecd24c;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:2}
+.fg .forgeMessage.up{color:#a5e36b}
+.fgStage:has([data-ui=shortage]) .forgeMessage{display:none}
+.fg.magic .forgeMessage{top:744px}
+/* Refine */
+.fgBanks button{position:absolute;top:72px;width:204px;height:70px;padding-top:24px;color:#8f8982;font-size:16px;z-index:1}
+.fgBanks button:nth-child(1){left:525px}
+.fgBanks button:nth-child(2){left:730px}
+.fgBanks button[aria-pressed=true]{color:#fff;background:url(assets/forge/subtab-on.webp)}
+.fgBanks button:hover{color:#f3e2c2}
+.fgLine{position:absolute;background:url(assets/forge/line-open.webp) center/100% 100%}
+.fgLine.tall{background-image:url(assets/forge/line-tall.webp)}
+.fgLine.locked{background-image:url(assets/forge/line-lock.webp)}
+.fgLine.tall.locked{background-image:url(assets/forge/line-tall-lock.webp)}
+.fgEffect{position:absolute;inset:0 56px;display:grid;place-items:center;white-space:nowrap;color:#eceff0;text-shadow:0 1px 2px #000}
+.fgEffect b{font-weight:500}
+.tier-green{color:#9cdd4a}.tier-blue{color:#26a6da}.tier-purple{color:#b963d8}.tier-orange{color:#e09a35}
+.fgEffect .none{color:#8d877f}
+.fg .lineReroll{position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:url(assets/forge/reroll-on.webp) center/48px}
+.fg .lineReroll:hover:not(:disabled){filter:brightness(1.45)}
+.fg .lineReroll:disabled{background:none;opacity:1}
+.playing .fg-lock,.fg.playing .lineReroll{background:none}
+.fgBadge{position:absolute;left:-43px;top:50%;width:38px;height:36px;margin-top:-18px;background:url(assets/forge/badge.webp);box-shadow:0 0 12px #f2b04a59}
+.fgEmber{position:absolute;inset:-1px -12px;background:url(assets/forge/flash-idle.webp) center/100% 100%;mix-blend-mode:screen;animation:fgEmber 2.7s ease-in-out infinite alternate;mask-image:linear-gradient(90deg,transparent 4%,#000 7% 24%,transparent 30% 70%,#000 76% 88%,transparent 91%)}
+@keyframes fgEmber{from{opacity:.78}to{opacity:1}}
+.fgSide{position:absolute;background:url(assets/forge/side.webp) center/100% 100%}
+.fgStone{position:absolute;width:46px;height:46px;border:1px solid #9c855f;background:linear-gradient(135deg,#6d5a3c,#e9cc93)}
+.fgRing{position:absolute;background:url(assets/forge/fx-ring.webp) 0 -1600px/2760px 1920px;mix-blend-mode:screen}
+.fgFeed{position:absolute;display:flex;align-items:center;gap:12px;padding:0 6px;border:0;background:none;font-size:15px}
+.fgFeedArt{--size:38px;width:38px;height:38px;flex:none}
+.fgFeedArt .icon{width:38px;height:38px}
+.fgFeedArt.none{filter:grayscale(1) brightness(.5)}
+.fgFeedName{color:var(--tone);display:flex;flex-direction:column;line-height:1.2;text-shadow:0 1px 2px #000}
+.fgFeedName small{color:#a79f95;font-size:13px}
+.fgFeed b{margin-left:auto;font-weight:500}
+.fgFeed .fgSmall{margin-left:2px}
+/* Honing */
+.fgArtisan{font-size:15px;color:#f3efe8}
+.fgArtisan b{font-weight:500}
+.fgArtisan em{font-style:normal;color:#edc84a}
+.fg .wings{position:static;width:auto;background:none;mask:none;margin:0;aspect-ratio:auto}
+.fgRateName{font:550 19px var(--serif);color:#ffc963}
+.fg .fgRate{pointer-events:none;background:none;inset:auto;display:block}
+.fg .wings strong,.fgRate strong{font:500 46px/1 var(--serif);color:#ffc963;font-variant-numeric:lining-nums}
+.fgRate.boosted strong{color:#ffd700}
+.fgTrial{position:absolute;left:1000px;top:119px;color:#a9a196;font-size:14px;display:flex;align-items:center;gap:7px}
+.fgTrial select{background:#17151b;border:1px solid #544a3f;color:#eee3cd;padding:3px 6px}
+.fgStats{display:flex;gap:26px;font-size:15px;color:#d9cfc0}
+.fgStats b{font-weight:500;color:#fff}
+.fgStats em{font-style:normal;color:#9ee04b}
+.fgMat{position:absolute;width:64px;height:64px;line-height:0}
+.fgMat img{width:64px;height:64px;border-radius:0;box-shadow:none;object-fit:fill}
+.fgCount{font-size:15px;font-variant-numeric:tabular-nums}
+.fgBoost{cursor:pointer}
+.fgBoost input{position:absolute;left:944px;top:667px;width:19px;height:19px;margin:0;z-index:3;accent-color:#c9963f}
+.fgBoost.on .fgMat{border-radius:50%;box-shadow:0 0 0 3px #d8a751,0 0 20px #f0a94c}
+.fgBoost:not(.on) .fgMat{filter:saturate(.55) brightness(.72)}
+.fgBoost:hover .fgMat{filter:brightness(1.2)}
+/* Magick Infusion */
+.fgState{color:#f3e4c0;font-size:16px}
+.fgState em{font-style:normal;color:#98da47;margin-left:6px}
+.fgPhase{color:#eed541;font-size:16px}
+.fgXp{position:absolute;left:583px;top:314px;width:377px;height:15px;background:#171b1f;border:1px solid #4b4a4c;font-size:0}
+.fgXp i{display:block;height:100%;background:linear-gradient(90deg,#de7b02,#fc9a00 38%,#fccc08 78%,#ffd708) 0/375px 100%;transition:none}
+.fgXp small{position:absolute;right:0;top:19px;font-size:13px;color:#a49dab}
+.fgSaved{position:absolute;left:822px;top:141px;width:290px;padding:8px 10px;background:#26262bd9;border:1px solid #3e3c40;font-size:14px;line-height:1.32}
+.fgSaved b{display:block;font-weight:500;color:#f0cf4a}
+.fgSaved span{display:block}
+.fgSaved em{font-style:normal}
+.fgDrum{position:absolute;left:495px;top:392px;width:647px;height:206px}
+.fgFace{position:absolute;inset:0;background:url(assets/forge/drum.webp)}
+.fgCell{position:absolute;display:block;background:none;border:0;min-height:0;margin:0;padding:0;border-radius:0;font-size:16px;--row:0}
+.fgKind,.fgCell>b{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:500;text-shadow:0 1px 2px #000}
+.fgKind{right:270px;color:#fbf2f9}
+.fgCell>b{left:267px}
+.fg .grade-0{color:#e6a432}.fg .grade-1{color:#c067dc}.fg .grade-2{color:#2fb3e6}.fg .grade-3{color:#b2eb47}.fg .grade-4{color:#fcfbfa}
+.fgTeal{position:absolute;top:0;width:230px;height:64px}
+.fgTeal.left{left:5px;background:url(assets/forge/cell-left.webp) center/100% 100%}
+.fgTeal.right{left:236px;background:url(assets/forge/cell-right.webp) center/100% 100%}
+.fgKnob{position:absolute;top:7px;width:52px;height:52px;border-radius:50%;background:url(assets/forge/knob-on.webp)}
+.fgKnob:disabled{background:none;opacity:1}
+.fgKnob:hover:not(:disabled){filter:brightness(1.4)}
+.fg:not(.playing) .fgKnob:hover:not(:disabled):after{content:"";position:absolute;inset:-3px -178px -3px -3px;border:2px solid #f4c273;border-radius:30px 6px 6px 30px;box-shadow:0 0 9px #bd8c43,inset 0 0 9px #8b6013;pointer-events:none}
+.fg:not(.playing) .fgKnob[data-rework=grade]:hover:not(:disabled):after{inset:-3px -3px -3px -178px;border-radius:6px 30px 30px 6px}
+.fgCtrl{position:absolute;left:1032px;top:455px;width:48px;height:46px}
+/* footer under the scene */
+.fg .forgeFooter{flex:none;height:54px;margin:0 0 auto;padding:4px 16px;border:0;background:none;gap:9px}
+.fg .forgeFooter button{min-height:32px;padding:4px 13px;font-size:14px}
+/* the live bag beside it */
+.workshop:has(.fg) #playerBag{flex:0 1 auto;width:clamp(372px,29vw,520px);align-self:center;border:1px solid #3a342e;max-height:calc(100dvh - 52px)}
+.workshop:has(.fg) #playerBag .packBottom{padding-bottom:4px}
+@media(max-width:1109px){.workshop:has(.fg) #playerBag{display:none}}
+/* With the bag closed the scene has the middle to itself, and on a small window
+   its footer reaches past the sides instead of wrapping. */
+.workshop:has(.fg.alone){--mid:50%}
+.fg.alone .forgeFooter{align-self:center;width:max(100%,min(900px,100vw - 20px))}
+/* A press while something plays belongs to the effect. */
+.fg.playing{cursor:default}
+.fg.playing .fgBtn:not(.live){background-image:url(assets/forge/btn-off.webp);color:#7d7a77}
+.fg .fgStage{background:none}
+.fgRail button[aria-pressed=true],.fgRail button:hover{background:none;border:0;box-shadow:none;outline:0;filter:none}
+.fgRail button:focus-visible{outline:2px solid #ffe7a7;outline-offset:-2px}
+.fg .tier-green{color:#9cdd4a}.fg .tier-blue{color:#26a6da}.fg .tier-purple{color:#b963d8}.fg .tier-orange{color:#e09a35}
+.fgElse:last-child{padding-left:100px}
+.fgKnob,.fgBadge,.fgEmber,.fgEffect{transition:none}
+/* Flash: the text is hidden by the orb, then the badge and embers settle in. */
+[data-slab].igniting .fgEffect,[data-slab].igniting>div,[data-slab].igniting .fgEmber{opacity:0}
+[data-slab].igniting{filter:brightness(.55)}
+[data-slab].igniting .fgBadge{opacity:0;animation:fxAppear .75s .93s linear forwards}
+[data-slab].ignited .fgEffect,[data-slab].ignited>div{animation:fxAppear .17s linear}
+[data-slab].ignited .fgEmber{opacity:0;animation:fxAppear .5s .24s linear forwards}
+[data-slab].ignited .fgBadge{animation:fxAppear .65s linear}
+@keyframes fxAppear{from{opacity:0}to{opacity:1}}
+/* Rolling: grey text, panel away, the right cap of the drum in view */
+.rolling .fgFace{clip-path:inset(0 170px 0 0)}
+.rolling .fgRework,.rolling .forgeMessage,.rolling .fgWarn{visibility:hidden}
+.rolling .fgKind,.rolling .fgCell>b{color:#81777d!important}
+.rolling .fgKnob,.reworked .fgKnob{background:none}
+.rolling .fgTeal{filter:saturate(.7) brightness(.6)}
+.reworked .fgBtn{background-image:url(assets/forge/btn.webp)!important;color:#fcfeff!important}
+.reworked .fgBtn.gold{background-image:url(assets/forge/btn-gold.webp)!important}
+.reworking.effect .fgKind,.reworking.grade>b,.reworking.effect .fgTeal.left,.reworking.grade .fgTeal.right{opacity:0}
+.magicLine.reworking.effect>span,.magicLine.reworking.grade>b{opacity:0}
+.fgXp.filling{box-shadow:0 0 7px #ffd66e}
+/* Effect layers */
+.fxFilm{position:absolute;z-index:5;mix-blend-mode:screen;pointer-events:none;max-width:none}
+.fxCurtain{position:absolute;inset:0;z-index:20;background:#000;overflow:hidden;font-family:var(--font);color:#f1ece3}
+.fgStage .fxCurtain{top:80px}
+.fg.playing:has(.fxCurtain) .fgPower{z-index:21;background:linear-gradient(90deg,#d9b48a 0 2px,#7a1f1a 2px,#4d1513 60%,transparent)}
+.fxBox{position:absolute;left:50%;top:0;width:600px;height:850px;transform:translateX(-50%) scale(var(--ov,1));transform-origin:50% 0}
+.fgStage .fxBox{left:730px}
+.fxBox .fgBtn{left:185px;top:792px}
+.fxBox .fxFilm.ring{left:-180px;top:40px;width:960px;height:704px;transition:opacity .16s}
+.fxFilm.gone{opacity:0}
+.fxPrompt{position:absolute;left:-60px;right:-60px;top:707px;text-align:center;font:550 21px var(--serif);text-shadow:0 1px 4px #000;margin:0}
+.fxResult{position:absolute;inset:0;z-index:6;pointer-events:none}
+.fxBox .fgBtn{z-index:8}
+.fxResult>*{position:absolute;left:0;right:0;text-align:center;margin:0}
+.fxResult .fxHalo{left:20px;width:560px;top:10px;height:280px;background:url(assets/forge/result-success.webp);clip-path:inset(47px 222px 104px 222px);animation:fxHalo .05s .83s linear forwards}
+.fxResult.lost .fxHalo{background-image:url(assets/forge/result-fail.webp);animation:fxHaloSlow .45s .53s ease-out forwards}
+@keyframes fxHalo{to{clip-path:inset(0)}}
+@keyframes fxHaloSlow{from{clip-path:inset(47px 222px 104px 222px)}1%{clip-path:inset(20px 180px 60px 180px)}to{clip-path:inset(0)}}
+.fxResult .fxSlot{left:266px;width:68px;height:68px;right:auto;top:87px;animation:fxFly .2s cubic-bezier(.1,.8,.2,1)}
+@keyframes fxFly{from{transform:translateY(var(--fly,236px))}}
+.fxResult .fxName{top:186px;font:550 19px var(--serif);color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000;animation:fxAppear .3s .53s linear backwards}
+.fxResult .fxLevel{top:217px;font:550 21px var(--serif);text-shadow:0 1px 3px #000;animation:fxAppear .3s .53s linear backwards}
+.fxResult .fxTitle{top:315px;font:550 24px var(--serif);color:#fffcea;text-shadow:0 0 14px #ffcf8f,0 1px 2px #3a2210;animation:fxPunch .13s .93s linear backwards}
+.fxResult.lost .fxTitle{color:#d75a53;text-shadow:0 0 12px #a5281f;animation:fxPunch .17s .83s linear backwards}
+@keyframes fxPunch{0%{transform:scale(1.8);opacity:0}1%{transform:scale(1.8);opacity:.2}}
+.fxResult .fxFlare{left:50px;right:auto;width:500px;top:245px;height:170px;background:url(assets/forge/result-flare.webp);mix-blend-mode:screen;animation:fxFlare .15s 1.13s ease-out backwards}
+@keyframes fxFlare{from{transform:scaleX(.1);opacity:0}}
+.fxRows{animation:fxAppear .3s 1.06s linear backwards}
+.fxRow{position:absolute;left:0;right:0;display:grid;grid-template-columns:200px 106px 72px 106px 60px;align-items:center;justify-content:center;font-size:16px;text-align:center}
+.fxRow span{color:#d5dbe2}.fxRow b{font-weight:500}.fxRow i{margin:auto}.fxRow em{color:#c4e514;font-style:normal;font-size:12px}
+.fxResult .fxFoot{top:716px;font-size:16px;line-height:1.5;animation:fxAppear .35s 1.28s linear backwards}
+.fxResult em{font-style:normal;color:#e7c516}
+.fxResult .fxRow em{color:#c4e514}
+.fxResult .fxLost{top:427px;color:#889eb2;font-size:16px;animation:fxAppear .3s 1.03s linear backwards}
+.fxResult .fxEnergy{top:507px;font-size:16px;line-height:1.5;animation:fxAppear .3s 1.03s linear backwards}
+/* Phase and save screens reuse the halo, already burning */
+.fxResult.phase .fxHalo,.fxResult.saved .fxHalo{animation:fxRise .5s ease-out forwards;clip-path:none}
+@keyframes fxRise{from{filter:brightness(.42)}}
+.fxResult.phase .fxSlot,.fxResult.saved .fxSlot{animation:none}
+.fxResult.phase .fxName,.fxResult.saved .fxName,.fxResult.phase .fxRows{animation:none}
+.fxResult .fxPhase{top:262px;display:flex;justify-content:center;gap:10px;align-items:center;font:550 21px var(--serif)}
+.fxResult .fxPhase em{color:#f4c95f}
+.fxResult .fxBase{top:312px;font-size:16px;line-height:1.5}
+.fxResult .fxBoost{top:398px;font:550 18px var(--serif)}
+.fxResult.saved .fxTitle{animation:fxPunch .1s linear}
+.fxResult.saved .fxFlare{animation:fxFlare .2s .1s ease-out backwards}
+.fxResult .fxPlate{left:130px;right:130px;top:432px;padding:0 0 16px;border:1px solid #6a4c36;background:linear-gradient(#2a1d17,#191113 60%,#3d2718);box-shadow:0 0 18px #a2673a4d}
+.fxPlate b{display:block;margin:0 0 12px;padding:6px;background:linear-gradient(90deg,transparent,#5a3a26,transparent);color:#ffe6bb;font:550 16px var(--serif)}
+.fxPlate span{display:flex;justify-content:space-between;padding:5px 26px;font-size:16px}
+.fxResult .grade-0{color:#e6a432}.fxResult .grade-1{color:#c067dc}.fxResult .grade-2{color:#2fb3e6}.fxResult .grade-3{color:#b2eb47}.fxResult .grade-4{color:#fcfbfa}
+.fxCover{position:absolute;z-index:12;background:url(assets/forge/cover.webp) center/100% 100%;color:#f4d394;font-family:var(--serif);font-weight:550;text-shadow:0 1px 3px #000;cursor:pointer}
+.fxCover span{position:absolute;left:0;right:0;top:67%}
+.fxCover:hover{filter:brightness(1.13)}
+.fg.playing .fxCover,.fg.playing .fxBox button,.growth.playing .fxCover,.growth.playing .fxBox button{pointer-events:auto}
+#content .fgProof{font-size:12.5px;color:#9a9087}
+.fgLabel .fgDim{font-size:13px}
+.fgSum.waived{color:#8e887e;text-decoration:line-through}
+.fgSum.waived:before{content:"Free";display:inline-block;margin-right:10px;color:#a9dc3a;text-decoration:none}
+/* On a phone these screens shrink with the panel. Their button and small print
+   would end up tiny and below the window, so both grow and move up. The ring
+   moves up with them, and the piece still flies out of its middle. A laptop
+   window too short for the drawn scene gets the same. */
+@media(max-width:760px),(min-width:1000px){
+  :where(.growth:not(.fg)) .fxBox{--fly:136px}
+  :where(.growth:not(.fg)) .fxBox .fxFilm.ring{top:-60px}
+  :where(.growth:not(.fg)) .fxBox .fgBtn{top:635px;transform:scale(1.65)}
+  :where(.growth:not(.fg)) .fxPrompt{top:565px}
+  :where(.growth:not(.fg)) .fxRow,:where(.growth:not(.fg)) .fxPlate span,:where(.growth:not(.fg)) .fxResult :is(.fxFoot,.fxLost,.fxEnergy,.fxBase){font-size:21px}
+  :where(.growth:not(.fg)) .fxResult .fxEnergy{top:480px}
+  :where(.growth:not(.fg)) .fxResult .fxFoot{top:548px}
+  :where(.growth:not(.fg)) .fxResult .fxPlate{left:60px;right:60px}
+  :where(.growth:not(.fg)) .fxPlate b{margin-bottom:4px;font-size:20px}
+}
+@media(min-width:761px) and (max-width:999px){.fxBox .fgBtn{transform:scale(1.35)}}
+/* On a laptop the button keeps the size of any other, whatever the screen shrinks
+   to, and the cover hides what it would only half cover. */
+@media(min-width:1000px){
+  .growth:not(.fg) .fxBox .fgBtn{transform:scale(calc(1/var(--ov,1)))}
+  .growth:not(.fg) .fxResult .fxBoost{font-size:20px}
+  .growth:not(.fg):has(.fxCover) :is(.magicDrum .material,.rerollKey,.forgeAct){visibility:hidden}
+}

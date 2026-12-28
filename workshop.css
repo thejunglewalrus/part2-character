@@ -1,0 +1,489 @@
+/* Character actions */
+.bagActions,.bagActions button,.breakpoints,.forgeTabs,.subForge,.vTitle,.vProgress,.vPreview,.feedRow,.forgeCost,.forgeBtns,.forgeFooter,.honeSetup,.materialRow,.material,.boost,.magicPhase,.infuseCost,.rerollKey,.lootTabs,.lootRow,.diffChoices,.bagBar,.pager,.bagTitle,.swapRow,.bagFoot,.vendorRow,.captureStats,.dropMini{display:flex;align-items:center}
+.bagActions{gap:7px}
+.bagActions button{height:32px;color:#e8d2ae;font-size:14px;background:linear-gradient(#343038,#1e1b1d);border:1px solid #665746;box-shadow:inset 0 0 0 1px #111118;padding:0 8px}
+.bagActions button:hover,.breakpoints button:hover,.forgeTabs button:hover,.subForge button:hover,.vList button:hover,.lootTabs button:hover,.raidChoices button:hover,.diffChoices button:hover,.offer:hover{background-color:#463e35;color:#ffe3b8;filter:brightness(1.22)}
+.bagActions img{height:28px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 43%,transparent 77%)}
+.bagActions b{color:var(--teal)}
+#lootBtn{color:#f2dfb4;background:linear-gradient(#534331,#2b2118);padding-left:11px}
+#lootBtn svg{width:13px}
+.breakpointLabel{color:var(--dim)}
+.breakpoints{gap:3px}
+.breakpoints button{flex:1;font-size:13px;height:32px;border:1px solid #474750;background:#1e2028;color:#c5c9d1}
+.breakpoints button[aria-pressed=true],.diffChoices button[aria-pressed=true]{border-color:var(--brass);background:linear-gradient(#6a5136,#372a1f);color:#ffdfa8}
+.scenarioInfo:has(.breakpoints) p{min-height:unset}
+.rail .slotText b{font-variant-numeric:tabular-nums}
+.workshop,.bagWindow{width:min(990px,calc(100% - 28px));background:#090c11}
+.workshop #content,.bagWindow #content{padding:0}
+.workshop .titlebar,.bagWindow .titlebar{height:44px}
+.growth{background:#09090f;--shine:#d6b476;--warm:#d8743c;color:var(--white)}
+.growth.magic{--shine:#d99cf1;--warm:#9d5bc8}
+.growth.hone{--shine:#f9cc80;--warm:#bb8a4c}
+.forgeTabs,.lootTabs{height:45px;border-bottom:1px solid #54473a;background:linear-gradient(#101116,#171518);padding:0 15px}
+.forgeTabs button,.lootTabs button,.subForge button{height:100%;padding:0 29px;color:#b6b7bc;font-weight:600;position:relative;border-bottom:2px solid transparent}
+.forgeTabs button[aria-pressed=true],.subForge button[aria-pressed=true],.lootTabs button[aria-pressed=true]{background:radial-gradient(ellipse at bottom,#b48856a6,#88654426 64%,transparent 84%);color:#fff1ce;border-bottom-color:#edc388;text-shadow:0 1px 6px #ffe9a445}
+.forgeTabs svg{width:19px;color:#c5ad86}
+.forgeLayout{display:grid;grid-template-columns:216px 1fr}
+.vList{display:grid;grid-template-rows:repeat(8,1fr);gap:4px;padding:13px 0 13px 15px;background:linear-gradient(90deg,#111018,#09090f);z-index:1}
+.vList button{width:100%;min-height:59px;justify-content:flex-start;--size:45px;padding:5px 10px;gap:12px;background:linear-gradient(90deg,#2b283291,#26233069 78%,transparent);border:1px solid transparent;border-left-color:#584631;text-align:left}
+.vList button[aria-pressed=true]{border-color:#9b754c;background:linear-gradient(90deg,#715230a8,#99734a3d);box-shadow:inset 2px 0 #f7bb65}
+.vList button[aria-pressed=true] .icon{box-shadow:0 0 0 2px #795c39,0 0 13px #f7b256}
+.vList small{color:#d3b16d;display:block;margin-top:4px}
+.forgeScene{position:relative;isolation:isolate;min-width:0;background:radial-gradient(ellipse at 58% 8%,#5a2a1b73,transparent 47%),radial-gradient(ellipse at 58% 80%,#391813c2,transparent 66%),#0e0a0e}
+.vArt{pointer-events:none;position:absolute;inset:0 0 0 auto;width:27%;z-index:-1;background:url(assets/lava.webp) right center/100% 100% no-repeat;mask-image:linear-gradient(90deg,transparent,#000 37%);opacity:.84}
+.magic .forgeScene{background:radial-gradient(ellipse at 50% 54%,#311b42,#180f23 45%,#0b0b13 79%)}
+.magic .vArt{background-image:url(assets/magic-spire.webp);width:32%;opacity:1}
+.hone .forgeScene{background:radial-gradient(ellipse at 50% 48%,#423949,#1c1c2c 49%,#0b0c12 81%)}
+.hone .vArt{display:none}
+.forgeInner{max-width:582px;position:relative;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;text-align:center;padding:0 24px 9px;min-height:555px}
+.vCrest{height:115px;display:flex;align-items:center;justify-content:center;position:relative;margin:0 -24px;isolation:isolate}
+.vCrest:before{content:"";position:absolute;z-index:-1;width:100%;height:100%;inset:0;background:url(assets/anvil.webp) center/auto 100% no-repeat;mask-image:linear-gradient(transparent,#000 12% 89%,transparent)}
+.magic .vCrest:before{background-image:url(assets/magic-top.webp);background-size:auto 87%;mask-image:radial-gradient(ellipse,#000 42%,transparent 78%)}
+.hone .vCrest:before{background:radial-gradient(circle,#f2b45154 0 9%,transparent 29%),repeating-radial-gradient(circle,#aa874d66 0 1px,transparent 2px 21px);mask-image:radial-gradient(ellipse 160px 100%,#000,transparent)}
+.itemNest{--size:62px;border:3px double #d5ae65;box-shadow:0 0 0 4px #231914,0 0 15px #f3b555,0 0 54px var(--warm);transform:translateY(4px);background:#120e10}
+.magic .itemNest{--size:67px}
+.hone .itemNest{transform:rotate(45deg);--size:55px;background:#171318}
+.hone .itemNest .icon{transform:rotate(-45deg)}
+.vTitle{flex-direction:column;gap:1px;position:relative;z-index:1;margin:-7px 0 6px}
+.vTitle b{color:var(--tone);font:550 19px/1.2 var(--serif);text-shadow:0 2px 4px #000}
+.vTitle small{color:#d6c3a2}
+.subForge{order:-1;justify-content:center;height:33px}
+.subForge button{font-size:14px;padding-inline:25px}
+.refine .vCrest{height:104px}
+.vProgress{height:28px;justify-content:center;gap:12px;background:linear-gradient(90deg,transparent,#070509ad,transparent);color:#edd297}
+.vProgress b,.refineEntry b,.forgeCost b,.infuseCost b{color:#b2ed6e}
+.fireRing{margin:0 auto;width:100%;height:151px;background:url(assets/refine-ring.webp) center/auto 100% no-repeat;mask-image:radial-gradient(ellipse 155px 85%,#000 59%,transparent 94%);display:grid;place-items:center}
+.fireRing>div{display:flex;flex-direction:column;justify-content:center;width:86px;aspect-ratio:1;border-radius:50%;background:radial-gradient(#18120c 0 56%,#39230c 77%);color:#bef87c;transform:translateY(-2px)}
+.fireRing b{font:550 26px var(--serif);line-height:1.25;color:#ffdc7c}
+.feedRow,.forgeCost,.honeSetup,.infuseCost{justify-content:space-between;padding:8px 12px;gap:10px;min-width:0}
+.feedRow{background:#0d0a0cc7;border:1px solid #604633}
+.vPreview{gap:10px;text-align:left;--size:38px;color:#ecd29d}
+.vPreview small{display:block}
+.feedRow select{width:140px}
+.forgeCost{color:#d8cfbf;font-size:14px;background:linear-gradient(90deg,transparent,#040409b8,transparent)}
+.forgeCost span{margin-left:auto}
+.forgeCost b,.infuseCost b{color:#f0cd76}
+.forgeAct{display:contents}
+.forgeBtns{gap:8px;justify-content:center;margin:7px 0 4px}
+.forgeBtns button{min-width:136px}
+.forgeAction{min-height:39px;padding:8px 20px;background:linear-gradient(#b6904b,#88632b 51%,#6c471e 52%,#986b30);border:1px solid #c69b54;color:#fff2cd;text-shadow:0 1px 4px #2c1908;font-weight:600;box-shadow:inset 0 0 0 2px #432810,0 2px 5px #000}
+.forgeAction:hover:not(:disabled){filter:brightness(1.28)}
+#content p.vNote{margin:4px 0;color:#c4bdc5;font-size:13px;line-height:1.28;text-shadow:0 1px 3px black}
+.forgeMessage{padding:7px 0 2px;font-size:14px;color:#e4c895;margin-top:auto}
+.forgeMessage.up{color:#a2edc5;animation:spark .35s ease-out}
+@keyframes spark{from{text-shadow:0 0 16px #ffe895;color:#fff4df}}
+.forgeFooter{justify-content:center;border-top:1px solid #554839;gap:9px;background:linear-gradient(#18191f,#101319);padding:11px 18px}
+.forgeFooter span{margin-right:auto;font-size:14px;color:#d5bc8b;padding-left:6px}
+.forgeFooter button:last-child{border-color:#a48555;color:#f5d79c}
+.ancientBox{margin:8px 0;display:grid;grid-template-columns:1fr 112px;gap:10px}
+.forgeLines{display:grid;gap:4px}
+.refineEntry,.lockedLine{height:33px;border:2px ridge #73604b;background:linear-gradient(#2c2928,#171619);box-shadow:0 0 0 1px #060506;display:flex;align-items:center;justify-content:space-between;padding-left:8px;font-size:13px}
+.refineEntry span{color:#dbb175}
+.refineEntry button{height:29px;width:34px;color:#e7bc76}
+.refineEntry button:not(:disabled):hover,.magicLine button:not(:disabled):hover{filter:brightness(1.55)}
+.lockedLine{background:url(assets/forge-line.webp) center/100% 100%;border:0;color:#919097}
+.ancientBox .material{background:linear-gradient(145deg,#342217bb,#0c0b11ee);border:2px ridge #b4733a;justify-content:center;gap:6px}
+.material{flex-direction:column;font-size:13px;color:#b4bfd3;gap:3px}
+.material img{width:44px;height:44px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1px #61472c}
+.material b{color:#e6c889}
+.honeSetup{justify-content:center;gap:22px;padding:2px}
+.honeSetup select{padding-block:3px;margin-left:4px}
+.honeSetup b{color:#caeb83}
+.artisan{height:20px;border:1px solid #735b3d;background:#0f0d14;position:relative;margin:7px auto 0;width:70%;font-size:13px}
+.artisan span{background:linear-gradient(#bc8a35,#755223);position:absolute;inset:0 auto 0 0}
+.artisan b{position:relative}
+.wings{width:min(94%,420px);aspect-ratio:654/294;position:relative;margin:-3px auto -12px;background:url(assets/forge-wings.webp) center/100% 100%;mask-image:radial-gradient(ellipse 55% 75% at 50% 34%,black 58%,transparent 99%);z-index:0;pointer-events:none}
+.wings>div{position:absolute;inset:17% 33% 44% 33%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse,#2f2126,#161318);color:#ffdc88}
+.wings strong{font:550 clamp(20px,3vw,27px)/1.1 var(--serif)}
+.wings small{color:inherit}
+.materialRow{justify-content:center;gap:30px;position:relative}
+.boost{gap:5px;cursor:pointer}
+.boost input{accent-color:#ddad64}
+.boost:has(input:checked) img{box-shadow:0 0 14px #ef985d}
+.magicPhase{gap:14px;justify-content:center;padding:9px 0}
+.magicPhase b{color:#efd681}
+.magicPhase progress{width:46%;accent-color:#e5aa42}
+.magicDrum{margin:20px 0 4px;display:grid;grid-template-columns:1fr 86px;gap:6px;position:relative}
+.magicDrum:before{content:"";background:url(assets/magic-cap.webp) right center/contain no-repeat;position:absolute;inset:0 95% 0 -17%;z-index:-1}
+.drumLines{border:3px double #aa884e;border-radius:24px;background:#0e0a11;box-shadow:0 0 17px #78429255}
+.magicLine{display:grid;grid-template-columns:38px 1fr 1fr 38px;align-items:center;border:1px solid #9a7845;background:linear-gradient(90deg,#251c25,#332433 49.6%,#c89b65 50%,#211723 50.4%,#281927);border-radius:24px;min-height:48px;font-size:14px;margin:1px}
+.magicLine button{border-radius:50%;padding:2px}
+.magicLine img{width:100%;border-radius:50%}
+.magicDrum .material{justify-content:center;background:#23182999;border:2px ridge #ac8054;gap:7px}
+.rerollKey{justify-content:space-between;padding-right:92px;color:#baaebf;font-size:13px}
+.infuseCost{justify-content:center;gap:48px;margin:5px 0 0}
+.infuseCost b{display:block}
+.bagWindow{width:min(1060px,calc(100% - 26px))}
+.bagLayout{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:612px}
+.lootSide,.bagSide{min-width:0;padding:18px;background:linear-gradient(143deg,#201e27,#0c0f14 46%)}
+.lootSide{border-right:1px solid #504739;max-height:min(730px,calc(100dvh - 84px));overflow:auto;scrollbar-width:thin;scrollbar-color:#715f49 #11151a}
+.lootTabs{margin:-18px -18px 14px;padding:0}
+.lootTabs button{font-size:13px;flex:1;padding:0 4px}
+.bagOutfit{display:grid;grid-template-columns:45px minmax(0,1fr) 45px;padding:12px;gap:4px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 3%,#60412e65,transparent 62%),#080b0e;border:1px solid #534638}
+.bagRail{display:grid;grid-template-rows:repeat(8,1fr);gap:6px;z-index:1;--size:43px}
+.bagRail button{position:relative}
+.bagRail b{position:absolute;bottom:0;left:0;right:0;font-size:12px;line-height:18px;color:white;text-shadow:0 1px 3px #000;background:linear-gradient(transparent,#040509f5)}
+.bagRail button:hover{filter:brightness(1.45)}
+.bagPortrait{position:relative;display:flex;justify-content:center}
+.bagPortrait img{position:absolute;height:100%;width:auto;mask-image:linear-gradient(90deg,transparent,#000 16% 85%,transparent)}
+.bagAverages{display:flex;justify-content:space-around;background:#212129;color:var(--dim);padding:8px 4px;gap:6px;font-size:14px}
+.bagAverages b{color:var(--gold);margin-left:6px}
+.lootSide h3{font:550 19px var(--serif);color:#f2ddbb;margin:10px 0 9px}
+.lootSide p,.lootSide>small{display:block;font-size:14px;margin:11px 0}
+.lootSide>small{font-size:13px}
+.lootRow,.raidChoices,.diffChoices{gap:6px;margin:10px 0}
+.lootRow button{flex:1;padding:7px}
+.raidChoices{display:grid;gap:6px}
+.raidChoices button{display:flex;flex-direction:column;justify-content:center;align-items:start;gap:1px;padding:7px 16px;height:61px;border:1px solid #42434b;background:linear-gradient(95deg,#10141dfc,#10172785),url(assets/ruins.webp) center 44% /cover;position:relative;text-shadow:1px 1px 4px #000;font:550 17px var(--serif)}
+.raidChoices button:nth-child(2){background-image:linear-gradient(90deg,#14111bfd,#160f21bb 44%,transparent),url(assets/serca.webp);background-position:50% 20%}
+.raidChoices button:nth-child(3){background-image:linear-gradient(90deg,#0b101bfd,#101426ae 50%,transparent),url(assets/belgardin.webp);background-position:50% 33%}
+.realGate{border-top:1px solid #454040;padding-top:8px}
+.raidChoices button[aria-pressed=true]{border-color:#d4ad70;box-shadow:inset 3px 0 #e6bf7a;filter:brightness(1.22)}
+.raidChoices button[aria-pressed=true]:after{content:"◆";font-size:14px;position:absolute;right:15px;color:var(--gold);text-shadow:0 0 10px #f2aa33}
+.raidChoices small{color:#dad7ce;font:500 13px var(--font)}
+.diffChoices button{flex:1;color:#cdd0da;background:#1a1c23;border:1px solid #46454b;min-height:34px;font-size:14px}
+.lootPlate{padding:13px;margin:12px 0;border:1px solid #4d4743;background:radial-gradient(ellipse at top,#47321e66,transparent 86%),#11131a}
+.lootPlate>b{font-size:17px;color:#f2d5a8}
+.lootPlate small,.offer small{display:block;margin:4px 0}
+.dropMini{flex-wrap:wrap;--size:35px;gap:6px;margin:10px 0}
+.vendorRow,.captureStats{justify-content:space-between;color:#d9c1a0;font-size:14px;gap:5px}
+.entryWarn{color:#ffbf80}
+.rates{display:flex;flex-wrap:wrap;gap:4px 13px;padding-top:6px}
+.rates span{color:var(--tone);font-size:14px}
+.lootField{display:flex;flex-direction:column;gap:6px;color:#d7bd94;margin:12px 0}
+.lootField select{width:100%;color:#eee}
+.captureItem{display:inline-block;padding:3px 5px;color:#d8dce4;font-size:13px}
+.compassOptions{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.offer{min-height:52px;display:block;border:1px solid #6c5839;background:#211b19;color:#ecd2aa}
+#runHistory{color:var(--teal);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+.logLine{border-bottom:1px solid #32343a;padding-bottom:9px}
+.bagSide{padding:12px 16px;background:linear-gradient(110deg,#191a20,#101218 78%);display:flex;flex-direction:column}
+.bagBar,.pager,.bagFoot,.swapRow{justify-content:space-between;gap:10px}
+.bagBar{height:40px}
+.bagBar select{max-width:44%}
+.bagBar span{margin-right:auto;color:#b6bdc9;font-size:14px}
+.rewardNotice{background:#282531;border-block:1px solid #47384f;color:#e4d4ba;font-size:14px;padding:7px 10px;margin:9px 0}
+.bagItem{aspect-ratio:1;min-width:0;position:relative;background:#06080c;border:1px solid #303038;box-shadow:inset 0 0 0 1px #080a0f}
+.bagItem .icon{width:100%;box-shadow:none}
+.bagItem b{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,#000d 55%);font-size:13px;color:#fff;text-shadow:1px 1px 2px #000;line-height:19px}
+.bagItem .upgradeMark{position:absolute;top:-3px;right:0;color:#74f7e6;text-shadow:0 1px 2px #092c4d;font-size:14px}
+.bagItem strong{position:absolute;top:0;left:0;color:#ffde7b}
+.bagItem.newDrop{border-color:#98835f}
+.bagItem:hover,.bagItem[aria-pressed=true]{border-color:#f3c87a;box-shadow:0 0 0 1px #efd398,0 0 10px #ffda836b;filter:brightness(1.2);z-index:1}
+.pager{justify-content:end;height:40px;font-size:14px;color:var(--dim)}
+.pager span{margin-right:auto}
+.pageBtn{font-size:20px;width:31px;background:#252833;border:1px solid #454754;height:28px}
+#bagInspect{min-height:135px;background:#0c0e13;border:1px solid #393940;padding:10px}
+.emptyBag{min-height:110px;display:grid;align-content:center;justify-items:center;text-align:center;gap:4px}
+.emptyBag b{color:#d1c3ad;font:500 17px var(--serif)}
+.bagTitle{--size:38px;gap:12px}
+.bagTitle b{color:var(--tone);display:block}
+.bagStats{display:flex;flex-wrap:wrap;gap:3px 10px;color:#c3c8cf;font-size:12px;margin-top:7px}
+.bagStats b{color:#e6dbc1}
+.bagStats small{color:var(--teal);font-size:12px}
+.bagLayout button,.growth button,.bagActions button{-webkit-tap-highlight-color:transparent}
+.vCrest:before{mask-image:radial-gradient(ellipse 54% 70% at center,black 42%,transparent 98%)}
+.magic .vCrest:before{mask-image:linear-gradient(to bottom,#000 61%,transparent 80%),radial-gradient(ellipse at center,#000 31%,transparent 72%);mask-composite:intersect}
+.magicDrum:before{mask-image:linear-gradient(to right,transparent,#000 44%)}
+.bagItem[aria-pressed=true]:focus-visible{outline-offset:-3px}
+.bagOutfit .icon{max-width:100%}
+.swapRow{margin-top:6px;border-top:1px solid #39363a;padding-top:6px}
+.swapRow span{margin-right:auto}
+.swapRow button{min-height:32px;font-size:14px;padding:5px 14px}
+.bagFoot{margin-top:auto;padding-top:10px;color:#b9bdc9;font-size:14px}
+.bagFoot b{color:#e8cf96}
+@media(max-width:1020px){
+  .forgeLayout{grid-template-columns:186px 1fr}
+  .bagLayout{grid-template-columns:42% minmax(0,1fr)}
+  .vList{padding-left:7px}
+  .vList button{--size:40px;padding:4px 6px}
+  .forgeInner{padding-inline:14px}
+  .vCrest{margin-inline:-14px}
+  .raidChoices button{font-size:16px}
+  .lootTabs button{font-size:12px}
+  .bagSide{padding:10px}
+  .breakpoints button{font-size:11px}
+  .bagActions button{font-size:13px;padding:0 6px}
+  .bagActions img{display:none}
+  #modified{display:none}
+}
+@media(max-width:760px){
+  .workshop,.bagWindow{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}
+  .workshop .titlebar,.bagWindow .titlebar{height:44px}
+  .workshop .titlebar h2,.bagWindow .titlebar h2{font-size:17px}
+  .forgeLayout,.bagLayout{display:flex;flex-direction:column}
+  .forgeTabs{padding:0;height:45px}
+  .forgeTabs button{padding:2px 4px;flex:1;font-size:14px}
+  .forgeTabs button:last-child{flex:1.21}
+  .forgeTabs button svg{display:none}
+  .vList{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:auto;padding:5px 4px;gap:2px}
+  .vList button{padding:2px;min-height:44px;--hit:0px -1px}
+  .vList .icon{width:100%}
+  .vList button span{display:none}
+  .vList button[aria-pressed=true]{outline:1px solid #f2c486}
+  .forgeInner{min-height:0;padding-inline:10px}
+  .vCrest{height:84px;margin-inline:-10px}
+  .vTitle b{font-size:16px}
+  .refine .vCrest{height:86px}
+  .itemNest,.magic .itemNest{--size:53px}
+  .subForge{height:28px;position:relative;z-index:1;--hit:0px 0px -18px}
+  .honeSetup select{min-height:40px}
+  .materialRow{gap:17px}
+  .material img{width:34px;height:34px}
+  .magicDrum{grid-template-columns:1fr;margin-top:7px}
+  .magicDrum .material{flex-direction:row;padding:3px;border:none}
+  .magicDrum .material img{width:20px;height:20px}
+  .magicLine{min-height:44px;font-size:12px;grid-template-columns:36px 1fr 1fr 36px}
+  .magicLine button{--hit:-4px}
+  /* The key sits at both ends of the row that counts the reworks. */
+  .rerollKey{padding:0 5px;font-size:12px;margin-top:-42px;height:38px;align-items:center;position:relative;pointer-events:none}
+  .magicPhase{gap:5px}
+  .magicPhase progress{width:37%}
+  .infuseCost{gap:30px;margin:0;padding:0}
+  .infuseCost .material{flex-direction:row}
+  /* What a try costs and the button for it stay in reach while the rest scrolls. */
+  .forgeAct{display:flex;flex-direction:column;position:sticky;bottom:0;z-index:2;margin-inline:-10px;padding:7px 10px 0;background:linear-gradient(transparent,#0b090a 9px)}
+  .forgeAct .forgeCost{background:none;padding-block:5px 2px}
+  @media(max-height:480px){.forgeAct{position:static}}
+  .workshop #content .forgeInner>:not(.forgeAct) :is(button,select){scroll-margin-bottom:110px}
+  .forgeAct .shortage{flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+  .forgeAct .shortage .down{flex:1 0 100%}
+  .forgeAct .shortage button{min-height:32px}
+  .forgeFooter{padding:7px;gap:5px}
+  .forgeFooter span{display:none}
+  .forgeFooter button{flex:1;font-size:13px;padding:5px 2px;line-height:1.1;min-height:44px}
+  .forgeBtns button{min-width:0;flex:1;padding:8px 5px;min-height:44px}
+  .feedRow{padding:6px 4px;font-size:13px}
+  .feedRow select{max-width:117px;font-size:13px}
+  .feedRow button{padding:6px 8px;font-size:13px;min-height:36px;--hit:-6px 0px}
+  .vPreview{--size:32px;gap:6px}
+  .vPreview small{font-size:12px}
+  .ancientBox{grid-template-columns:1fr;gap:4px}
+  .ancientBox .material{flex-direction:row;padding:3px;border:none}
+  .ancientBox .material img{width:24px;height:24px}
+  .ancientBox .material br{display:block}
+  .ancientBox .material b{display:flex;gap:6px}
+  .forgeCost,.forgeMessage,.vNote{text-shadow:0 1px 3px black;background-color:#0b090a96}
+  .vArt{opacity:.45}
+  .raidChoices button:nth-child(n){background-position:84% center;background-image:linear-gradient(#10121b77,#0c0e17bf),var(--raid-image)}
+  .raidChoices button:nth-child(1){--raid-image:url(assets/ruins.webp)}
+  .raidChoices button:nth-child(2){--raid-image:url(assets/serca.webp)}
+  .raidChoices button:nth-child(3){--raid-image:url(assets/belgardin.webp)}
+  .bagLayout{min-height:0}
+  .lootSide{max-height:none;padding:10px;border:0}
+  .lootTabs{margin:-10px -10px 9px;height:45px}
+  .lootTabs button{font-size:12px}
+  .bagOutfit{padding:8px 16px;grid-template-columns:35px minmax(0,1fr) 35px}
+  .bagRail{--size:35px;gap:4px}
+  .bagRail b{font-size:11px}
+  .lootRow button{display:block;font-size:14px;padding-inline:0}
+  .lootSide h3{font-size:17px;margin:6px 0 8px}
+  .raidChoices{grid-template-columns:repeat(3,1fr);gap:4px}
+  .raidChoices button{height:76px;font-size:14px;padding:5px 6px;line-height:1.08;text-align:left}
+  .raidChoices button[aria-pressed=true]:after{display:none}
+  .raidChoices small{font-size:11px;line-height:1.15}
+  .lootPlate{margin:8px 0;padding:7px 9px}
+  .lootRow{margin:6px 0}
+  .lootSide p,.lootSide>small{font-size:12px;margin:6px 0}
+  .bagBar{gap:5px}
+  .diffChoices button{min-height:44px}
+  .lootSide .weekRow button{min-height:48px;font-size:14px}
+  .lootSide .weekRow .primary{padding-inline:0}
+  #runHistory{min-height:44px}
+  .bagBar select,.lootField select{font-size:16px;min-height:44px}
+  .bagBar button{font-size:14px;padding:6px 9px}
+  .bagBar span{font-size:12px}
+  .bagItem b{font-size:12px}
+  .pager{gap:6px;font-size:12px}
+  .bagFoot{font-size:12px}
+  .swapRow{font-size:13px;gap:4px}
+  .swapRow button{padding:5px 7px;font-size:13px}
+  .bagTitle{gap:8px}
+  .bagTitle small{font-size:12px}
+  .toolbar label{font-size:12px;gap:3px}
+  .bagActions{gap:4px}
+  .bagActions button{height:32px;font-size:13px}
+  #lootBtn{padding-left:6px}
+  #lootBtn svg{display:none}
+  .equippedTitle svg{display:none}
+  .breakpoints button{font-size:13px;height:44px}
+}
+/* Short screens, such as a phone with the browser bars up. The art gives way
+   so that the action and what it needs fit without scrolling. */
+@media(max-width:760px) and (max-height:760px){
+  .vCrest,.refine .vCrest,.growth.refine:has(.ancientBox) .vCrest{height:60px}
+  .itemNest,.magic .itemNest,.growth.refine:has(.ancientBox) .itemNest{--size:42px}
+  .hone .itemNest{--size:36px}
+  .vTitle{flex-direction:row;justify-content:center;align-items:baseline;gap:9px;margin:-3px 0 2px}
+  .vProgress{height:26px}
+  .tuneCost{order:-1}
+  .fireRing{height:122px}
+  .fireRing>div{width:70px}
+  .wings{width:clamp(216px,68%,260px);margin-block:-2px -8px}
+  .wings strong{font-size:18px}
+  .wings small{font-size:12px}
+  .hone .honeStats{margin-bottom:4px}
+  .magicPhase{padding:5px 0}
+}
+@media(max-width:380px){
+  .toolbar{padding:0}
+  .toolbar label{font-size:11px}
+  .bagActions button{font-size:12px;padding:0 6px}
+  .equippedTitle{font-size:12px}
+  .lootTabs button{font-size:11px;padding:0 2px}
+  .vList button{padding:1px}
+  .forgeFooter button{font-size:12px}
+  .feedRow .icon{display:none}
+  .forgeBtns button,.lootRow button{font-size:13px}
+  .magicPhase small{font-size:11px}
+  .swapRow{flex-wrap:wrap}
+}
+@media(max-width:340px){
+  .hone .honeStats{flex-wrap:wrap;gap:0 10px;font-size:13px;white-space:nowrap}
+  .infuseCost{gap:8px;white-space:nowrap}
+  .lootSide .weekRow{grid-template-columns:1fr auto}
+  .weekRow .primary{grid-area:2/1/3/3}
+  .weekRow .primary{text-wrap:balance}
+}
+@media(max-height:765px) and (min-width:761px){
+  .vList{grid-template-rows:repeat(8,minmax(52px,1fr))}
+  .vList button{min-height:0;--size:40px}
+  .forgeInner{min-height:476px}
+  .vCrest,.refine .vCrest{height:88px}
+  .itemNest,.magic .itemNest{--size:52px}
+  .wings{width:305px}
+  .wings strong{font-size:21px}
+  .wings small{font-size:12px}
+  .material img{width:35px;height:35px}
+  .forgeBtns{margin:3px 0}
+  .bagLayout{min-height:0}
+  .bagItem b{font-size:12px}
+  #bagInspect{min-height:104px}
+  .emptyBag{min-height:77px}
+  .lootSide{padding-block:12px}
+  .lootTabs{height:40px;margin-top:-12px}
+  .lootSide h3{margin:9px 0 6px}
+  .lootSide p{font-size:13px;margin:7px 0}
+  .raidChoices button{height:50px}
+  .lootPlate{margin:7px 0;padding:8px}
+}
+@media(min-width:761px){
+  .lootSide{padding-bottom:9px}
+  .lootSide p{margin:7px 0;font-size:13px}
+  .lootSide .realGate .lootRow{margin:6px 0}
+  .lootPlate{margin:9px 0}
+  .lootSide .realGate small{font-size:12px}
+  .lootSide:has(.realGate) .raidChoices button{height:56px}
+  .lootSide:has(.realGate) .lootPlate{padding:9px}
+  .lootSide:has(.realGate) .lootRow{margin:7px 0}
+}
+/* Costs, stats and practice */
+.shortage{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;margin:2px 0}
+.shortage button{min-height:26px;padding:2px 10px;font-size:13px}
+.honeStats{display:flex;justify-content:center;gap:26px;font-size:14px;color:#cfc4b4;margin:0 0 7px;position:relative}
+.honeStats b{color:#f0dfba;margin-left:8px;font-variant-numeric:tabular-nums}
+.honeStats em{font-style:normal;color:#a9e471;margin-left:4px}
+.material small{color:#a59db0;font-size:12px}
+.weekRow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:10px 0}
+.weekRow small{display:block;color:#b8ab97}
+.weekRow button{padding:7px 10px}
+.lootSide h4.lootSub{font:550 15px var(--serif);color:#dcc8a4;margin:12px 0 -2px}
+/* A laptop window has the width for the drawn scene but not the height, so from
+   1000 pixels wide the flowing layout has a shape of its own. --spare is the height
+   left over what the longest screen needs, and the art and the gaps share it. */
+@media(min-width:1000px){
+  #modal.workshop:has(.growth:not(.fg)){--low:calc(100dvh - var(--strip,0px) - 12px);width:min(990px,calc(100% - 24px));height:min(780px,var(--low));max-height:none}
+  #modal.workshop:has(.growth:not(.fg)) .titlebar{height:40px}
+  #modal.workshop:has(.growth:not(.fg)) #content{flex:1;min-height:0;display:grid}
+  .growth:not(.fg){--spare:clamp(0px,calc(100dvh - var(--strip,0px) - var(--full,599px)),140px);--crest:calc(62px + var(--spare)*.28);--gap:calc(var(--spare)*.045);min-width:0;display:flex;flex-direction:column}
+  .growth:is(.hone,.magic):not(.fg),.growth:not(.fg):has(.fireRing){--gap:calc(var(--spare)*.09)}
+  .growth:not(.fg) .forgeTabs{flex:none;height:40px}
+  .growth:not(.fg) .forgeLayout{flex:1;grid-template-columns:185px minmax(0,1fr)}
+  .growth:not(.fg) .vList{grid-template-rows:repeat(8,minmax(44px,1fr));padding-block:10px}
+  .growth:not(.fg) .vList button{min-height:0;--size:38px;padding-block:2px}
+  .growth:not(.fg) .vList small{margin-top:2px}
+  .growth:not(.fg) .forgeScene{overflow:clip}
+  .growth:not(.fg) .forgeInner{max-width:640px;height:auto;min-height:100%;justify-content:center;gap:var(--gap);padding:0 24px 6px}
+  .growth:not(.fg) .subForge{height:30px}
+  /* The name stands beside the picture, across from the tag. */
+  .growth:not(.fg) .vCrest{height:var(--crest);flex:none}
+  .growth:not(.fg) .itemNest{--size:calc(42px + var(--spare)*.12)}
+  .growth.hone:not(.fg) .itemNest{--size:calc(35px + var(--spare)*.1)}
+  .growth:not(.fg) .vTitle{height:var(--crest);flex:none;align-items:flex-start;justify-content:center;text-align:left;margin:calc(var(--crest)*-1 - var(--gap)) 0 0 calc(50% + 46px);padding-top:8px;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 12px #000}
+  .growth:not(.fg) .vTitle b{text-shadow:inherit}
+  .growth:not(.fg) .vProgress{height:26px}
+  .growth:not(.fg) .fireRing{--ring:calc(150px + var(--spare)*.14);height:var(--ring)}
+  .growth:not(.fg) .fireRing>div{width:calc(var(--ring)*.57)}
+  .growth:not(.fg) .ancientBox{margin:4px 0;grid-template-columns:minmax(0,1fr) 124px}
+  .growth:not(.fg) :is(.refineEntry,.lockedLine){height:calc(29px + var(--spare)*.05);font-size:14px}
+  .growth:not(.fg) .refineEntry button{height:100%}
+  .growth:not(.fg) .tuneCost{padding:3px;gap:3px}
+  .growth:not(.fg) .tuneStock{gap:2px}
+  .growth:not(.fg) .tuneStock img{width:calc(30px + var(--spare)*.08);height:calc(30px + var(--spare)*.08)}
+  .growth:not(.fg) .feedRow{--size:32px;padding:3px 12px}
+  .growth:not(.fg) .feedRow button{min-height:32px;padding-block:4px}
+  .growth:not(.fg) .tuneHelp{padding-block:1px}
+  .growth:not(.fg) .honeSetup{padding:0}
+  .growth:not(.fg) .artisan{flex:none;margin-top:5px}
+  .growth:not(.fg) .wings{flex:none;width:calc(272px + var(--spare)*.4);margin-bottom:-8px}
+  .growth:not(.fg) .honeStats{margin-bottom:5px}
+  .growth:not(.fg) .magicPhase{padding:5px 0}
+  .growth:not(.fg) .magicDrum{margin:6px 0 2px;grid-template-columns:minmax(0,1fr) 96px}
+  .growth:not(.fg) .magicLine{min-height:calc(44px + var(--spare)*.04)}
+  .growth:not(.fg) .rerollKey{padding-right:102px}
+  /* A material is one line, its picture beside the count. */
+  .growth:not(.fg) :is(.materialRow,.infuseCost) .material{display:grid;grid-template-columns:auto auto;gap:0 8px;text-align:left}
+  .growth:not(.fg) :is(.materialRow,.infuseCost) .material img{grid-row:span 2;width:36px;height:36px;align-self:center}
+  /* The price and the button share a row, which stays in reach when the rest scrolls. */
+  .growth:not(.fg) .forgeAct{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:3px;padding:4px 12px;position:sticky;bottom:0;z-index:2;background:#0d0a0ce8;border:1px solid #604633}
+  .growth:not(.fg) .forgeAct :is(.forgeCost,.infuseCost){flex:1 1 auto;margin:0;padding:0;background:none}
+  .growth:not(.fg) .forgeAct .forgeBtns{margin:0 0 0 auto}
+  .growth:not(.fg) .forgeBtns button{min-width:124px;padding-inline:14px}
+  .growth:not(.fg) .infuseCost{gap:20px;justify-content:flex-start;text-align:left}
+  /* Being short of something adds a line. Words that say less give way to it. */
+  .growth:not(.fg):has(.shortage){--full:659px}
+  .growth:not(.fg):has(.shortage) .wings{width:calc(246px + var(--spare)*.5)}
+  .growth:not(.fg) .shortage{order:1;flex:1 0 100%}
+  .growth:not(.fg) .shortage button{white-space:nowrap}
+  .growth:not(.fg):has(.shortage) :is(.forgeMessage.idle,.tuneHelp:not(:has(.down)),.ancientBox~.vNote){display:none}
+  .growth:not(.fg) .forgeMessage{margin-top:0;padding:3px 0 0}
+  .growth:not(.fg) .forgeFooter{flex:none;padding:4px 14px;white-space:nowrap;container-type:inline-size}
+  .growth:not(.fg) .practiceSwitch{padding-block:2px}
+  .growth:not(.fg) .practiceSwitch span{line-height:1.05}
+  @container(max-width:860px){.growth:not(.fg) .practiceSwitch small{display:none}}
+}
+@media(min-width:1110px){
+  body:not(.no-bag) #modal.workshop:has(.growth:not(.fg)){width:min(1480px,calc(100% - 24px))}
+  .no-bag #modal.workshop:has(.growth:not(.fg)) #content{grid-template-columns:minmax(0,1fr)}
+  .growth:not(.fg)~#playerBag{display:flex;flex-direction:column}
+  .growth:not(.fg)~#playerBag #bagGrid{flex:1 1 230px;min-height:0}
+}
+/* On an upright tablet the price in Refine stands on the lava. It gets the ground
+   of the row above. */
+@media(min-width:761px) and (max-width:999px){.growth.refine .forgeCost{background:#0d0a0cc7}}
+/* Presenter strip */
+#presentBar{position:fixed;inset:4px 0 auto;margin:0 auto;width:max-content;max-width:calc(100vw - 20px);display:none;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 14px;background:#0b0e14f2;border:1px solid #8c6d43;color:#e8dcc4;font-size:14px;z-index:90}
+#presentBar:popover-open{display:flex}
+#presentBar b{font:550 16px var(--serif);color:#f2d59b}
+#presentBar button{min-height:30px;padding:3px 12px}
+#presentBar input{width:88px}
+#presentBar small{color:#a79f93}
+.presenting footer,.presenting #info,.presenting #reset,.presenting #saveStatus,.presenting .growth .vNote,.presenting .lootSide>p,.presenting .lootSide>small,.presenting .lookInfo{visibility:hidden}
+.presenting .growth .vNote,.presenting .lootSide>p,.presenting .lootSide>small{display:none!important}
+.presenting .titlebar:after{content:"Fan simulator · Korean launch data";margin-left:auto;padding:0 12px;font:500 13px var(--sans,inherit);color:#b9ad97a8}
+.presenting #modal .titlebar:after{order:1}.presenting #modal #close{order:2;margin-left:0}
+.fxAir,.fxLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fxAir{z-index:-1}
+.fxLayer{z-index:6;mix-blend-mode:screen}
+.growth.playing{cursor:progress}
+.growth.playing button:not([data-fx]){cursor:default}
+/* Recording: one-line titles, no switches once the strip is hidden, and a larger
+   before-and-after view on a big frame. */
+.presenting .titlebar:after{white-space:nowrap}
+.presenting:has(#presentBar.away) .fxToggles{display:none}
+.presenting #modified{visibility:hidden}
+@media(min-width:1500px) and (min-height:940px){.presenting .transferView{zoom:1.14}}
+/* The transfer windows use Amazon's table, so they and the page behind them
+   say so. The width is the Korean line's. The longer text runs out to the left
+   and moves nothing. */
+.presenting #modal:is(.transfer,.transferView) .titlebar:after,.presenting:has(#modal[open]:is(.transfer,.transferView)) .window .titlebar:after{content:"Fan simulator · Amazon’s transfer table";display:flex;justify-content:flex-end;width:223.27px}

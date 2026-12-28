@@ -1,0 +1,74 @@
+/* A piece trades places with a better one. Everything is in view at once, also
+   on a phone with the browser's bars up. */
+.swapView{width:min(600px,calc(100% - 24px))}
+.swapView #content{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px}
+.swPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.swPair h3{margin-bottom:6px;text-align:center;font:550 16px/1.25 var(--serif);color:var(--gold)}
+.swPiece{position:relative;display:grid;justify-items:center;padding:14px 4px 0;border:1px solid color-mix(in srgb,var(--tone),#201c1c 55%);background:radial-gradient(ellipse 70% 62% at 50% 0,color-mix(in srgb,var(--hi),transparent 45%),transparent),#0d1016;--size:60px}
+/* The piece going on passes over the one coming off. */
+section:first-child>.swPiece{z-index:1}
+.swPiece span{margin-top:9px;color:var(--tone);font-weight:600}
+.swPiece b{font:550 30px/1.2 var(--serif)}
+.swPiece em{justify-self:stretch;margin:7px -4px 0;padding:6px;border-top:1px solid #4a4036;background:#0006;text-align:center;font:600 18px/1.3 var(--font);color:#ffda7c}
+.swSlot{display:flex;align-items:center;gap:13px;padding:8px 16px 8px 10px;border:1px solid #a07c45;background:linear-gradient(90deg,#33261499,#14100bcc);box-shadow:inset 0 0 22px #c98f3a1f}
+.swSlot>span{flex:none;width:50px;height:50px;border:1px solid var(--metal);background:#0b0c10;box-shadow:0 0 0 2px #030507}
+#content .swSlot p{flex:1;margin:0;line-height:1.35;color:#d8cfbf}
+.swSlot p b{display:block;font:550 18px/1.25 var(--serif);color:#ffe2a8}
+.swSlot strong{font:550 32px/1 var(--serif);color:#ffe2a8}
+.swLevel{text-align:center;line-height:1.35;color:#d8cfbf}
+.swLevel b{font-size:18px;color:var(--white)}
+.swLevel .up{color:var(--teal)}
+.swLevel .down{color:#ff9481}
+.swLevel small{display:block}
+/* As tall before the swap as after it, so nothing below moves. */
+.swSaid{display:grid;align-content:center;min-height:52px;text-align:center;font-size:16px}
+#content .swSaid p{margin:0;line-height:26px;text-wrap:balance}
+.swSaid b{color:#ffe2a8}
+.swapView #content>button{min-height:48px;font-size:17px;-webkit-user-select:none;user-select:none}
+/* Recording: larger on a big frame. The presenter strip moves into the window, so
+   it keeps its own size. The title needs the room the switches take. */
+@media(min-width:1500px) and (min-height:940px){
+  .presenting .swapView{zoom:1.3}
+  .swapView #presentBar{zoom:calc(1/1.3)}
+}
+.presenting .swapView .fxToggles{display:none}
+@media(max-width:760px){
+  .swapView{width:calc(100% - 12px)}
+  .swapView #content{gap:10px;padding:12px}
+}
+@media(max-width:340px){
+  .swSlot{gap:9px;padding-right:10px}
+  :is(.swPiece span,.swSlot p,.swSaid){font-size:13px}
+}
+/* Small phones with the browser's bars up. */
+@media(max-width:559px) and (max-height:620px){
+  .swapView #content{gap:6px;padding-block:8px}
+  .swPiece{padding-top:8px;--size:44px}
+  .swSaid{min-height:44px}
+  #content .swSaid p{line-height:22px}
+}
+/* A phone held sideways and a low window have room beside the pieces, not below them. */
+@media(max-height:680px) and (min-width:560px){
+  .swapView{width:min(720px,calc(100% - 12px))}
+  .swapView #content{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:6px 12px}
+  .swPair{grid-row:1/5}
+  .swSlot{gap:9px;padding-right:10px}
+  .swSaid{min-height:44px}
+  #content .swSaid p{line-height:22px}
+  .swapView #content>button{min-height:44px}
+}
+@media(max-height:360px){
+  .swapView #content{row-gap:2px;padding-block:4px}
+  .swPiece{padding-top:8px;--size:44px}
+  .swSlot{padding-block:4px}
+  .swSlot>span{width:38px;height:38px}
+}
+/* The oldest small phones, held sideways. */
+@media(max-height:680px) and (min-width:560px) and (max-width:639px){
+  .swapView #content{column-gap:10px}
+  :is(.swPiece span,.swSlot p,.swSaid){font-size:13px}
+  .swPiece span{white-space:nowrap}
+  #content .swSaid p{line-height:18px}
+  .swSaid{min-height:36px}
+  .swLevel b{font-size:16px}
+}

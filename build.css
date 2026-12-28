@@ -1,0 +1,105 @@
+/* Build controls remain available without hiding any equipped slot. */
+.scenarioBar{display:flex;align-items:stretch;margin:0 16px;border-bottom:1px solid #46423b}
+#scenarios{margin:0;border:0;flex:1}
+.planBar{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:14px}
+.planBar select{font-size:14px;background:#171b23;color:#dccbb4;height:33px;padding:2px 4px;border-color:#504941;cursor:pointer}
+.planBar button{min-height:33px;padding:4px 10px;gap:5px;color:#dec8a5}
+#maxBuild{font-weight:600;border:1px solid #af8a52;box-shadow:inset 0 0 0 2px #241b14,0 1px 3px #0009;background:linear-gradient(#715733,#573f24 50%,#382715 52%,#544029);color:#fff1cb;text-shadow:0 1px 2px black;padding-inline:13px}
+#maxBuild svg{color:#ffe197}
+#maxBuild:hover{filter:brightness(1.25)}
+#undoMax{padding-inline:5px;font-size:13px;color:#a0dcd3}
+#rollTotals{font-weight:600;background:linear-gradient(#353741,#1c1f29);border:1px solid #665f55;box-shadow:inset 0 0 0 2px #11141c;color:#eee5d5}
+#rollTotals:hover,#undoMax:hover{color:#ffdb9c;filter:brightness(1.18)}
+#rollTotals svg{width:13px}
+.modeBar{display:flex;gap:8px;align-items:center}
+.modeBar span{display:none}
+#openTotals{font-size:14px;color:var(--teal);gap:2px;padding:8px 5px}
+#openTotals svg{width:13px}
+.modeBar .secondary{min-height:36px;padding:6px 14px;color:#ffdfa8;border-color:#9a7746;background:linear-gradient(#463829,#29201a)}
+.modeBar .secondary[aria-pressed=true]{border-color:#70675a;background:linear-gradient(#32363d,#23262b);color:#e7dac3}
+#rollPanel .pickerHelp{font-size:14px;margin:12px 0;color:#bbbfc9}
+.choiceRows{border:1px solid #675336;margin-top:14px;box-shadow:inset 0 0 2px #f6cc8c3b}
+.choiceLine{display:grid;grid-template-columns:28px minmax(0,1.8fr) minmax(0,1fr) 85px;gap:10px;align-items:center;padding:10px 13px;background:linear-gradient(100deg,#34243388,#151520 60%,#30213999)}
+.choiceLine+.choiceLine{border-top:1px solid #443746}
+.choiceLine>span{display:grid;place-items:center;border:1px solid #94764b;box-shadow:inset 0 0 0 2px #17161b,0 0 0 2px #07090c;background:#332921;width:25px;height:25px;border-radius:50%;font:550 14px var(--serif);color:#efcc88}
+.choiceLine select{width:100%;font-size:15px;cursor:pointer;min-height:38px;border-color:#534c53;background:#0d0f17}
+.choiceLine b{text-align:right;font-size:17px}
+.refineChoices .choiceLine{grid-template-columns:28px 1.4fr 1fr;background:linear-gradient(100deg,#3e302288,#161619 60%,#30241677)}
+.refineChoices .choiceLine+.choiceLine{border-color:#514638}
+.trialUpgrade{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--white);cursor:pointer}
+.trialUpgrade input{accent-color:var(--gold);width:17px;height:17px}
+.editActions{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px}
+.editActions .secondary{color:#efd6a8}
+.clearChoice{margin-left:auto;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;color:#c7bdbd}
+.editNotice{margin-top:8px;color:var(--teal);font-size:14px}
+.editNotice:empty{display:none}
+.chosenRefines{margin:3px 0}
+.chosenRefines>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.chosenRefines .flash b{color:#ffc875}
+.chosenRefines .normal b{color:#bbec95}
+.chosenRefines b{white-space:nowrap}
+.slot.refined .icon{border-bottom:2px solid #ffc377}
+.maxed .slot .icon{box-shadow:0 0 0 1px #97733e,0 0 0 3px #050506,0 0 10px #efb55545}
+.maxed .slot:is(:hover,:focus-visible) .icon{box-shadow:0 0 0 2px #ffd792,0 0 14px #ffcf77}
+.maxed .glow{background:radial-gradient(ellipse at 50% 5%,#e8ad573b,transparent 67%),radial-gradient(ellipse 29% 2% at 50% 97%,#e0b68766,transparent)}
+@media (max-width:1080px){
+  #scenarios button{min-width:0;padding-inline:13px;font-size:15px;gap:6px}
+  .planBar{gap:5px}
+  #maxBuild,.planBar button{padding-inline:8px}
+}
+@media(max-width:960px){
+  .scenarioBar{margin:0 10px}
+  #scenarios .count{display:none}
+  #scenarios button{font-size:14px;padding-inline:10px}
+  #undoMax svg{display:none}
+}
+@media(max-width:815px){
+  .scenarioBar{flex-direction:column}
+  #scenarios{flex:auto}
+  #scenarios button{flex:1;font-size:15px}
+  .planBar{justify-content:center;border-top:1px solid #494034;padding:6px 0;gap:7px}
+}
+@media(max-width:700px){
+  .scenarioBar{margin:0 8px}
+  #scenarios button{font-size:14px;padding-inline:2px}
+  .planBar{padding:3px 0;justify-content:flex-end;gap:5px}
+  .planBar select{margin-left:auto}
+  #undoMax{margin-right:auto}
+  #maxBuild,.planBar button{padding-inline:9px;min-height:44px}
+  .planBar select{height:44px;font-size:16px}
+  .planBar{font-size:13px}
+  .rollTop{flex-wrap:wrap}
+  .modeBar{order:3;flex-basis:100%;justify-content:space-between;font-size:13px;color:#c2b8ae}
+  .modeBar span{display:inline}
+  .modeBar .secondary{padding:5px 12px;min-height:34px;font-size:14px}
+  .trialUpgrade{min-height:44px;margin-top:4px}
+  .choiceLine{padding:10px 7px;grid-template-columns:23px 1fr 92px;gap:6px}
+  .choiceLine>span{width:21px;height:21px;font-size:12px;grid-column:1;grid-row:1/3}
+  .choiceLine select{font-size:16px;padding:5px;min-height:44px}
+  .choiceLine select[data-magic-effect]{grid-column:2/4}
+  .choiceLine b{text-align:center;font-size:16px}
+  .refineChoices .choiceLine{grid-template-columns:22px minmax(0,1fr) minmax(0,.94fr);padding:8px 6px}
+  .refineChoices .choiceLine>span{grid-row:auto}
+  .editActions{gap:4px;flex-wrap:wrap}
+  .editActions button{font-size:14px;padding:7px 10px}
+  .clearChoice{order:3;margin:0 auto;min-height:44px}
+  #cards .chosenRefines>div{font-size:11.5px;flex-wrap:wrap;gap:0 4px}
+  #cards .chosenRefines b{margin-left:auto}
+}
+@media(max-width:390px){
+  #scenarios button{font-size:12.5px}
+  .planBar{gap:4px}
+  #maxBuild,.planBar button{padding-inline:5px}
+  #maxBuild svg,#rollTotals svg{display:none}
+  #undoMax,.planBar button{font-size:13px}
+  .planBar select{width:92px}
+  #modified{font-size:11px}
+  .editActions button{font-size:13px;padding:7px 8px}
+}
+@media(max-height:650px){
+  #tip .chosenRefines+small,#tip:has(.chosenRefines) .bound,#tip:has(.chosenRefines) .effect.refine~p:not(.infusion){display:none}
+  #tip .chosenRefines>div{font-size:12px}
+}
+@media(max-height:475px){
+  #tip:has(.chosenRefines) .infusion{display:block;font-size:12px}
+}

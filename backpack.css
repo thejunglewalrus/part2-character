@@ -1,0 +1,224 @@
+/* Inventory is its own game window on wide layouts. The same node moves
+   beside the forge or the selected reward panel, and onto phones. */
+:root{--pack-width:clamp(386px,min(32vw,calc(100svh - 245px)),528px)}
+#packDock{flex:0 0 var(--pack-width);width:var(--pack-width);position:relative;min-height:1px}
+main:has(#packDock:not([hidden])){padding:16px;gap:16px;align-items:center}
+main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:1160px}
+#playerBag{background:linear-gradient(140deg,#1d1e25,#0e1015 47%,#10131a);color:#efeadf;padding:0 12px 9px;min-width:0;position:relative;container-type:inline-size}
+#packDock #playerBag{border:1px solid #71695d;box-shadow:0 0 0 2px #060709,0 0 0 3px #c6b99f38,0 15px 60px #000b,0 3px 12px #0009,inset 0 0 0 2px #080a0f}
+.packTitle,.packTools,.packTools>div,.packWallet,.packWallet span,.packButtons,.packBottom,.itemActions,.packValues div{display:flex;align-items:center}
+.packTitle{height:49px;margin:0 -12px;background:linear-gradient(102deg,#4f4134,#292932 17%,#191d23 76%,#101219);border-bottom:1px solid #080a0e}
+.packTitle img{width:57px;height:100%;object-fit:cover;mix-blend-mode:screen;mask-image:linear-gradient(to right,transparent,black 30% 64%,transparent)}
+.packTitle h2{font:550 21px var(--serif);letter-spacing:.3px;text-shadow:0 1px 4px black}
+.packTitle button{width:40px;height:40px;margin-left:auto;color:#b9aa93}
+.packTitle button svg{height:22px;width:22px}
+.packTitle button:hover,.packTools button:hover{color:#ffe8b5}
+.packTools{justify-content:space-between;min-height:43px;margin-bottom:4px;gap:8px;border-bottom:1px solid #544d42}
+.packTools>div{height:43px;flex:1;max-width:338px}
+.packTools button{flex:1;height:100%;max-width:55px;color:#a29b93;border-bottom:2px solid transparent;position:relative}
+.packTools button svg{width:20px;height:20px}
+.packTools button[aria-pressed=true]{background:radial-gradient(ellipse at 50% 110%,#ba93665e,transparent 79%);color:#ffe4b5;border-bottom-color:#e6bb7e;filter:drop-shadow(0 0 5px #efc07155)}
+.packTools button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;border-bottom:4px solid #f3d8ad;border-inline:4px solid transparent}
+.packTools [data-bag=find]{flex:0 0 34px;height:27px;color:#dac29a;border:1px solid #595347;background:linear-gradient(#32333f,#1a1e27);box-shadow:inset 0 0 0 2px #101117}
+.packSearch input{width:100%;margin:1px 0 7px;font-size:14px}
+/* Labeled sections. Small ones sit side by side. One cell is a tenth of the
+   bag's width, and --z scales the cells of a section. */
+#playerBag{--gap:4px;--cols:10;--cell:calc((100cqw - 14px - (var(--cols) - 1)*var(--gap))/var(--cols))}
+#playerBag>*{--cell:calc((100cqw - 14px - (var(--cols) - 1)*var(--gap))/var(--cols))}
+#playerBag #bagGrid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:11px 15px;position:relative;height:clamp(286px,calc(100dvh - 318px),640px);max-height:none;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#6b5a43 transparent;scrollbar-gutter:stable;padding:3px 1px 10px;outline:0;overscroll-behavior:contain;mask-image:linear-gradient(#000 calc(100% - 16px),#0003)}
+.packSection{--z:1;min-width:0;max-width:100%;transition:opacity .15s}
+.packSection header{margin-bottom:5px}
+.packSection h3{font:550 15px/1.25 var(--serif);text-shadow:0 1px 2px #000}
+.packSection h3 button{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:5px;text-align:left;font:inherit;color:#e9cf9d}
+.packSection h3 button:disabled{opacity:1;cursor:default}
+.packSection h3 span{white-space:nowrap}
+.packSection h3 i{font:400 12px var(--font);color:#8f8778}
+.packSection h3 button:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#6d583b,transparent)}
+.packSection h3 button:hover:not(:disabled){color:#fff0ce}
+.packSection header svg{width:11px;height:11px;flex:none;color:#937d5c;transform:rotate(90deg);transition:transform .12s}
+.packSection.shut header svg{transform:none}
+.packSection.use header svg{display:none}
+/* The name can widen a small section. The hint wraps instead. */
+#content .packSection header p,.packSection header p{margin:0;width:0;min-width:100%;font-size:12px;line-height:1.3;color:#a39b91}
+.packSection.shut{flex:0 0 auto;min-width:118px}
+.packSection.shut header{margin:0}
+.packCells{display:flex;flex-wrap:wrap;gap:var(--gap)}
+.packCells .bagItem,.moreCells{width:calc(var(--cell)*var(--z));height:calc(var(--cell)*var(--z));flex:none}
+.packSection.mats{--z:1.15}
+.packSection.mats .packCells{align-items:flex-start}
+.packSection.mats .packCells{gap:7px}
+.matGroup>div{display:flex;gap:var(--gap);align-items:flex-start}
+.matGroup>b{display:block;margin-top:3px;padding-top:2px;border-top:1px solid #6a583c;text-align:center;font-weight:600;font-size:12px;line-height:1.2;color:#dcc694;white-space:nowrap}
+.matCell{width:calc(var(--cell)*var(--z));display:flex;flex-direction:column;align-items:center;gap:2px}
+.matCell small{font-size:11px;line-height:1.2;text-align:center;color:#a9a196;white-space:nowrap}
+.matCell em{display:block;font-style:normal;color:#a9dc3a}
+.matCell em.down{color:#e06a56}
+.moreCells{border:1px dashed #6f5d43;color:#e0c48f;font-size:14px;background:#14130f}
+.moreCells:hover{background:#2a2317}
+/* What the open vendor can use: larger, lit and first. */
+.packSection.use{--z:1.72;flex:1 1 100%;padding:8px 9px 9px;margin:0 0 2px;border:1px solid #7a6038;background:linear-gradient(160deg,#33261499,#14100bcc);box-shadow:inset 0 0 22px #c98f3a1f}
+.packSection.use.mats{--z:1.6}
+.packSection.use h3{font-size:17px}
+.packSection.use h3 button{color:#ffe2a8}
+.packSection.use .matCell small{font-size:12.5px;color:#cfc5b3}
+.packSection.use .matGroup>b{font-size:14px;color:#a89c86}
+.packSection.use .matGroup.needed>b{color:#ffe2a8;border-color:#e2ab58}
+.packSection.use.mats .packCells{gap:11px}
+.packSection.use .bagItem{border-color:#b98f4e;box-shadow:0 0 0 1px #05060a,0 0 9px #e2a44a4d}
+.packSection.use .needed .bagItem,#bagGrid .use .feedMatch{border-color:#ffd98c;box-shadow:0 0 0 1px #ffcf70,0 0 15px #f0a93f94}
+.packSection.use .needed small{color:#ffe8bf}
+.packSection.use .matCell:not(.needed) .bagItem{filter:saturate(.8) brightness(.82)}
+#bagGrid .use .stackQuantity,#bagGrid .use .slotLevel{font-size:clamp(12px,3.7cqw,17px)}
+#bagGrid.focusing .packSection:not(.use){opacity:.52}
+#bagGrid.focusing .packSection:not(.use):is(:hover,:focus-within){opacity:1}
+#bagGrid.arriving .use .bagItem{animation:matGrow .24s cubic-bezier(.2,.9,.3,1.15) calc(var(--i)*14ms) backwards}
+@keyframes matGrow{from{transform:scale(.62);opacity:.3}}
+@media(prefers-reduced-motion:reduce){#bagGrid.arriving .use .bagItem{animation:none}}
+#bagGrid .bagItem{aspect-ratio:1;min-height:0;min-width:0;border:1px solid #373430;box-shadow:0 0 0 1px #05060a;isolation:isolate;background:#06070b;touch-action:manipulation}
+#bagGrid .bagItem{cursor:grab;-webkit-tap-highlight-color:transparent}
+#bagGrid .icon,#bagGrid .supplyArt{position:absolute;inset:0;width:100%;height:100%;display:block;aspect-ratio:auto;box-shadow:none;border:0;pointer-events:none}
+.supplyArt{position:relative;display:block;width:46px;height:46px;flex:none;background:linear-gradient(150deg,color-mix(in srgb,var(--lo),#101119 28%) 5%,var(--hi) 110%);border:1px solid #5e5140;box-shadow:0 0 0 1px #08090a;overflow:hidden}
+.supplyArt img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px black)}
+#bagGrid .stackQuantity,#bagGrid .slotLevel{position:absolute;color:#fff;line-height:1.15;inset:auto 0 0 auto;text-shadow:0 1px 1px #000,1px 1px 2px #000,-1px -1px 1px #000,1px -1px 1px #000,-1px 1px 1px #000;letter-spacing:-.2px;background:none;font:600 clamp(10px,2.85cqw,14px)/1.08 var(--font);padding:1px 2px;pointer-events:none}
+#bagGrid .stackQuantity{inset:1px 0 auto auto}
+#bagGrid .slotLevel{font-size:clamp(9px,2.55cqw,13px);inset:auto 0 0 0;background:linear-gradient(transparent,#030409ad);padding-top:3px}
+#bagGrid .bagItem:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#ffebac;box-shadow:0 0 0 1px #ffdc85,0 0 9px #fbcb7099;filter:brightness(1.34);z-index:5}
+#bagGrid .newDrop{border-color:#e0b066}
+#bagGrid .freshMark{position:absolute;top:-2px;left:-2px;border-top:10px solid #ffd065;border-right:10px solid transparent;filter:drop-shadow(0 0 3px #f2ac31)}
+#bagGrid .upgradeMark{top:-2px;color:#64f9f3;font-size:clamp(11px,3cqw,15px);text-shadow:0 0 2px black,0 0 4px #017396}
+#bagGrid .chosenFeed{border-color:#ffe784;box-shadow:0 0 0 2px #ffce5c,0 0 13px #e28f24;z-index:4}
+.feedTick{background:#653f0c;color:#fff0ba;position:absolute;top:0;left:0;font-weight:700;font-size:13px;padding:0 3px}
+.emptyFilter{background:#0c0d13e8;position:absolute;inset:38% 3% auto;border-block:1px solid #6b5643;color:#d5c6b2;text-align:center;padding:15px}
+.packWallet{justify-content:flex-end;gap:14px;font-size:clamp(12px,3.4cqw,16px);min-height:36px;color:#e9d38c;border-bottom:1px solid #373534}
+.packWallet span{gap:5px}
+.packWallet span:last-child{color:#e1baf7}
+.packWallet i{border-radius:50%;font:800 10px/15px var(--serif);width:16px;height:16px;text-align:center;background:radial-gradient(ellipse at 34% 22%,white,#d4d6d8 28%,#6c7176 95%);color:#565659;border:1px solid #dedbd466;box-shadow:0 0 0 1px #000}
+.packWallet .goldCoin{background:radial-gradient(ellipse at 34% 22%,#fff7af,#eec457 32%,#ac6400 95%);color:#865106}
+#packCounter{margin-right:auto;color:#bbb7b3;font-size:13px}
+.packStatus{color:#ccb998;min-height:29px;display:flex;align-items:center;padding-block:4px;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.packStatus button{color:#ffd08a;text-decoration:underline;text-underline-offset:3px}
+.packButtons{gap:6px}
+.packButtons .primary,.packButtons .secondary{min-height:33px;padding:6px 12px;font-size:14px}
+.packBottom{justify-content:space-between;gap:6px;color:#aaaeb7;font-size:13px;padding-top:8px}
+.packBottom b{color:#e1ca9f}
+#saveStatus{color:#94c2ae}
+#bagInspect.packTip{position:fixed;inset:auto;margin:0;padding:0;width:min(308px,calc(100vw - 20px));min-height:unset;max-height:calc(100dvh - 16px);overflow:auto;background:#090c10f8;border:1px solid #625544;box-shadow:0 8px 32px #000c,0 0 0 1px #020305;font-size:14px;line-height:1.35;color:#f0ebdf;z-index:40;pointer-events:none}
+#bagInspect.packTip.fixedPick{border-color:#bc9b62;pointer-events:auto}
+#bagInspect .bagTitle{display:flex;gap:10px;padding:10px;background:linear-gradient(to right,color-mix(in srgb,var(--hi),#13151a 65%),#14161c 70%);border-bottom:1px solid #49423c}
+#bagInspect .bagTitle b{color:var(--tone);font-weight:600;font-size:16px}
+#bagInspect .bagTitle button{width:32px;align-self:flex-start;margin-left:auto;min-height:27px;color:#ddc6a3}
+#bagInspect small{font-size:13px;color:#bcc2ce}
+.packProvenance,.packValues,.stockInfo,.packCompare{padding:8px 11px;border-bottom:1px solid #262931}
+.packProvenance{font-size:13px;color:#bdc6d5}
+.packValues div{justify-content:space-between;gap:8px}
+.packValues small{color:#8dcfc6!important}
+.packCompare{color:#e8d5b7}
+.packCompare b{float:right}
+.itemActions{gap:7px;justify-content:flex-end;margin-top:8px}
+.itemActions button{font-size:14px;padding:6px 11px;min-height:35px;flex:1;white-space:nowrap}
+.pickHint{display:block;padding:8px 10px;color:#e2c58c!important}
+.stockInfo p{margin:4px 0}
+.packOnly{width:min(520px,calc(100% - 14px))}
+.packOnly #content{padding:0}
+.packOnly .titlebar h2:before{content:"";width:44px;height:38px;display:block;background:url(assets/bag.webp) center/contain no-repeat;mix-blend-mode:screen;margin-right:4px}
+.bagWindow{width:min(966px,calc(100% - 22px))}
+.bagWindow .bagLayout{min-height:0;grid-template-columns:minmax(0,1fr) minmax(360px,clamp(385px,calc(100dvh - 330px),512px))}
+.bagWindow #playerBag,.workshop #playerBag{border-left:1px solid #524b43}
+.bagWindow .lootSide{max-height:min(745px,calc(100dvh - 82px))}
+/* An upright tablet shows a longer bag, so the rewards beside it run as far. */
+@media(min-width:761px) and (max-width:999px){.bagWindow .bagLayout .lootSide{max-height:calc(100dvh - 82px - var(--strip,0px))}}
+.bagWindow .lootTabs button{font-size:14px}
+.workshop .growth{min-width:0}
+@media(min-width:1110px){
+  .workshop{width:min(1480px,calc(100vw - 24px))}
+  .workshop #content{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,clamp(352px,min(33vw,calc(100dvh - 288px)),510px))}
+  .workshop .growth{display:flex;flex-direction:column}
+  .workshop .forgeLayout{flex:1}
+  .workshop .forgeInner{height:100%;justify-content:center}
+  .workshop .forgeMessage{margin-top:4px}
+  .workshop .forgeTabs button{padding-inline:19px}
+  .workshop .forgeFooter{padding-inline:10px}
+  .workshop .forgeFooter button{padding-inline:10px;font-size:14px}
+  .workshop .forgeLayout{grid-template-columns:185px 1fr}
+  .workshop .vList button{--size:39px;gap:8px;padding-inline:6px}
+}
+@media(min-width:1240px) and (max-width:1610px){
+  main:has(#packDock:not([hidden])) .sheet{grid-template-columns:260px minmax(0,1fr);gap:11px;padding:14px}
+  main:has(#packDock:not([hidden])) .toolbar{padding-inline:8px}
+  main:has(#packDock:not([hidden])) #modified{display:none}
+  main:has(#packDock:not([hidden])) .inventory{--edge:15px;--size:clamp(46px,3.7vw,54px)}
+  main:has(#packDock:not([hidden])) .slotText{min-width:70px;font-size:13px}
+  main:has(#packDock:not([hidden])) .slot{gap:7px}
+  main:has(#packDock:not([hidden])) .duo .slotText{min-width:0}
+  main:has(#packDock:not([hidden])) #scenarios button{padding:0 10px;min-width:auto;font-size:14px;gap:6px}
+  main:has(#packDock:not([hidden])) .planBar{gap:4px}
+  main:has(#packDock:not([hidden])) .planBar button{padding:3px 7px}
+  main:has(#packDock:not([hidden])) .lookInfo span{display:none}
+  main:has(#packDock:not([hidden])) .breakpoints button{font-size:11px}
+  main:has(#packDock:not([hidden])) .averages div{gap:4px;font-size:12px}
+  main:has(#packDock:not([hidden])) .averages b{font-size:14px}
+}
+@media(min-width:1240px) and (max-width:1380px){
+  main:has(#packDock:not([hidden])) .brand span{display:none}
+  main:has(#packDock:not([hidden])) #scenarios .count{display:none}
+  main:has(#packDock:not([hidden])) .rail .slotText{min-width:0;position:absolute;bottom:0;inset-inline:0;z-index:1;align-items:center;background:linear-gradient(transparent,#010204d1);text-shadow:0 1px 3px #000}
+  main:has(#packDock:not([hidden])) .rail .slotText span{display:none}
+  main:has(#packDock:not([hidden])) .rail .slotText b{color:white}
+}
+@media(max-height:780px){
+  .packTitle{height:39px}
+  .packTitle img{width:49px}
+  .packTools,.packTools>div{height:36px;min-height:36px}
+  .packWallet{min-height:31px}
+  .packBottom{padding-top:4px}
+  .packStatus{min-height:24px}
+}
+@media(max-width:760px){
+  #bagInspect.packTip{transform:translate(-50%,-50%);box-shadow:0 8px 40px black,0 0 0 100vmax #02050a88}
+  .bagWindow .bagLayout{display:flex;flex-direction:column}
+  .bagWindow #playerBag{border-left:none}
+  .bagWindow .lootSide{max-height:none}
+  .bagWindow .lootTabs button{font-size:13px}
+  #playerBag{padding:0 7px 7px;--cols:7}
+  #playerBag #bagGrid{height:auto;max-height:none;overflow:visible;mask-image:none;gap:16px 13px;padding-top:12px}
+  .packSection h3 button:before{content:"";position:absolute;inset:-16px 0 -6px}
+  /* Over the mark on a new piece right below. */
+  .packSection h3 button{z-index:1}
+  /* Room for a finger between folded rows. */
+  .packSection.shut{min-height:28px}
+  .packSection.shut h3 button:before{bottom:-9px}
+  .emptyFilter{position:static;flex:1}
+  .packSection.use{--z:1.5}
+  .packSection.use.mats{--z:1.3}
+  .packTitle{margin:0 -7px}
+  .bagWindow .packTitle{height:38px}
+  .packTitle h2{font-size:18px}
+  .packTitle img{width:45px}
+  .packTools,.packTools>div{height:44px;min-height:44px}
+  .packTools [data-bag]{height:32px;min-height:0}
+  .packTools [data-bag=find]{flex-basis:44px}
+  .packSearch input{font-size:16px;min-height:44px}
+  .packTools button svg{width:17px;height:17px}
+  .packWallet{gap:9px}
+  .packButtons .primary,.packButtons .secondary{padding:5px 10px;font-size:14px;min-height:44px}
+  /* Pinned once the bag fills enough of the screen. The two margins cancel
+     out in the flow and keep the buttons this far below the bag's own top. */
+  .packStatus:has(+.packButtons>:enabled){margin-bottom:-170px}
+  .packStatus button{min-height:40px}
+  .packButtons:has(>:enabled){position:sticky;bottom:0;z-index:6;margin:170px -7px 0;padding:8px 7px 0;background:linear-gradient(transparent,#10131a 9px)}
+  @media(max-height:480px){.packButtons:has(>:enabled){position:static}}
+  .packButtons button{flex:1}
+  :is(.bagWindow,.packOnly) #playerBag #bagGrid button{scroll-margin-bottom:64px}
+  .salSurface .packButtons{display:none}
+  #bagInspect .bagTitle button{width:44px;height:44px;margin:-6px -6px -6px auto}
+  .itemActions button{min-height:44px}
+  .packWallet i{height:13px;width:13px;line-height:11px;font-size:8px}
+  #bagGrid .stackQuantity,#bagGrid .slotLevel{letter-spacing:-.25px;padding-inline:0}
+}
+@media(max-width:370px){
+  .packButtons{gap:4px}
+  .packButtons button.primary,.packButtons button.secondary{padding:5px 6px;font-size:12px}
+  .packWallet,#packCounter{font-size:11px}
+  .packStatus{font-size:12px}
+  #bagGrid .slotLevel{font-size:8px}
+}

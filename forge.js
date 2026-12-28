@@ -1,0 +1,148 @@
+// The desktop vendor, drawn at the game's own 1920 × 1080 coordinates and then
+// scaled to the window. Its origin is x 230, y 40 of a full game frame.
+// Phones and laptop windows keep the flowing layout in workshop.js. Both share the
+// same data attributes, so one click handler serves either view.
+(function(global){
+  'use strict';
+  const {slots}=Gear,{energyText}=Progression;
+  const n=x=>x.toLocaleString('en-US');
+  const W=1180,H=930;
+  const rows=[164,246,380,462,544,626,708,790];
+  // Order of the engraved slot icons in slots.webp.
+  const engraved=[6,7,0,1,2,3,4,5,15,14,8,9,10,11,12,13];
+  const T=(x,y,html,css='',ui='')=>'<div class="fgT '+css+'" style="left:'+x+'px;top:'+y+'px"'+(ui?' data-ui="'+ui+'"':'')+'>'+html+'</div>';
+  const box=(x,y,w,h)=>'style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"';
+  const act=(id,label,x,y,css='',off=false)=>'<button data-forge="'+id+'" class="fgBtn '+css+'" style="left:'+x+'px;top:'+y+'px" '+(off?'disabled':'')+'>'+label+'</button>';
+  const small=(id,label,x,y)=>'<button data-forge="'+id+'" class="fgSmall" style="left:'+x+'px;top:'+y+'px">'+label+'</button>';
+  const chev='<i class="fgChev" aria-hidden="true"></i>';
+  const coin=k=>'<i class="fgCoin '+k+'" aria-hidden="true"></i>';
+  const slotArt=id=>'<i aria-hidden="true" class="fgSlot" style="--i:'+engraved.indexOf(id)+'"></i>';
+  // The one rule about swapping gear, beside the icon in both layouts.
+  const stays=mode=>'<div class="stays">Stays with <b>this '+(mode==='refine'?'piece':'slot')+'</b></div>';
+  const holds=(have,need,free)=>'<span class="'+(free||have>=need?'ok':'short')+'">'+n(have)+' / '+n(need)+'</span>';
+  const stations=[['refine','Refine',100],['hone','Honing',306],['magic','Magick Infusion',512]];
+  const elsewhere=[['Ark Grid',733],['Engravings',939]];
+  function money(label,y,parts){
+    return T(448,y,label,'l fgLabel')+parts.map(([kind,x,amount,css=''])=>T(x,y,n(amount),'r fgSum '+css)+'<span class="fgCoinAt" style="left:'+(x+10)+'px;top:'+(y-10)+'px">'+coin(kind)+'</span>').join('');
+  }
+  function shortage(v){
+    if(!v.missing?.length)return '';
+    const goods=v.missing.some(x=>x!=='Gold'&&x!=='Silver');
+    return T(730,850,'<span class="short">Not enough '+v.missing.join(', ')+'</span>'+(goods?'<button data-forge="restock" class="fgSmall in">Restock examples</button>':'')+
+      (v.missing.includes('Gold')?'<button data-forge="rewards" class="fgSmall in">Earn Gold</button>':'')+'<button data-forge="practice" class="fgSmall in">Practice for free</button>','fgWarn','shortage');
+  }
+  function rail(v){
+    const [a,b]=v.mode==='hone'||(v.mode==='refine'&&v.active<8)?['Weapon','Armor']:['Artifacts','Accessories'];
+    return '<div class="fgPower"><span>Item Level</span><b>'+v.average.replace(/(\.\d+)$/,'<small>$1</small>')+'</b></div>'+
+      T(30,138,a,'l fgHead')+T(30,348,b,'l fgHead')+
+      '<div class="vList fgRail" aria-label="Equipped slots">'+v.rail.map((r,i)=>
+        '<button data-forge-slot="'+r.id+'" class="g'+r.grade+(r.max?' atMax':'')+'" style="top:'+rows[i]+'px" aria-label="'+r.name+' '+r.tag+'" aria-pressed="'+(r.id===v.active)+'">'+
+        '<span class="fgNest">'+(v.mode==='refine'?r.art:slotArt(r.id))+'</span><span class="fgWho"><small>'+r.tag+'</small>'+(r.max&&v.mode==='hone'?'':'<b>'+r.name+'</b>')+'</span></button>').join('')+'</div>';
+  }
+  const slab=[[348,54],[402,54],[455,69],[525,54],[579,69]];
+  function refine(v){
+    const p=v.piece;
+    const head='<div class="fgBanks"><button data-bank="0" aria-pressed="'+(v.active<8)+'">Gear</button><button data-bank="1" aria-pressed="'+(v.active>=8)+'">Accessories</button></div>'+
+      '<div class="fgIcon" '+box(699,181,62,62)+'>'+v.art+'</div>'+
+      T(730,282,v.rarity+' '+v.name+(p.special?' <small>+'+p.special+'%</small>':''),'fgName g'+v.grade,'title')+
+      T(730,306,'<span class="was">Refine '+p.refine+' ('+p.level+')</span>'+(v.cap?'':chev+'<span class="now">'+(v.bonusOnly?'Special +'+v.selected.special+'%':'Refine '+(p.refine+1)+' ('+(p.level+5)+')')+'</span>'),'fgStep','progress');
+    let middle;
+    if(v.ancient){
+      middle=T(480,331,'<i class="fgQ">?</i> Refine effects','l fgPart')+
+        v.lines.map((l,i)=>{
+          const [y,h]=slab[i],tall=h>60;
+          if(!l.open)return '<div class="fgLine locked '+(tall?'tall':'')+'" data-ui="locked" title="Opens at Refine '+(i+1)+'" '+box(495,y,470,h)+'></div>';
+          return '<div class="fgLine '+(tall?'tall ':'')+(l.flash?'flashed':'')+'" data-slab="'+i+'" '+box(495,y,470,h)+'>'+
+            (l.flash?'<i class="fgBadge" title="Flash"></i><i class="fgEmber"></i>':'')+
+            '<div class="fgEffect"><span>'+l.html+'</span></div>'+
+            '<button class="lineReroll" data-convert="'+i+'" aria-label="'+l.hint+'" title="'+l.hint+'" '+(l.off?'disabled':'')+'></button></div>';
+        }).join('')+
+        '<div class="fgSide" '+box(970,346,180,302)+'></div>'+
+        T(1060,398,'<i class="fgQ">?</i> Effect change','fgGold')+
+        '<img class="fgStone" src="assets/'+v.stone.file+'.webp" alt="" style="left:1037px;top:431px">'+
+        T(1060,492,v.group+' stone','fgDim')+
+        T(1060,514,'<span data-stones="'+v.group+'" class="'+(v.owned||v.free?'ok':'short')+'">'+n(v.owned)+' / 1</span>')+
+        T(1060,550,'Cost','')+T(1060,574,n(v.fee)+' '+coin('gold'),'')+
+        small('salvage','Dismantle',1008,598);
+    }else{
+      middle='<div class="fgRing" '+box(500,333,460,320)+'></div>'+
+        T(730,459,v.cap?'Fully refined':'After Refine','fgGreen')+T(730,486,'Stage '+(v.cap?5:p.refine+1),'fgGreen fgBig')+T(730,523,'('+(v.cap?p.level:p.level+5)+')','fgGreen');
+    }
+    const feed=v.cap?T(730,720,v.capText,'fgDim'):
+      T(480,671,'<i class="fgQ">?</i> Material gear','l fgPart')+
+      '<div class="feedRow fgFeed" '+box(495,694,520,54)+'><span class="fgFeedArt '+(v.selected?'':'none')+'">'+v.art+'</span>'+
+      '<span class="fgFeedName g'+v.grade+'">'+(v.selected?v.rarity+' '+v.kind:'No matching spare')+(v.selected?.special?' · +'+v.selected.special+'% special':'')+'<small>Unrefined · '+v.matches+' in bag</small></span>'+
+      '<b class="'+(v.selected?'ok':'short')+'">'+(v.selected?1:0)+' / 1</b>'+
+      '<button data-forge="'+(v.selected?'choose':'bag')+'" class="fgSmall in">'+(v.selected?'Choose in bag':'Check bag')+'</button></div>'+
+      money(v.estimated?'Cost in Korea <small class="fgDim">estimate</small>':'Cost in Korea',788,v.cost?[['gold',978,v.cost,v.free?'waived':v.missing.length?'short':'']]:v.coins?[['silver',978,v.coins,v.free?'waived':v.missing.length?'short':'']]:[])+(v.cost||v.coins?'':T(1000,788,'Unverified','r fgDim'))+
+      money(v.coins?'Silver held':'Gold held',819,[v.coins?['silver',978,v.silver]:['gold',978,v.gold]])+
+      act('rewards','Get loot',497,872)+act('refine',v.bonusOnly?'Transfer bonus':'Refine',732,872,'',!v.selected||v.blocked);
+    return head+middle+feed+(v.selected?shortage(v):'');
+  }
+  function hone(v){
+    const h=v.info,cap=h.cap;
+    const stat=(name,i)=>'<span>'+name+' <b>+'+n(v.sum[i])+'</b>'+(v.next?' <em>▲ '+v.next[i]+'</em>':'')+'</span>';
+    const mat=(x,img,name,html,css='')=>'<span class="fgMat '+css+'" title="'+name+'" style="left:'+(x-32)+'px;top:676px"><img src="assets/forge/m-'+img+'.webp" alt="'+name+'"></span>'+T(x,748,html,'fgCount');
+    return '<div class="fgIcon big" '+box(697,168,70,68)+'>'+slotArt(v.active)+'</div>'+
+      T(730,277,v.name+' slot','fgName white','title')+
+      T(730,305,'<span class="was">+'+h.level+'</span>'+(cap?' <span class="now">Maximum</span>':chev+'<span class="now">+'+(h.level+1)+'</span>'),'fgStep')+
+      T(730,331,'Artisan’s Energy <b>'+energyText(h.energy)+'%</b>'+(cap?'':' <em>(+'+energyText(h.rate>=100?0:h.rate/2.15)+'%)</em>'),'fgArtisan')+
+      T(732,411,'Success rate','fgRateName')+'<div class="wings">'+T(732,458,'<strong>'+(cap?'MAX':h.rate.toFixed(2)+'%')+'</strong>','fgRate'+(h.boost?' boosted':''))+'</div>'+
+      '<label class="fgTrial" title="Practice from any starting level">Start at <select id="honeLevel" aria-label="Set current slot honing">'+Array.from({length:26},(_,i)=>'<option value="'+i+'" '+(h.level===i?'selected':'')+'>+'+i+'</option>').join('')+'</select></label>'+
+      T(730,598,stat('Attack Amplification',0)+(v.armor?stat('Vigor',1):''),'fgStats')+
+      (v.proof?T(730,620,v.proof,'fgDim fgProof'):'')+(cap?T(730,708,'This slot has reached +25.','fgDim'):
+        T(728,645,'Required','fgPart')+T(983,645,'Optional','fgPart')+
+        mat(682,v.armor?'guardian':'destruction',v.armor?'Guardian stones':'Destruction stones',holds(v.have.stones,h.stones,v.free))+
+        mat(775,'fusion','Lumenter fusion material',holds(v.have.fusion,h.fusion,v.free))+
+        '<label class="fgBoost '+(h.boost?'on':'')+'" title="'+v.extra+'"><input type="checkbox" id="boost" '+(h.boost?'checked':'')+' aria-label="Use maximum boosters">'+
+        mat(984,v.armor?'needle':'ember',v.extra,holds(v.have.boosters,h.boosters,v.free||!h.boost),'opt')+'</label>'+
+        money('Cost in Korea',788,[['silver',825,h.silver,v.free?'waived':v.missing.includes('Silver')?'short':''],['gold',978,h.gold,v.free?'waived':v.missing.includes('Gold')?'short':'']])+
+        money('Held',819,[['silver',825,v.silver],['gold',978,v.gold]])+shortage(v)+
+        act('hone','Hone slot',497,872,'',v.blocked)+act('multi','Hone 10 times',732,872,'',v.blocked));
+  }
+  // The game lights a cell for Skill Power or a Top grade. Skill Damage stays plain.
+  const teal=l=>l.effect===0;
+  function magic(v){
+    const trial=v.trial;
+    const line=i=>{
+      const l=trial?.[i],y=[400,463,526][i];
+      const knob=(part,x)=>'<button data-rework="'+part+'" data-line="'+i+'" class="fgKnob" style="left:'+x+'px" aria-label="Rework '+part+' on line '+(i+1)+'" title="Rework '+part+'" '+(v.noRework?'disabled':'')+'></button>';
+      return '<div class="magicLine fgCell" data-cell="'+i+'" '+box(495,y,467,66)+'>'+(l?
+        (teal(l)?'<i class="fgTeal left"></i>':'')+(l.grade===0?'<i class="fgTeal right"></i>':'')+
+        knob('effect',5)+'<span class="fgKind">'+l.name+'</span><b class="grade-'+l.grade+'">+'+l.value+' ('+l.gradeName+')</b>'+knob('grade',411):'')+'</div>';
+    };
+    return '<div class="fgIcon" '+box(699,125,64,64)+'>'+slotArt(v.active)+'</div>'+
+      T(730,224,v.name+' slot','fgName white','title')+
+      T(730,252,(trial?'Unsaved roll':v.saved?'Saved effects':'Empty slot')+' <em>'+(v.support?'Support':'Damage')+'</em>','fgState','progress')+
+      T(570,322,'Phase '+v.phase,'r fgPhase')+'<div class="fgXp" role="progressbar" aria-label="Phase experience" aria-valuemin="0" aria-valuemax="'+v.need+'" aria-valuenow="'+(v.max?v.need:v.xp)+'"><i style="width:'+(v.max?100:v.xp/v.need*100)+'%"></i><small>'+(v.max?'Max':n(v.xp)+' / '+n(v.need))+'</small></div>'+
+      (v.saved?'<div class="fgSaved"><b>Current saved effects</b>'+v.saved.map(l=>'<span>'+l.name+' <em class="grade-'+l.grade+'">+'+l.value+' ('+l.gradeName+')</em></span>').join('')+'</div>':'')+
+      '<div class="fgDrum '+(trial?'rolled':'')+'">'+(trial?'<i class="fgFace"></i>':'')+'</div>'+[0,1,2].map(line).join('')+
+      (trial?'<div class="fgRework">'+T(1056,431,'<i class="fgQ">?</i> Rework','fgGold')+'<img class="fgCtrl" src="assets/forge/ctrl-a.webp" alt="">'+
+        T(1056,516,(v.artifact?'Artifact':'Accessory')+' controller','fgTiny')+T(1056,533,holds(v.spares,1,v.free),'fgTiny')+T(1056,564,v.remaining+' left','fgGold')+'</div>':'')+
+      '<span class="fgMat" title="'+v.coreName+'" style="left:698px;top:645px"><img src="assets/forge/m-'+(v.artifact?'artifact':'accessory')+'-core.webp" alt="'+v.coreName+'"></span>'+T(730,720,holds(v.cores,10,v.free),'fgCount')+
+      money('Cost in Korea',788,[['gold',978,v.fee,v.free?'waived':v.missing.includes('Gold')?'short':'']])+money('Gold held',819,[['gold',978,v.gold]])+
+      (v.missing.length?shortage(v):trial&&v.remaining&&!v.noRework?T(730,852,'You still have reworks left.','fgWarn'):'')+
+      act('save','Save',497,872,'',!trial)+act('roll','Magick Infusion',732,872,'gold',v.blocked);
+  }
+  function html(v){
+    return '<div class="growth fg '+v.mode+'" data-view="'+v.mode+'"><div class="fgFit"><section class="forgeScene fgStage">'+
+      '<div class="fgTabs" role="group" aria-label="Growth">'+stations.map(([k,label,x])=>'<button data-station="'+k+'" class="s-'+k+'" style="left:'+x+'px" aria-pressed="'+(v.mode===k)+'"><span>'+label+'</span></button>').join('')+
+      elsewhere.map(([label,x])=>'<span class="fgElse" style="left:'+x+'px" title="Not part of this simulator">'+label+'</span>').join('')+'</div>'+
+      rail(v)+stays(v.mode)+({refine,hone,magic})[v.mode](v)+
+      '<div role="status" class="forgeMessage '+(v.success?'up':'')+'" data-ui="help">'+(v.feedback||(v.mode!=='refine'?'':v.ancient&&v.help?v.help:!v.selected&&!v.cap?v.note:''))+'</div></section></div>'+v.footer+'</div>';
+  }
+  // Fit the scene to the free space and leave room for the live bag, if it is open.
+  function fit(root){
+    const f=root?.querySelector('.fgFit');
+    if(!f)return;
+    const foot=root.querySelector('.forgeFooter').offsetHeight,room=root.parentElement;
+    const strip=parseFloat(document.documentElement.style.getPropertyValue('--strip'))||0;
+    const height=innerHeight-strip-foot-(document.querySelector('#modal .titlebar')?.offsetHeight||44)-4;
+    const bagged=!!room.querySelector('#playerBag')?.offsetWidth;
+    const bag=bagged?Math.max(372,Math.min(520,innerWidth*.29)):0;
+    const k=Math.max(strip?.5:.6,Math.min(height/H,(innerWidth-bag-(bagged?14:4))/W,1.5));
+    room.style.setProperty('--k',k.toFixed(4));
+    root.classList.toggle('alone',!bagged);
+  }
+  global.ForgeView={html,fit,slotArt,stays,W,H};
+})(globalThis);

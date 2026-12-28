@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e1218">
+  <title>Lost Ark Part 2 gear simulator</title>
+  <meta name="description" content="Enter your gear levels and see what they turn into. Try Refine, Honing and Magick Infusion with Korea's launch numbers.">
+  <meta name="robots" content="noindex">
+  <meta name="build" content="2026-12-28 d29e43a220">
+  <link rel="canonical" href="https://thejunglewalrus.github.io/part2-character/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thejunglewalrus.github.io/part2-character/">
+  <meta property="og:title" content="Lost Ark Part 2 gear simulator">
+  <meta property="og:description" content="Enter your gear levels and see what they turn into. Try Refine, Honing and Magick Infusion with Korea's launch numbers.">
+  <meta property="og:image" content="https://thejunglewalrus.github.io/part2-character/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Six old pieces at item level 1800 become 16 new pieces at item level 1815.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/helmet.png">
+  <link rel="stylesheet" href="sheet.css">
+  <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="rolls.css">
+  <link rel="stylesheet" href="build.css">
+  <link rel="stylesheet" href="roll-totals.css">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="backpack.css">
+  <link rel="stylesheet" href="dismantle.css">
+  <link rel="stylesheet" href="forge.css">
+  <link rel="stylesheet" href="transfer-view.css">
+  <link rel="stylesheet" href="swap-view.css">
+  <link rel="stylesheet" href="moments.css">
+  <link rel="stylesheet" href="try.css">
+  <script src="gear.js" defer></script>
+  <script src="dice.js" defer></script>
+  <script src="rolls.js" defer></script>
+  <script src="roll-totals.js" defer></script>
+  <script src="roll-inspector.js" defer></script>
+  <script src="honing-data.js" defer></script>
+  <script src="progression.js" defer></script>
+  <script src="supply.js" defer></script>
+  <script src="dismantle.js" defer></script>
+  <script src="dismantle-view.js" defer></script>
+  <script src="backpack.js" defer></script>
+  <script src="recordings.js" defer></script>
+  <script src="inventory.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="fx.js" defer></script>
+  <script src="moments.js" defer></script>
+  <script src="forge.js" defer></script>
+  <script src="transfer-view.js" defer></script>
+  <script src="swap-view.js" defer></script>
+  <script src="workshop.js" defer></script>
+  <script src="scenes.js" defer></script>
+  <script src="presenter.js" defer></script>
+  <script src="try.js" defer></script>
+  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 5h6v14H3zM15 5h6v14h-6zM12 2v20"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 5M4 5v6h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.8"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m5 15 12-12 4 4L9 19l-6 2zM14 6l4 4M5 15l4 4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></symbol>
+  <symbol id="i-zoomout" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="m4 3 4 1 12 15-2 2L5 7zM3 19l6-7m6-4 5-5-1 5-4 4M4 14l5 5m6 0 5-5"/></symbol>
+  <symbol id="i-skin" viewBox="0 0 24 24"><path d="m8 4-6 4 3 5 3-2v9h8v-9l3 2 3-5-6-4a4 4 0 0 1-8 0Z"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 6 6 5 4-8 4 8 6-5-3 11H5zM6 20h12"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6a7 7 0 1 0 4 0V3M6 14c4-3 8 3 12 0"/></symbol>
+  <symbol id="i-crystal" viewBox="0 0 24 24"><path d="m12 2 8 6-1 10-7 4-7-4L4 8ZM4 8l8 4 8-4m-8 4v10m-7-4 7-16 7 16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-16 8 8-8 8 8"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="m10 3 2.3 7 6.7 2-6.7 2-2.3 7-2.3-7L1 12l6.7-2zM19 2v6m-3-3h6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></symbol>
+  <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m3 18 10-10 3 3L6 21H3zm6-13 4-3 9 9-3 4zM12 21h10M16 18h4"/></symbol>
+</svg>
+<main>
+  <section class="window" aria-label="Lost Ark Part 2 character preview">
+    <header class="titlebar">
+      <div class="brand"><img src="assets/helmet.png" alt=""><h1>Character Info</h1><span>Lost Ark <b>Part 2</b></span></div>
+      <div class="actions">
+        <button id="compare" class="plain" aria-label="Compare scenarios"><svg><use href="#i-compare"/></svg>Compare</button>
+        <button id="reset" class="plain" aria-label="Reset current scenario"><svg><use href="#i-reset"/></svg><span>Reset</span></button>
+        <div class="fxToggles" role="group" aria-label="Sound and animations"></div>
+        <button id="info" class="plain" aria-label="Sources and preview notes" title="Sources and preview notes"><svg><use href="#i-info"/></svg></button>
+      </div>
+    </header>
+    <div class="scenarioBar">
+      <nav aria-label="Starting scenario" id="scenarios"></nav>
+      <div class="planBar" role="group" aria-label="Build planner">
+        <button id="undoMax" hidden><svg aria-hidden="true"><use href="#i-reset"/></svg>Undo max</button>
+        <select id="maxRole" aria-label="Max out preset" title="Role for Max out"><option value="damage">Damage</option><option value="support">Support</option></select>
+        <button id="maxBuild" title="1825 Ancient gear, Flash on every line and Phase 11 Top infusions. Keeps your chosen effect types."><svg aria-hidden="true"><use href="#i-crown"/></svg>Max out</button>
+        <button id="rollTotals" aria-haspopup="dialog">Roll totals <svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div>
+    </div>
+    <div class="sheet">
+      <aside aria-label="Character overview" class="overview">
+        <div class="identity">
+          <div class="crest"></div>
+          <span class="className">Tracer</span>
+          <button id="rename" aria-label="Edit character name"><span>Asteria</span><svg><use href="#i-edit"/></svg></button>
+        </div>
+        <div class="insignia" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="level-block">
+          <button id="level" class="metric">
+            <span class="metricLabel">Equipped Item Level <svg><use href="#i-info"/></svg></span>
+            <strong id="avg"></strong>
+          </button>
+          <div class="averages">
+            <div>Gear <b id="leftAvg"></b></div>
+            <div>Accessories <b id="rightAvg"></b></div>
+          </div>
+        </div>
+        <button id="power" class="metric power">
+          <span class="metricLabel"><svg><use href="#i-gear"/></svg>Combat Power</span>
+          <strong id="cp"></strong>
+        </button>
+        <div class="scenarioInfo" id="scenarioInfo"></div>
+      </aside>
+      <section class="stage" aria-label="Equipment">
+        <div class="toolbar">
+          <div class="equippedTitle"><svg><use href="#i-gear"/></svg>Equipment <span id="modified"></span></div>
+          <div class="bagActions"><button id="inventoryBtn" aria-keyshortcuts="I" aria-controls="playerBag"><img src="assets/bag.webp" alt=""><span>Inventory</span> <b id="bagCount">0</b></button><button id="lootBtn">Get loot <svg><use href="#i-chevron"/></svg></button></div>
+          <label><input type="checkbox" id="showLevels" checked>Item levels</label>
+        </div>
+        <div class="inventory">
+          <div class="stageArt" aria-hidden="true"><div class="glow"></div><div id="character"></div></div>
+          <div id="left" class="rail gear" role="group" aria-label="Armor"></div>
+          <div id="weapons" class="duo gear" role="group" aria-label="Weapons"></div>
+          <div id="right" class="rail accessories" role="group" aria-label="Accessories"></div>
+          <div id="artifacts" class="duo accessories" role="group" aria-label="Artifacts"></div>
+          <button id="orb" aria-label="Orb slot" title="Orb · separate from the item level average"></button>
+        </div>
+        <div class="wardrobe">
+          <div class="viewControls">
+            <button id="zoom" class="square" aria-label="Zoom in"><svg><use href="#i-zoom"/></svg></button>
+            <button id="motion" class="square" aria-label="Pause idle motion"><svg><use href="#i-pause"/></svg></button>
+          </div>
+          <div class="viewSwitch" aria-label="Appearance" role="group">
+            <button id="gearView"><svg><use href="#i-gear"/></svg>Gear</button>
+            <button id="skinView"><svg><use href="#i-skin"/></svg>Avatar</button>
+          </div>
+          <button id="lookInfo" class="lookInfo" aria-label="About the appearance"><svg><use href="#i-info"/></svg><span>Appearance</span></button>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <div><svg><use href="#i-mouse"/></svg><span class="desktopHint">Click gear to upgrade &nbsp;·&nbsp; Shift-click to compare &nbsp;·&nbsp; I for inventory</span><span class="mobileHint">Tap gear to upgrade</span></div>
+      <button class="plain" id="notes">Fan-made <span>·</span> Korea’s numbers <span>·</span> Sources <svg><use href="#i-chevron"/></svg></button>
+    </footer>
+  </section>
+  <div id="packDock" hidden></div>
+</main>
+<div class="jw-links">
+  <a href="https://thejunglewalrus.github.io/" class="jw-back" title="Back to the Junglewalrus toolbox" aria-label="Back to the Junglewalrus toolbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Back</span></a>
+  <a href="https://thejunglewalrus.github.io/" target="_blank" rel="noopener" class="jw-badge" title="More Lost Ark tools by Junglewalrus" aria-label="More Lost Ark tools by Junglewalrus"><img src="walrus.webp" alt="" width="36" height="36"><span>More tools</span></a>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <header class="titlebar"><h2 id="dialogTitle"></h2><div class="fxToggles" role="group" aria-label="Sound and animations"></div><button id="close" class="plain" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
+  <div id="content"></div>
+</dialog>
+<div class="sr" id="announce" aria-live="polite" aria-atomic="true"></div>
+<noscript>Enable JavaScript to use the character sheet.</noscript>
+</body>
+</html>

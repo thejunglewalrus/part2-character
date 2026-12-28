@@ -1,0 +1,122 @@
+/* The roll views share the gear inspector, including its close and focus handling. */
+.inspectTabs{display:flex;align-items:stretch;margin:-8px 0 12px;border-bottom:1px solid #5c5042;gap:3px}
+.inspectTabs button{padding:9px 16px;min-height:38px;color:#bbbcc2;font-weight:600;border-bottom:2px solid transparent}
+.inspectTabs button[aria-pressed=true]{color:#fff3d7;border-bottom-color:#e3b774;background:radial-gradient(ellipse at bottom,#77665088,transparent 82%)}
+.inspectTabs button:hover{background-color:#e8d1a416;color:#ffe3ab}
+.inspect #content.showRolls{overflow:hidden}
+.inspect #content.showRolls>:not(.inspectTabs,#rollPanel){display:none}
+.inspect #content.showRolls>#rollPanel{min-height:0;flex-shrink:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#735c47 #0c1015}
+#rollPanel{padding:1px 4px 4px}
+.rollTop,.rollBenchHead,.phaseBar,.chance,.rollCaption,.rollCommit,.refineTitle,.pinned{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rollTop{--size:42px;margin:2px 2px 10px}
+.rollHeading{flex:1}
+.rollHeading b{font:550 18px var(--serif);color:#efdab1}
+#rollPanel small{display:block;font-weight:500;line-height:1.3}
+.roleSwitch,.lineChoices{display:flex;gap:2px;background:#080b10;padding:3px;border:1px solid #454147}
+.roleSwitch button,.lineChoices button{padding:6px 15px;min-height:32px;font-size:14px;color:#bfc1cd}
+.roleSwitch button[aria-pressed=true],.lineChoices button[aria-pressed=true]{background:linear-gradient(#4e5775,#2c344b);color:#fff4dc;box-shadow:inset 0 0 0 1px #858888}
+.roleSwitch button:hover,.lineChoices button:hover{background-color:#373e53}
+.phaseBar,.refineTitle{background:linear-gradient(to right,#2f2036,#201929 55%,#17151e);color:#cdbad6;border-block:1px solid #48394a;padding:6px 11px;font-size:14px}
+.phaseBar select{padding:4px 8px;text-align:center;font-size:15px;height:32px;margin-left:5px}
+.phaseBar b,.refineTitle b{color:#f4d0ff}
+.rollHelp{font-size:13px;margin:10px 1px;color:#b9c1cc}
+.rollHelp strong{color:var(--teal)}
+.rollTable{table-layout:fixed;background:#0b0e13;border:1px solid #393b43}
+.rollTable thead{position:sticky;top:0;z-index:2;background:#252932;box-shadow:0 1px #41444a}
+#rollPanel button{scroll-margin-top:54px;-webkit-tap-highlight-color:transparent}
+.rollTable thead th,.rollTable tbody th,.rollTable td{padding:0;font-size:14px;font-weight:500;vertical-align:middle}
+.rollTable thead th{padding:6px 0;font-weight:600}
+.rollTable th:first-child{width:27%;padding:4px 8px;color:#d5d6dc}
+.rollTable td,.rollTable th{border:1px solid #31323a}
+.rollTable small{font-size:12px}
+.rollTable tr:nth-child(even){background:#141821}
+.rollTable td button{display:block;width:100%;padding:6px 0;min-height:38px;font-size:15px}
+.rollTable td button[aria-pressed=true],.rollTable td button:hover{background:linear-gradient(#57452b55,#74523255);box-shadow:inset 0 0 0 1px #daaf72}
+.rollTable td button:focus-visible{outline-offset:-2px}
+.grade-0{color:#ffc273}
+.grade-1{color:#e0a2ff}
+.grade-2{color:#79cfff}
+.grade-3{color:#a8dc8d}
+.grade-4{color:#d2d5dd}
+.chance,.sampleHead{padding:10px 12px;border:1px solid #524332;background:linear-gradient(103deg,#3a291c66,#16171d);margin-top:10px}
+.chance>div:first-child{flex:1}
+.chance>div+div{text-align:right;min-width:85px}
+.chance strong{color:#eddfbf;font-size:17px}
+.rollBench{border:1px solid #56483e;margin:12px 0 8px;background:radial-gradient(ellipse at top,#33243566,transparent 65%),#0e0d14;padding:11px 12px}
+.rollBenchHead b{font:550 17px var(--serif)}
+.rollBenchHead .primary{color:#fff0cb;border-color:#b79260;background:linear-gradient(#7e5d34,#664220 50%,#503014 51%,#755129);box-shadow:inset 0 0 0 2px #25180e}
+.rollCaption{font-size:12px;color:#b6afbe;margin:10px 0 4px}
+.rollCaption b{color:#edc788;font-size:13px}
+.draftLine{display:grid;grid-template-columns:36px 1fr 1fr 36px;gap:6px;align-items:center;text-align:center;color:#e3d7c2;border:1px solid #735734;box-shadow:inset 0 0 0 2px #161012,inset 0 0 10px #ac774439;background:linear-gradient(90deg,#2f2124,#1c1922,#2d1c28);border-radius:22px;padding:3px;margin:3px 0}
+#rollPanel .draftLine small{display:inline;color:inherit;font-size:13px}
+.rework{border-radius:50%;background:radial-gradient(#2a2121 45%,#6b5235);color:#ffd78a;border:1px solid #a4804b;box-shadow:inset 0 0 0 2px #241813;width:36px;height:36px}
+.rework:hover:not(:disabled){filter:brightness(1.45)}
+.rollCommit,.pinned{margin-top:10px}
+.pinned{color:#ddb4ef;font-size:13px;border-top:1px solid #493a4f;padding-top:8px}
+.pinned b{color:#e6d3f4}
+.pinned button{padding:7px 10px;color:var(--gold);text-decoration:underline}
+.rollNotes{color:#b8c0ce;font-size:14px;margin:10px 2px 0}
+.rollNotes summary{cursor:pointer;color:#d7b986;padding:3px 0}
+.rollNotes p,.rollNotes a{display:block;margin:8px 0}
+.rollNotes summary:focus-visible{outline:1px solid var(--gold);outline-offset:-1px}
+.lineChoices{margin:9px 0}
+.lineChoices button{flex:1;flex-direction:column;gap:1px;padding:5px}
+.lineChoices button[aria-pressed=true] small{color:#ffedc7}
+.refineTable th:last-child{width:17%}
+.refineTable tbody tr.hit{background:#57472d61}
+.refineTable tr td{height:50px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);color:#cddbea;gap:2px}
+#rollPanel .rollFine{font-size:14px;margin:10px 2px}
+.infused .icon:after{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;transform:rotate(45deg);border:1px solid #ffe5ab;background:#a354e3;box-shadow:0 0 7px #d997f5}
+.accessories.rail .infused .icon:after{left:auto;right:-4px}
+@media(max-width:700px){
+  .inspectTabs{margin:-4px 0 8px;gap:0}
+  .inspectTabs button{flex:1;font-size:14px;padding:5px 1px;white-space:nowrap;min-height:44px}
+  .inspectTabs button[data-view=magic]{flex:1.24}
+  #rollPanel{padding:1px 1px 4px}
+  .rollHeading b{font-size:16px}
+  .rollTop{--size:34px;gap:7px}
+  .roleSwitch button{padding:6px 8px;min-height:34px;font-size:13px}
+  .phaseBar,.refineTitle{font-size:13px;padding:5px;gap:4px}
+  .phaseBar span:last-child{display:none}
+  .phaseBar select{font-size:16px;height:44px}
+  .refineTitle span{text-align:right;font-size:12px}
+  .rollHelp{font-size:12px;margin:7px 0}
+  .rollTable th:first-child{width:26%;padding:4px;font-size:12px;line-height:1.1}
+  .rollTable td button{font-size:clamp(11px,3.25vw,14px);min-height:44px;padding:2px 0}
+  .rollTable thead th,.rollTable tbody th,.rollTable td{font-size:12px}
+  .rollTable small{font-size:11px;margin-top:2px}
+  .chance{display:grid;grid-template-columns:1fr 1fr;padding:7px;gap:5px}
+  .chance>div:first-child{grid-column:1/-1;text-align:center}
+  .chance>div+div{text-align:center}
+  .chance strong{font-size:15px}
+  .rollBench,.sampleHead{padding:8px}
+  .rollBenchHead b{font-size:15px}
+  #rollPanel small{font-size:12px}
+  #rollPanel .rollTable small{font-size:11px}
+  .draftLine{font-size:13px;gap:4px;--hit:-5px}
+  .rollBenchHead button,.rollCommit button{font-size:14px;padding:8px 11px;white-space:nowrap}
+  .rollNotes,#rollPanel .rollFine{font-size:13px}
+  .rollNotes :is(summary,a){padding-block:13px}
+  .steps{grid-template-columns:repeat(3,1fr);row-gap:6px}
+  .lineChoices button{padding:5px 0;font-size:13px}
+  .refineTable th:first-child{width:30%}
+  .refineTable tbody td{height:55px}
+}
+@media(max-width:365px){
+  .inspectTabs button{font-size:12px}
+  .rollTable thead th,.rollTable tbody th,.rollTable td,.rollTable th:first-child{font-size:11px}
+  .rollTable th:first-child{width:25%;padding:3px 2px}
+  .rollTable td button{font-size:10.5px}
+  .rollCaption,.rollCaption b,.lineChoices button small{font-size:11px}
+  .roleSwitch button{padding:6px 5px}
+  .rollHeading b{font-size:14px}
+  .rollBench{padding:6px}
+  .rollBenchHead button,.rollCommit button{padding:7px 9px}
+}
+@media(max-height:520px){
+  dialog.inspect .titlebar{height:37px}
+  .inspect #content.showRolls{padding:6px 10px}
+  .inspectTabs{margin:0 0 5px}
+  .inspectTabs button{padding-block:4px;min-height:33px}
+}

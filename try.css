@@ -1,0 +1,134 @@
+/* Practice strip. It shares the presenter bar's materials and always sits on
+   top. --strip is the room it takes, set by try.js while a scene runs. */
+#tryBar{position:fixed;inset:auto 0 4px;margin:0 auto;width:max-content;max-width:calc(100vw - 20px);display:none;align-items:center;gap:8px 20px;padding:7px 8px 7px 16px;overflow:visible;background:linear-gradient(#1b1a1f,#0b0e14);border:1px solid #8c6d43;color:#e8dcc4;font-size:15px}
+#tryBar:popover-open{display:flex}
+@supports not selector(:popover-open){#tryBar{display:flex;z-index:90}}
+.tryName{display:flex;flex:none;align-items:baseline;gap:10px;white-space:nowrap}
+.tryName small{color:#a79f93}
+/* The first word goes where room is short. */
+#tryBar small:first-letter{text-transform:uppercase}
+#tryBar em{display:inline-block;padding:0 7px;line-height:1.25;font-style:normal;font-weight:600;color:#1d1406;background:#e9b95f}
+.tryName b{font:550 17px var(--serif);color:#f2d59b}
+.tryRow{display:none}
+#tryMore,.tryButtons,#tryMore ul,#tryMore li{display:flex;align-items:center}
+#tryMore{gap:8px 20px;min-width:0}
+.tryNote{display:none;margin:0;color:#c9bda8}
+#tryMore ul{gap:4px 16px;margin:0;padding:0;list-style:none;white-space:nowrap}
+#tryMore li{gap:7px}
+#tryMore i{display:grid;place-items:center;width:17px;height:17px;flex:none;border:1px solid #a38d6b;border-radius:50%}
+#tryMore i svg{display:none;width:19px;height:19px;stroke-width:2.6;color:#ffd479}
+#tryMore .done{color:#f2d59b}
+#tryMore .done i{border-color:transparent}
+#tryMore .done svg{display:block}
+.tryButtons{gap:8px;min-width:0}
+.tryButtons button{height:34px;min-height:0;padding:3px 14px;font-size:14px;white-space:nowrap}
+.tryButtons .primary{padding:0 4px}
+.tryButtons [data-try=leave]{gap:4px}
+.tryButtons [data-try=next]{min-width:110px;flex:0 1 auto}
+.tryButtons [data-try=next] span{overflow:hidden;text-overflow:ellipsis}
+.tryButtons:has(.shareLink){flex-wrap:wrap;justify-content:flex-end}
+
+/* Room below everything the strip would cover */
+body.trying{padding-bottom:var(--strip,0px)}
+.trying main{min-height:calc(100svh - var(--strip,0px))}
+html:has(.trying){scroll-padding-bottom:calc(var(--strip,0px) + 8px)}
+.trying .undo{bottom:calc(var(--strip,0px) + 14px)}
+/* What became of the viewer's character, for a moment after practice. */
+.tryEnd{width:max-content;max-width:calc(100vw - 20px);padding-block:10px;white-space:normal;text-align:center;text-wrap:balance;pointer-events:none}
+.presenting .undo{display:none}
+/* At the bottom of a phone, this would lie on the button it names. Undo hangs between the gear, see app.js. */
+@media(max-width:760px),(max-height:430px){.tryEnd{top:14px;bottom:auto}.undo{padding-inline:8px}.undo button{margin-left:8px}}
+.trying #modal{outline:0;bottom:var(--strip,0px);max-height:calc(100dvh - 24px - var(--strip,0px))}
+.trying .lootSide{max-height:min(745px,calc(100dvh - 82px - var(--strip,0px)))}
+.trying .tableWrap{max-height:calc(100dvh - 232px - var(--strip,0px))}
+@media(min-width:761px){
+  .trying #playerBag #bagGrid{height:clamp(230px,calc(100dvh - 318px - var(--strip,0px)),640px)}
+  .trying .dismantleWindow #playerBag #bagGrid{height:clamp(230px,calc(100dvh - 400px - var(--strip,0px)),560px)}
+  .trying .salTray{max-height:max(110px,calc(100dvh - 516px - var(--strip,0px)))}
+}
+/* The desktop vendor fills the window, so its backdrop runs on behind the strip. */
+.trying #modal.workshop:has(.fg){bottom:0;max-height:none;padding-bottom:var(--strip,0px)}
+.trying .workshop:has(.fg) #content{height:calc(100dvh - 40px - var(--strip,0px))}
+.trying .workshop:has(.fg) #playerBag{max-height:calc(100dvh - 52px - var(--strip,0px))}
+
+/* One row holds everything but the next lesson's name, then a second row is due. */
+@media(max-width:1399px){[data-try=next] span span{display:none}}
+@media(min-width:761px) and (max-width:1279px){
+  #tryBar{gap:8px 10px;flex-wrap:wrap;justify-content:center;padding:8px 10px}
+  #tryMore{display:contents}
+  .tryName small span{display:none}
+}
+/* A phone held sideways has no height for one, so it shows one goal at a time. */
+@media(min-width:761px) and (max-width:999px) and (max-height:430px){
+  #tryBar{gap:8px 14px;padding:7px 10px;font-size:14px}
+  #tryBar:not(.ours) .tryName b,.ours #tryMore ul,#tryMore li.done:not(:last-child),#tryMore li:not(.done)~li{display:none}
+  .tryButtons{gap:6px}
+  .tryButtons button{padding-inline:9px}
+  .tryButtons .primary{padding-inline:0}
+  .tryButtons [data-try=next]{min-width:80px}
+}
+/* Tablets and phones held sideways are tapped too. */
+@media(pointer:coarse){.tryButtons button{height:44px}}
+/* Short desktop windows. The title bar still opens the sources. */
+@media(max-height:780px) and (min-width:901px){
+  .trying .window>footer{display:none}
+  .trying main:has(#packDock:not([hidden])){padding-block:10px}
+}
+@media(max-width:760px){
+  #tryBar{inset:auto 0 0;width:100%;max-width:none;flex-direction:column-reverse;align-items:stretch;gap:0;padding:0;border-width:1px 0 0}
+  .tryName{display:none}
+  .tryRow{display:flex;min-width:0;min-height:55px;padding:6px 14px 7px;gap:12px;text-align:left}
+  .tryNow{flex:1;min-width:0}
+  .tryNow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25;color:#b8ab97}
+  .tryNow b{font:550 17px/1.25 var(--serif);color:#f2d59b}
+  .tryRow svg{color:#c4a878;transform:rotate(-90deg);transition:transform .15s}
+  .open .tryRow svg{transform:rotate(90deg)}
+  #tryMore{display:none}
+  .open #tryMore{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:16px 14px 12px;border-bottom:1px solid #4a3f30}
+  #tryMore ul{flex-direction:column;align-items:flex-start;gap:12px;font-size:16px}
+  .open .tryNote{display:block}
+  .tryButtons{flex-wrap:wrap}
+  .tryButtons button{flex:1 1 40%;height:44px;font-size:15px}
+  .tryButtons [data-try=next]{order:-1;flex-basis:100%}
+  /* Everything done. Next is right there, without unfolding, and so is Keep
+     while the viewer's own gear is not saved. */
+  #tryBar.done .tryNow b:before{content:"✓ ";color:#ffd479;font-size:.8em;word-spacing:-.1em}
+  #tryBar.done:not(.open){flex-direction:row;align-items:center}
+  #tryBar.done:not(.open) .tryRow{flex:1;padding-right:8px;gap:6px}
+  #tryBar.done:not(.open) .tryCount{display:none}
+  #tryBar.done:not(.open) #tryMore{display:block;padding-right:10px}
+  #tryBar.done:not(.open) :is(ul,small span,[data-try=leave] span,.tryButtons>:not([data-try=next])){display:none}
+  #tryBar.loose.done:not(.open) [data-try=leave]{display:inline-flex}
+  #tryBar.done:not(.open) .tryButtons{flex-wrap:nowrap;gap:6px}
+  #tryBar.done:not(.open) .tryButtons button{flex:none}
+  #tryBar.done:not(.open) [data-try=next]{min-width:88px}
+  .trying .window{min-height:calc(100svh - var(--strip,0px))}
+  .trying #modal{max-height:calc(100dvh - 12px - var(--strip,0px))}
+  .trying .lootSide{max-height:none}
+  .trying #content button{scroll-margin:8px}
+}
+/* On one line beside two buttons. An iPhone draws a wide check mark. */
+@media(max-width:400px){#tryBar.loose:not(.open) .tryNow b{font-size:15px}}
+@media(max-width:380px){#tryBar.loose.done:not(.open) .tryNow b{font-size:14px;letter-spacing:-.01em}#tryBar.loose.done:not(.open) .tryRow{padding-left:10px;padding-right:4px;gap:4px}}
+@media(max-width:350px){
+  .tryRow{padding-left:10px}
+  .done:not(.open) .tryNow small{font-size:12px;letter-spacing:-.01em}
+  #tryBar em{padding-inline:4px}
+  #tryBar.done:not(.open) #tryMore{padding-right:4px}
+  #tryBar.done:not(.open) [data-try=next]{padding:0;font-size:14px}
+  #tryBar.loose.done:not(.open) [data-try=next]{display:none}
+}
+/* A phone keyboard can shrink the page. The strip makes room for the box being
+   typed in. transfer-view.css does the same with the buttons. */
+@media(max-height:380px){
+  .trying #modal.transfer:has(#content:focus-within){--strip:0px}
+  .transfer:has(#content:focus-within) #tryBar{display:none}
+}
+/* On short phones a pinned footer and the strip would leave too little room. */
+@media(max-width:760px) and (max-height:760px){.trying .forgeFooter{position:static}}
+/* The simple view. scenes.js names what a moment uses, the rest goes away. */
+.no-max .planBar,.no-loot :is(#lootBtn,.packButtons [data-bag=loot]),.no-bag .workshop #playerBag{display:none}
+/* Get loot comes back once Refine or the tray has nothing left to take. */
+.no-loot :is(.fgStage,.forgeBtns):has(>[data-forge=refine]:enabled)>[data-forge=rewards]{display:none}
+.no-loot .fgStage>[data-forge=refine]:enabled{translate:-117px}
+.no-loot :is(.salMessage+.salActions,.paidOut) [data-sal=loot]{display:none}
