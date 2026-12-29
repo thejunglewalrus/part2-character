@@ -1,6 +1,7 @@
 /* The desktop vendor at the game's own scale. One unit is one pixel of a
    1920 x 1080 game frame, and --k scales the finished scene to the window. */
 .workshop:has(.fg){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;background:radial-gradient(ellipse 70% 60% at var(--mid,38%) 46%,#100c14,#060509 74%);box-shadow:none}
+.covered main{visibility:hidden}
 .workshop:has(.fg):before,.workshop:has(.fg):after{display:none}
 .workshop:has(.fg) .titlebar{height:40px;background:linear-gradient(#0d0c10,#08070b);border-top:0;border-bottom:1px solid #241f22}
 .workshop:has(.fg) .titlebar h2{font-size:17px;color:#cdbfa6}

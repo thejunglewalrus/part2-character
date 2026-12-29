@@ -114,10 +114,12 @@
     const form=modal.querySelector('form'),save=form.querySelector('#save'),columns=['[required]','[data-hone]'].map(s=>[...form.querySelectorAll(s)]);
     let tapped=false,mouse=false;
     for(const el of modal.querySelectorAll('#content [type=number]')){
+      // What it holds as it gets the focus. Leaving Set all six just before may have filled it.
+      let was;
       el.onpointerdown=e=>{mouse=e.pointerType==='mouse';};
       el.onmousedown=()=>{
         if(el===document.activeElement)return;
-        const was=el.value;
+        was=el.value;
         tapped=true;getSelection().removeAllRanges();
         addEventListener('mouseup',e=>{
           tapped=false;
@@ -128,7 +130,7 @@
           if(mouse&&el.value===was)setTimeout(()=>{if(el===document.activeElement&&el.value===was)el.select();});
         },{once:true});
       };
-      el.onfocus=()=>{el.select();if(!tapped)room();};
+      el.onfocus=()=>{was=el.value;el.select();if(!tapped)room();};
     }
     form.addEventListener('keydown',e=>{
       const column=columns.find(c=>c.includes(e.target));

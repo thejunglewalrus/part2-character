@@ -71,7 +71,7 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
 #bagGrid .use .stackQuantity,#bagGrid .use .slotLevel{font-size:clamp(12px,3.7cqw,17px)}
 #bagGrid.focusing .packSection:not(.use){opacity:.52}
 #bagGrid.focusing .packSection:not(.use):is(:hover,:focus-within){opacity:1}
-#bagGrid.arriving .use .bagItem{animation:matGrow .24s cubic-bezier(.2,.9,.3,1.15) calc(var(--i)*14ms) backwards}
+#bagGrid.arriving .use .bagItem{animation:matGrow .24s cubic-bezier(.2,.9,.3,1.15) calc((var(--at) + var(--i))*14ms) backwards}
 @keyframes matGrow{from{transform:scale(.62);opacity:.3}}
 @media(prefers-reduced-motion:reduce){#bagGrid.arriving .use .bagItem{animation:none}}
 #bagGrid .bagItem{aspect-ratio:1;min-height:0;min-width:0;border:1px solid #373430;box-shadow:0 0 0 1px #05060a;isolation:isolate;background:#06070b;touch-action:manipulation}

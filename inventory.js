@@ -158,16 +158,17 @@
         '<small>All the raid gear we have on film comes from two runs. Of '+requests.length+' ordinary requests on film, '+requests.filter(x=>x.items.length).length+' paid gear.</small>';
     }
     function side(s){
-      return '<section class="lootSide"><div class="lootTabs">'+groups.map((g,i)=>i===0&&endgame()?'':'<button data-source="'+i+'" aria-pressed="'+(section==='loot'&&s.activity===i)+'">'+g+'</button>').join('')+'</div>'+
+      return '<div class="lootTabs">'+groups.map((g,i)=>i===0&&endgame()?'':'<button data-source="'+i+'" aria-pressed="'+(section==='loot'&&s.activity===i)+'">'+g+'</button>').join('')+'</div>'+
         (section==='log'?'<h3>Recent activity</h3><p>Everything this build earned and spent.</p>'+s.history.map(msg=>'<p class="logLine">'+escape(msg)+'</p>').join(''):( [starter,raid,activities,footage][s.activity](s)))+
-        '<button id="runHistory" data-bag="history">'+(section==='log'?'Back to rewards':'Activity log · '+s.history.length)+'</button></section>';
+        '<button id="runHistory" data-bag="history">'+(section==='log'?'Back to rewards':'Activity log · '+s.history.length)+'</button>';
     }
     function paint(){
-      const s=session(),before=$('.lootSide')?.scrollTop||0,scroll=inside().scrollTop;
-      inside().innerHTML='<div class="bagLayout">'+side(s)+'</div>';
-      pack.mount($('.bagLayout'),'loot');
-      $('.lootSide').scrollTop=before;inside().scrollTop=scroll;
+      const s=session();
+      // Both sides stay in place, scrolled as they are.
+      if(!$('.bagLayout'))inside().innerHTML='<div class="bagLayout"><section class="lootSide"></section></div>';
       const root=$('.lootSide');
+      Dom.set(root,side(s));
+      pack.mount($('.bagLayout'),'loot');
       root.onchange=e=>{
         const x=+e.target.value;
         if(e.target.id==='storyStep'){s.step=x;s.segment=0;}
@@ -182,7 +183,7 @@
         if(act==='where'){
           // A filter or a folded section would hide it.
           const bag=$('#playerBag');
-          pack.newLoot(s.history[0]);pack.syncBag();
+          pack.newLoot(s.history[0]);pack.redraw();
           [...bag.querySelectorAll('.shut [data-fold]')].find(b=>b.textContent.includes(shelf(got)))?.click();
           bag.querySelector('.newDrop').scrollIntoView({block:'center'});
           return;

@@ -119,8 +119,9 @@
 }
 @media(max-width:760px){.transfer #content>p>span{display:block;font-size:14px}}
 @media(max-width:700px){
-  /* Safari on a Mac always shows the small arrows, and they would hide the number. */
+  /* Safari on a Mac and Firefox always show the small arrows. They would hide the number. */
   .transferRows input::-webkit-inner-spin-button{appearance:none;margin:0}
+  .transferRows input{appearance:textfield}
   .transfer .dialogActions{flex-wrap:wrap;gap:6px 10px}
   #why{flex:0 0 100%;text-align:center}
   #bulkWhy{text-align:left}

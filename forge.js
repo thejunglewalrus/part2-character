@@ -125,23 +125,26 @@
       act('save','Save',497,872,'',!trial)+act('roll','Magick Infusion',732,872,'gold',v.blocked);
   }
   function html(v){
-    return '<div class="growth fg '+v.mode+'" data-view="'+v.mode+'"><div class="fgFit"><section class="forgeScene fgStage">'+
+    return '<div class="growth fg '+v.mode+(bagged?'':' alone')+'" data-view="'+v.mode+'"><div class="fgFit"><section class="forgeScene fgStage">'+
       '<div class="fgTabs" role="group" aria-label="Growth">'+stations.map(([k,label,x])=>'<button data-station="'+k+'" class="s-'+k+'" style="left:'+x+'px" aria-pressed="'+(v.mode===k)+'"><span>'+label+'</span></button>').join('')+
       elsewhere.map(([label,x])=>'<span class="fgElse" style="left:'+x+'px" title="Not part of this simulator">'+label+'</span>').join('')+'</div>'+
       rail(v)+stays(v.mode)+({refine,hone,magic})[v.mode](v)+
       '<div role="status" class="forgeMessage '+(v.success?'up':'')+'" data-ui="help">'+(v.feedback||(v.mode!=='refine'?'':v.ancient&&v.help?v.help:!v.selected&&!v.cap?v.note:''))+'</div></section></div>'+v.footer+'</div>';
   }
   // Fit the scene to the free space and leave room for the live bag, if it is open.
+  // Called once the page is laid out anyway, and changes only what is different, so it
+  // costs no second layout.
+  let bagged=true;
   function fit(root){
     const f=root?.querySelector('.fgFit');
     if(!f)return;
     const foot=root.querySelector('.forgeFooter').offsetHeight,room=root.parentElement;
     const strip=parseFloat(document.documentElement.style.getPropertyValue('--strip'))||0;
     const height=innerHeight-strip-foot-(document.querySelector('#modal .titlebar')?.offsetHeight||44)-4;
-    const bagged=!!room.querySelector('#playerBag')?.offsetWidth;
+    bagged=!!room.querySelector('#playerBag')?.offsetWidth;
     const bag=bagged?Math.max(372,Math.min(520,innerWidth*.29)):0;
     const k=Math.max(strip?.5:.6,Math.min(height/H,(innerWidth-bag-(bagged?14:4))/W,1.5));
-    room.style.setProperty('--k',k.toFixed(4));
+    if(room.style.getPropertyValue('--k')!==k.toFixed(4))room.style.setProperty('--k',k.toFixed(4));
     root.classList.toggle('alone',!bagged);
   }
   global.ForgeView={html,fit,slotArt,stays,W,H};

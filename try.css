@@ -5,8 +5,6 @@
 @supports not selector(:popover-open){#tryBar{display:flex;z-index:90}}
 .tryName{display:flex;flex:none;align-items:baseline;gap:10px;white-space:nowrap}
 .tryName small{color:#a79f93}
-/* The first word goes where room is short. */
-#tryBar small:first-letter{text-transform:uppercase}
 #tryBar em{display:inline-block;padding:0 7px;line-height:1.25;font-style:normal;font-weight:600;color:#1d1406;background:#e9b95f}
 .tryName b{font:550 17px var(--serif);color:#f2d59b}
 .tryRow{display:none}

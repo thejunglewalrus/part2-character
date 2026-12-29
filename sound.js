@@ -32,7 +32,12 @@
     return clips??=new Promise(done=>{
       const tag=document.createElement('script');
       tag.src='sfx-data.js';
-      tag.onload=()=>{Object.keys(global.SfxData||{}).forEach(load);ready=true;done();};
+      // One clip at a time with room in between, or the first taps would wait for all.
+      tag.onload=()=>{
+        ready=true;done();
+        const names=Object.keys(global.SfxData||{}),next=()=>{const name=names.shift();if(name)load(name).then(()=>setTimeout(next,20));};
+        next();
+      };
       tag.onerror=()=>{ready=true;done();};
       document.head.append(tag);
     });
@@ -41,7 +46,8 @@
   function load(name){
     return pending[name]??=(async()=>{
       try{
-        const raw=atob(global.SfxData[name]),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+        const raw=atob(global.SfxData[name]),bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
         buffers[name]=await audio.decodeAudioData(bytes.buffer);
       }catch{delete global.SfxData[name];}
     })();
@@ -98,10 +104,15 @@
     'infuse-save':(o,t)=>{tone(o,t,{f:120,to:58,d:.4,v:.32});bell(o,t+.03,698,.13,1.3);bell(o,t+.1,1047,.1,1.4);},
     'phase-up':(o,t)=>{wash(o,t,{f:300,to:5200,q:.6,a:.4,d:1.1,v:.15});[523,659,784,1047].forEach((f,i)=>bell(o,t+.12+i*.09,f,.12,1.6));}
   };
+  // After the next picture is on screen.
+  function soon(action){requestAnimationFrame(()=>setTimeout(()=>{if(action!==wake&&!audio&&!wake())return;action();}));}
   // The pointer can cross many cells in a moment. Don't stack that up.
   const last={};
   function play(name,{delay=0,gain=1,rate=1,gap=0}={}){
-    if(!options.sound||!options.volume||!wake())return;
+    if(!options.sound||!options.volume)return;
+    // Opening the sound device takes a moment. The first tap shows its result before.
+    if(!audio){soon(()=>play(name,{delay,gain,rate,gap}));return;}
+    if(!wake())return;
     const t=audio.currentTime+delay;
     if(gap&&t-(last[name]??-9)<gap)return;
     last[name]=t;
@@ -127,6 +138,6 @@
     live.clear();
   }
   function set(change){Object.assign(options,change);store();level();}
-  addEventListener('pointerdown',()=>{if(options.sound)wake();},{once:true,capture:true});
+  addEventListener('click',()=>{if(options.sound)soon(wake);},{once:true,capture:true});
   global.Sound={play,hush,set,options,recorded:()=>Object.keys(global.SfxData||{}),names:Object.keys(synth)};
 })(globalThis);

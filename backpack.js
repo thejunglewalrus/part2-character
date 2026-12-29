@@ -32,7 +32,7 @@
     const tip=document.createElement('div');
     tip.id='bagInspect';tip.setAttribute('popover','manual');tip.hidden=true;
     let docked=ctx.bagVisible??true,mode='sheet',target=null,station=null,material=null;
-    let filter='all',query='',selected='',lastState=null,visibleRows=[],notice='',dragged=null,needs={},shownFor='',keepTop=null;
+    let filter='all',query='',selected='',lastState=null,visibleRows=[],notice='',dragged=null,needs={},shownFor='',scrolled=0;
     const opened=new Set();
     let folded=new Set();
     try{folded=new Set(JSON.parse(localStorage.getItem(foldKey))||[]);}catch{}
@@ -40,12 +40,15 @@
     const gear=p=>p&&p.slot!=null;
     const ids=p=>{const slot=slots[p.slot];return slot.pair==null?[p.slot]:[slot.id,slot.pair].sort((a,b)=>a-b);};
     const score=p=>p.level*1000+P.stats(p).grade*100+(p.special||0);
+    // What is worn stays the same while the bag is drawn, and every item asks for it.
+    let worn=null;
+    const wornScore=id=>worn?worn[id]??=score(get(slots[id])):score(get(slots[id]));
     function destination(p){
       const [a,b]=ids(p);
       if(b==null)return a;
-      return score(get(slots[a]))<=score(get(slots[b]))?a:b;
+      return wornScore(a)<=wornScore(b)?a:b;
     }
-    const better=p=>gear(p)&&score(p)>score(get(slots[destination(p)]));
+    const better=p=>gear(p)&&score(p)>wornScore(destination(p));
     const spare=p=>gear(p)&&target!==null&&station==='refine'&&P.matches(get(slots[target]),p);
     const dismantler=DismantleView.create(ctx,{
       upgrade,better,inventory:loot,candidates,
@@ -54,12 +57,14 @@
       },
       refresh(blocked){
         if(mode!=='salvage')return;
+        if(due)draw();
         bag.inert=blocked;
         bag.classList.toggle('salBlocked',blocked);
         bag.querySelectorAll('[data-cell-id]').forEach(b=>{
           const picked=dismantler.marked(entry(b));
+          if(b.classList.contains('salPicked')===picked)return;
           b.classList.toggle('salPicked',picked);
-          b.setAttribute('aria-pressed',picked);
+          b.setAttribute('aria-pressed',picked);Dom.forget(b);
         });
       }
     });
@@ -93,7 +98,7 @@
       const match=spare(p),picked=mode==='salvage'&&dismantler.marked(p);
       return '<button class="bagItem '+(picked?'salPicked ':'')+(fresh?'newDrop ':'')+(match?'feedMatch ':'')+(material===p.uid&&gear(p)?'chosenFeed ':'')+
         '" data-cell-id="'+id+'" style="--i:'+i+'" '+(gear(p)?'data-uid="'+p.uid+'"':'data-stock="'+p.key+'"')+
-        ' aria-pressed="'+(picked||selected===id)+'" aria-label="'+esc(title(p)+tag+(fresh?' · New':'')+(match?' · Refine material':''))+'" tabindex="'+(i===0?0:-1)+'" draggable="true">'+art(p)+
+        ' aria-pressed="'+(picked||selected===id)+'" aria-label="'+esc(title(p)+tag+(fresh?' · New':'')+(match?' · Refine material':''))+'" tabindex="-1" draggable="true">'+art(p)+
         (value!==''?'<b class="'+(gear(p)?'slotLevel':'stackQuantity')+'">'+value+'</b>':'')+
         (better(p)?'<span class="upgradeMark">▲</span>':'')+(p.special?'<strong>✦</strong>':'')+(fresh?'<i class="freshMark"></i>':'')+
         (material===p.uid&&gear(p)?'<span class="feedTick">✓</span>':'')+'</button>';
@@ -194,61 +199,81 @@
     }
     function pageGrid(){
       hideItem();
+      const mine=!worn;worn??=[];
       const rows=candidates(),grid=bag.querySelector('#bagGrid'),key=[mode,station,target,filter,query].join();
-      const top=key===shownFor?keepTop??grid.scrollTop:0,arrived=key!==shownFor&&station;
-      let i=0;
+      const arrived=key!==shownFor&&station;
       visibleRows=[];
-      grid.innerHTML=sections(rows).map(x=>{
+      Dom.parts(grid,[...sections(rows).map(x=>{
+        // Cells count from the start of their section, so one item less changes one section.
+        let i=0;
         // Folding never hides what the open vendor needs or a search result.
         const shut=folded.has(x.id)&&!x.use&&!query,all=opened.has(x.id)||!!query||!['all','gear'].includes(filter)||x.items.length<=sectionLimit;
         const items=shut?[]:all?x.items:x.items.slice(0,sectionLimit-1);
         visibleRows.push(...items);
-        return '<section class="packSection'+(x.materials?' mats':'')+(x.use?' use':'')+(shut?' shut':'')+'" data-section="'+x.id+'">'+
+        return [x.id,'<section class="packSection'+(x.materials?' mats':'')+(x.use?' use':'')+(shut?' shut':'')+'" data-section="'+x.id+'">'+
           '<header><h3><button data-fold="'+x.id+'" aria-expanded="'+!shut+'" '+(x.use?'disabled':'')+(x.about?' title="'+x.about+'"':'')+'>'+svg('chevron')+'<span>'+x.name+'</span><i>'+x.items.length+'</i></button></h3>'+
           (x.hint&&!shut?'<p>'+x.hint+'</p>':'')+'</header>'+
           (shut?'':'<div class="packCells">'+(x.materials?materialGroups(items,(i+=items.length)-items.length,x.use):items.map(p=>itemCell(p,i++)).join(''))+
-            (all?'':'<button class="moreCells" data-more="'+x.id+'" aria-label="Show all '+x.items.length+' in '+x.name+'">+'+(x.items.length-items.length)+'</button>')+'</div>')+'</section>';
-      }).join('')+(!rows.length?'<span class="emptyFilter">No matching items</span>':'');
-      grid.classList.toggle('focusing',!!grid.querySelector('.use'));
+            (all?'':'<button class="moreCells" data-more="'+x.id+'" aria-label="Show all '+x.items.length+' in '+x.name+'">+'+(x.items.length-items.length)+'</button>')+'</div>')+'</section>'];
+      }),...(rows.length?[]:[['none','<span class="emptyFilter">No matching items</span>']])]);
+      // One cell takes the Tab key, the first or the one in use.
+      const cells=grid.querySelectorAll('.bagItem[tabindex="0"]'),used=[...cells].find(b=>b===document.activeElement);
+      cells.forEach(b=>{b.tabIndex=-1;});
+      if(rows.length){const b=used??grid.querySelector('.bagItem');if(b)b.tabIndex=0;}
+      const wanted=[...grid.querySelectorAll('.use')];
+      wanted.reduce((at,x)=>{x.style.setProperty('--at',at);return at+x.querySelectorAll('.bagItem').length;},0);
+      grid.classList.toggle('focusing',!!wanted.length);
       grid.classList.toggle('arriving',!!arrived);
-      shownFor=key;keepTop=null;grid.scrollTop=top;
+      // Asking a browser for a scroll position lays out the page. Only a place that
+      // was scrolled needs it.
+      if(key!==shownFor&&scrolled){grid.scrollTop=0;scrolled=0;}
+      shownFor=key;
       const label={all:'items',gear:'gear',better:'upgrades',materials:'materials',new:'new',match:'spares'}[filter];
       const bound=Supply.bound(session());
       bag.querySelector('#packCounter').textContent=rows.length+' '+(query?'matches':label)+(bound?' · '+fmt(bound)+' bound Gold':'');
       bag.querySelectorAll('[data-pack-filter]').forEach(b=>b.setAttribute('aria-pressed',filter===b.dataset.packFilter));
+      if(mine)worn=null;
+    }
+    // The sheet and the vendor both ask for a new bag on the same tap. Once is enough.
+    let due=false;
+    function drawSoon(){
+      if(due)return;
+      due=true;queueMicrotask(()=>{if(due&&bag.isConnected)draw();due=false;});
     }
     function draw(){
-      hideItem();
-      keepTop=bag.querySelector('#bagGrid')?.scrollTop??null;
+      due=false;hideItem();worn=[];
       const s=session();
       if(s!==lastState){filter='all';query='';notice='';lastState=s;}
       const matchCount=station==='refine'?s.bag.filter(spare).length:0;
       if(filter==='match'&&station!=='refine')filter='all';
-      const top=mode==='single'?'':'<header class="packTitle"><img src="assets/bag.webp" alt=""><h2>Inventory</h2>'+
+      const top=mode==='single'?null:'<header class="packTitle"><img src="assets/bag.webp" alt=""><h2>Inventory</h2>'+
         (mode==='sheet'?'<button data-bag="hide" aria-label="Close inventory">'+svg('cross')+'</button>':'')+'</header>';
       const msg=station==='refine'?matchCount+' matching '+slots[target].kind.toLowerCase()+' spare'+(matchCount===1?'':'s'):
         mode==='salvage'?'Only unequipped gear can be dismantled.':notice||s.history[0]||'Starting inventory · example contents';
       const controls=mode==='salvage'?filters.filter(([f])=>f==='gear'||f==='new'):filters;
-      bag.innerHTML=top+'<div class="packTools"><div role="group" aria-label="Inventory filters">'+controls.map(([f,ico,label])=>
+      Dom.parts(bag,[...(top?[['top',top]]:[]),['tools','<div class="packTools"><div role="group" aria-label="Inventory filters">'+controls.map(([f,ico,label])=>
         '<button data-pack-filter="'+f+'" title="'+label+'" aria-label="'+label+'">'+svg(ico)+'</button>').join('')+
         '</div>'+(mode==='salvage'?'<span class="salBagLabel">Bag gear</span>':'<button class="salLaunch" data-bag="dismantle">'+svg('hammer')+'Dismantle</button>')+
-        '<button data-bag="find" aria-label="Search inventory" title="Search inventory">'+svg('search')+'</button></div>'+
-        '<div class="packSearch" '+(query?'':'hidden')+'><input type="search" placeholder="Search items or levels" aria-label="Item search" value="'+esc(query)+'"></div>'+
-        '<div id="bagGrid" tabindex="-1" aria-label="Inventory sections"></div>'+
-        '<div class="packWallet"><span id="packCounter"></span><span title="Illustrative Silver balance">'+fmt(Supply.silver(s))+' <i class="silverCoin">S</i></span><span title="Illustrative Gold balance">'+fmt(Supply.gold(s))+' <i class="goldCoin">G</i></span></div>'+
-        '<div class="packStatus" role="status">'+(station==='refine'?'<button data-pack-filter="match">'+esc(msg)+' · Filter</button>':esc(msg))+'</div>'+
-        '<div class="packButtons">'+(mode==='salvage'?'<span>Gear only</span>':'<button class="secondary" data-bag="best" '+(s.bag.some(better)?'':'disabled')+'>Equip best</button>'+
-        (mode==='loot'?'':'<button class="primary" data-bag="loot">Get loot</button>'))+'</div>'+
-        '<div class="packBottom"><span id="saveStatus">'+ctx.saved()+'</span><span>Item Lv. <b>'+G.format(G.mean(ctx.levels()))+'</b></span></div>';
-      bag.append(tip);
-      pageGrid();
+        '<button data-bag="find" aria-label="Search inventory" title="Search inventory">'+svg('search')+'</button></div>'],
+        ['search','<div class="packSearch" '+(query?'':'hidden')+'><input type="search" placeholder="Search items or levels" aria-label="Item search" value="'+esc(query)+'"></div>'],
+        ['grid','<div id="bagGrid" tabindex="-1" aria-label="Inventory sections"></div>'],
+        ['wallet','<div class="packWallet"><span id="packCounter"></span><span title="Illustrative Silver balance">'+fmt(Supply.silver(s))+' <i class="silverCoin">S</i></span><span title="Illustrative Gold balance">'+fmt(Supply.gold(s))+' <i class="goldCoin">G</i></span></div>'],
+        ['status','<div class="packStatus" role="status">'+(station==='refine'?'<button data-pack-filter="match">'+esc(msg)+' · Filter</button>':esc(msg))+'</div>'],
+        ['buttons','<div class="packButtons">'+(mode==='salvage'?'<span>Gear only</span>':'<button class="secondary" data-bag="best" '+(s.bag.some(better)?'':'disabled')+'>Equip best</button>'+
+        (mode==='loot'?'':'<button class="primary" data-bag="loot">Get loot</button>'))+'</div>'],
+        ['bottom','<div class="packBottom"><span id="saveStatus">'+ctx.saved()+'</span><span>Item Lv. <b>'+G.format(G.mean(ctx.levels()))+'</b></span></div>']]);
+      if(tip.parentNode!==bag)bag.append(tip);
+      pageGrid();worn=null;
     }
     function mount(parent,location){
       if(location!=='vendor'&&location!=='single'){target=null;material=null;station=null;needs={};}
       mode=location;hideItem();
       bag.inert=false;bag.classList.remove('salBlocked');
-      parent.append(bag);
+      const moved=bag.parentNode!==parent;
+      if(moved||bag.nextSibling)parent.append(bag);
+      const top=scrolled;
       draw();
+      if(moved&&top&&scrolled)bag.querySelector('#bagGrid').scrollTop=top;
     }
     function syncBag(){
       const open=docked&&desktop.matches;
@@ -256,7 +281,7 @@
       $('#inventoryBtn').setAttribute('aria-expanded',open);
       $('#inventoryBtn span').textContent=open?'Hide bag':'Inventory';
       if(modal.open){
-        if(bag.isConnected)draw();
+        if(bag.isConnected)drawSoon();
         return;
       }
       if(open)mount(dock,'sheet');
@@ -313,6 +338,7 @@
       notice=msg;
       s.history.unshift(msg);s.history.length=Math.min(100,s.history.length);
       render();report(msg);
+      if(due)draw();
       if(mode==='vendor'&&modal.matches('[open].workshop'))upgrade(target,station);
     }
     function equip(p,id){
@@ -380,8 +406,9 @@
       if(selected&&!tip.contains(e.target)&&!e.target.closest('[data-cell-id]'))hideItem();
     },true);
     bag.addEventListener('input',e=>{
-      if(e.target.type==='search'){query=e.target.value;pageGrid();}
+      if(e.target.type==='search'){query=e.target.value;Dom.forget(e.target);pageGrid();}
     });
+    bag.addEventListener('scroll',e=>{if(e.target.id==='bagGrid')scrolled=e.target.scrollTop;},{capture:true,passive:true});
     bag.addEventListener('contextmenu',e=>{
       const b=e.target.closest('[data-cell-id]');
       if(!b)return;
@@ -425,7 +452,7 @@
       if(act==='loot'){hideItem();loot();return;}
       if(act==='find'){
         hideItem();const search=bag.querySelector('.packSearch');
-        search.hidden=!search.hidden;
+        search.hidden=!search.hidden;Dom.forget(search);
         if(search.hidden){query='';search.querySelector('input').value='';pageGrid();}
         else search.querySelector('input').focus();
         return;
@@ -458,7 +485,7 @@
     desktop.addEventListener('change',syncBag);
     wideVendor.addEventListener('change',()=>{if(modal.matches('[open].workshop'))vendor(target,station,material,needs);});
     addEventListener('resize',()=>{if(!selected)hideItem();});
-    return {hideItem,visible,dock(on){docked=on;},syncBag,toggleBag,browse,mount,vendor,equip,note,newLoot,dismantle:dismantler.open};
+    return {hideItem,visible,dock(on){docked=on;},syncBag,redraw:draw,toggleBag,browse,mount,vendor,equip,note,newLoot,dismantle:dismantler.open};
   }
   global.Backpack={create};
 })(globalThis);

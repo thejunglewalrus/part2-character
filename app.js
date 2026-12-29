@@ -56,7 +56,7 @@
     if(id===2)avatar[current]=false;
   }
   let presenter=null;
-  let current=2, inputs=initialLevels(), home, stage=275, moving=!reduced.matches, zoomed=false;
+  let current=2, inputs=initialLevels(), home, stage=275, moving=!reduced.matches&&Sound.options.effects, zoomed=false;
   const trials = [{},{},{}];
   const pinned = [{},{},{}];
   const pinKey = id => (current===1?stage:0)+'-'+id;
@@ -77,8 +77,10 @@
     else delete pinned[current][pinKey(slot.id)];
   }
   const avatar = [false,false,true];
+  // Asked for many times per tap, and the six levels rarely change.
+  let six='',became=null;
   const baseline = (path=current,chapter=stage) => {
-    if(path===2) return transfer(inputs);
+    if(path===2){if(six!==(six=inputs.join()))became=transfer(inputs);return [...became];}
     if(path===1 && chapter===212.5) return slots.map(slot=>slot.id<8?275:150);
     return Array(16).fill(path===1 ? chapter : 50);
   };
@@ -187,17 +189,27 @@
   addEventListener('resize',fitTip);
   addEventListener('scroll',fitTip,{passive:true});
   addEventListener('blur',hideTip);
+  // The second click of a double click lands on whatever just opened or closed under
+  // the pointer. Nobody aimed at that. Keys have no position and always count.
+  let pressed=null,turned=0;
+  const turn=()=>{turned=performance.now();};
+  for(const type of ['mousedown','click'])addEventListener(type,e=>{
+    if(!e.detail)return;
+    const {clientX:x,clientY:y,timeStamp:time}=e;
+    if(pressed&&turned>=pressed.at&&time-pressed.time<400&&Math.hypot(x-pressed.x,y-pressed.y)<24){e.preventDefault();e.stopImmediatePropagation();}
+    else if(type==='click')pressed={x,y,time,at:performance.now()};
+  },true);
   function open(title,kind,html) {
-    hideTip();
+    turn();hideTip();
     shop.hideItem();
     draft=null;
     if(!modal.open) returnTo=document.activeElement;
     modal.className=kind;
+    document.documentElement.classList.remove('covered');
     content.classList.remove('showRolls');
-    content.inert=false;
     $('#dialogTitle').textContent=title;
     content.innerHTML=html;
-    if(!modal.open){Moments.open(kind==='packOnly'?'bag':'window');modal.showModal();}
+    if(!modal.open){Moments.open(kind==='packOnly'?'bag':'window');modal.showModal();idle();}
     presenter?.raise();
     content.scrollTop=0;
   }
@@ -207,7 +219,8 @@
     if(!modal.open)return;
     FX.skip();
     Moments.close(modal.matches('.packOnly')?'bag':'window');
-    modal.close();
+    document.documentElement.classList.remove('covered');
+    modal.close();turn();idle();
     presenter?.raise();
     shop.syncBag();
     if(returnTo?.isConnected) returnTo.focus({preventScroll:true});
@@ -271,6 +284,14 @@
     };
     return el;
   });
+  // Behind a window the character stands still. A browser would paint the window
+  // again for every frame. A recording shows it moving all the same.
+  function idle(){
+    const video=$('#character video'),go=moving&&(!modal.open||!!presenter?.recording());
+    if(!video||go===!video.paused)return;
+    video.muted=true;
+    if(go)video.play().catch(()=>{});else video.pause();
+  }
   function drawPortrait(){
     const chestTier=itemAt(slots[2],equipped()[2]).tier;
     const starter=current===1 && stage===212.5 ? 'tutorial' : 'starter';
@@ -286,16 +307,12 @@
       host.innerHTML=pose==='destiny'?'<img alt="" src="'+poster+'">':'<video muted playsinline loop preload="auto" poster="'+poster+'" src="assets/'+pose+'.webm" style="background:url('+poster+') center/contain no-repeat"></video>';
     }
     const video=host.querySelector('video');
-    if(video){
-      video.muted=true;
-      if(moving) video.play().catch(()=>{});
-      else video.pause();
-    }
+    idle();
     $('#motion').hidden=!video;
-    $('#motion').innerHTML=svg(moving?'pause':'play');
+    Dom.set($('#motion'),svg(moving?'pause':'play'));
     $('#motion').title=moving?'Pause idle motion':'Play idle motion';
     $('#motion').setAttribute('aria-label',$('#motion').title);
-    $('#zoom').innerHTML=svg(zoomed?'zoomout':'zoom');
+    Dom.set($('#zoom'),svg(zoomed?'zoomout':'zoom'));
     $('#zoom').title=zoomed?'Zoom out':'Zoom in';
     $('#zoom').setAttribute('aria-label',$('#zoom').title);
     $('#gearView').setAttribute('aria-pressed',!avatar[current]);
@@ -303,7 +320,7 @@
   }
   $('#zoom').onclick=()=>{zoomed=!zoomed;drawPortrait();};
   $('#motion').onclick=()=>{moving=!moving;drawPortrait();};
-  reduced.onchange=()=>{moving=!reduced.matches;drawPortrait();};
+  reduced.onchange=()=>{moving=!reduced.matches&&Sound.options.effects;drawPortrait();};
   $('#gearView').onclick=()=>{avatar[current]=false;drawPortrait();};
   $('#skinView').onclick=()=>{avatar[current]=true;drawPortrait();};
   $('#showLevels').onchange=e=>$('.inventory').classList.toggle('noLevels',!e.target.checked);
@@ -364,8 +381,9 @@
     $('.inventory').classList.toggle('maxed',flash===80&&top===24);
     buttons.forEach((el,i)=>{
       const slot=slots[i],item=rows[i].item, changed=trials[current][i]!=null;
-      el.className='slot g'+item.grade+(changed?' trial':'')+(slotRoll(slot)?' infused':'')+(rows[i].refinement?' refined':'');
-      el.innerHTML='<span class="slotText"><span>'+slot.name+'</span><b>'+approx(item.level,slot)+'</b></span>'+icon(slot,item);
+      const look='slot g'+item.grade+(changed?' trial':'')+(slotRoll(slot)?' infused':'')+(rows[i].refinement?' refined':'');
+      if(el.className!==look)el.className=look;
+      Dom.set(el,'<span class="slotText"><span>'+slot.name+'</span><b>'+approx(item.level,slot)+'</b></span>'+icon(slot,item));
       el.setAttribute('aria-label',slot.name+', '+item.rarity+', item level '+item.level+(trying(slot)?', trial':'')+(slotRoll(slot)?', saved infusion':'')+(rows[i].refinement?', chosen Refine lines':'')+'. Inspect gear and roll odds');
     });
     const info=$('#scenarioInfo');
@@ -375,7 +393,7 @@
       const away=home&&home.join()!==inputs.join()&&profiles[home.join()]&&!presenter?.recording();
       // The address of the page itself opens the sample. Their own gear is shared from here.
       const link=away?'<button id="goHome">Back to my gear</button>':home?.join()===inputs.join()&&!held?'<button id="shareGear">Share</button>':'';
-      info.innerHTML='<h2>Transfer breakpoints</h2><p>Part 1 <b>'+format(mean(inputs))+'</b> → Part 2 <b>'+format(mean(baseline()))+'</b></p>'+(link?'<div class="infoLinks">'+what+link+'</div>':what)+'<div class="breakpoints">'+[1700,1725,1750,1770,1775,1790,1800].map(v=>'<button data-break="'+v+'" title="Transfer '+v+' to '+convert(v)+'" aria-pressed="'+(same&&inputs[0]===v)+'">'+v+'</button>').join('')+'</div><button class="primary" id="configure">'+svg('edit')+'Edit transfer levels</button>';
+      Dom.set(info,'<h2>Transfer breakpoints</h2><p>Part 1 <b>'+format(mean(inputs))+'</b> → Part 2 <b>'+format(mean(baseline()))+'</b></p>'+(link?'<div class="infoLinks">'+what+link+'</div>':what)+'<div class="breakpoints">'+[1700,1725,1750,1770,1775,1790,1800].map(v=>'<button data-break="'+v+'" title="Transfer '+v+' to '+convert(v)+'" aria-pressed="'+(same&&inputs[0]===v)+'">'+v+'</button>').join('')+'</div><button class="primary" id="configure">'+svg('edit')+'Edit transfer levels</button>');
       $$('[data-break]').forEach(b=>b.onclick=()=>breakpoint(+b.dataset.break));
       $('#configure').onclick=()=>configure();
       $('#whatChanged').onclick=showTransfer;
@@ -385,7 +403,7 @@
         report('Your gear is back. Item level '+format(mean(equipped())));
       };
     } else if(current===1){
-      info.innerHTML='<h2>Ark Booster · Korea only</h2><p>'+({212.5:'Tutorial example. <b>275</b> gear and <b>150</b> accessories match the 212.50 average.',275:'Chapter 1 example, after the tutorial. Open Inventory to try the next rewards.',900:'A later Tracer loadout during Booster progression. Trials hide the recorded Combat Power.',1725:'Example at the Korean completion target. Ark Booster Plus is a separate event.'})[stage]+'</p><div class="stagePicker">'+Object.keys(stages).map(Number).sort((a,b)=>a-b).map(level=>'<button data-stage="'+level+'" aria-pressed="'+(level===stage)+'">'+stages[level].name+'<b>'+level+'</b></button>').join('')+'</div>';
+      Dom.set(info,'<h2>Ark Booster · Korea only</h2><p>'+({212.5:'Tutorial example. <b>275</b> gear and <b>150</b> accessories match the 212.50 average.',275:'Chapter 1 example, after the tutorial. Open Inventory to try the next rewards.',900:'A later Tracer loadout during Booster progression. Trials hide the recorded Combat Power.',1725:'Example at the Korean completion target. Ark Booster Plus is a separate event.'})[stage]+'</p><div class="stagePicker">'+Object.keys(stages).map(Number).sort((a,b)=>a-b).map(level=>'<button data-stage="'+level+'" aria-pressed="'+(level===stage)+'">'+stages[level].name+'<b>'+level+'</b></button>').join('')+'</div>');
       $$('[data-stage]').forEach(el=>el.onclick=()=>{
         if(stage===+el.dataset.stage)return;
         savedStages[stage]=trials[1];
@@ -397,14 +415,14 @@
         report('Ark Booster '+stages[stage].name+', level '+format(mean(equipped())));
       });
     } else {
-      info.innerHTML='<h2>First look · Korea only</h2><p>A Tracer in Common gear at <b>50.00</b> in the Korean tutorial. Open Inventory to collect your first gear.</p><button class="secondary" id="startBoost">View Ark Booster '+svg('arrow')+'</button>';
+      Dom.set(info,'<h2>First look · Korea only</h2><p>A Tracer in Common gear at <b>50.00</b> in the Korean tutorial. Open Inventory to collect your first gear.</p><button class="secondary" id="startBoost">View Ark Booster '+svg('arrow')+'</button>');
       $('#startBoost').onclick=()=>{switchTo(1);tabs[1].focus();};
     }
     if(flash===80&&top===24){
       const buildType=rows.every(r=>r.refinement.support) ? 'Support' : rows.every(r=>!r.refinement.support) ? 'Damage' : 'Custom';
       info.querySelector('h2').textContent=buildType+' · Max rolls';
       info.querySelector('p').innerHTML='All 16 pieces at <b>1825</b> with Flash and Phase 11 Top rolls.';
-      $('#whatChanged')?.remove();
+      $('#whatChanged')?.remove();Dom.forget(info);
     }
     drawPortrait();
     shop.syncBag();
@@ -507,11 +525,9 @@
     report('Transfer to '+format(mean(baseline())));
     if(offer)offer();
   }
-  // The second click of a double click lands on whatever just opened.
-  let bracing=0;
-  const brace=()=>{clearTimeout(bracing);content.inert=true;bracing=setTimeout(()=>{content.inert=false;},400);};
   function shareGear(e){
     const own=TransferView.record(workshopState());
+    Dom.forget($('#scenarioInfo'));
     Scenes.share(e.target,Scenes.levels(inputs,own.from.map((n,i)=>own.typed[i]?n:null)).hash,report);
   }
   function showTransfer(){
@@ -527,16 +543,13 @@
       TransferView.html({inputs,levels:baseline(),session,icon,side,untyped,left,from:applied?.from,now}));
     if($('#shareLevels'))$('#shareLevels').onclick=shareGear;
     if($('#ownLevels'))$('#ownLevels').onclick=presenter.own;
-    if($('#fixLevels'))$('#fixLevels').onclick=()=>{configure();brace();};
-    // The second click of a double click on Apply lands here.
-    $('#tryUpgrades').onclick=e=>{
-      if(e.detail>1)return;
+    if($('#fixLevels'))$('#fixLevels').onclick=()=>configure();
+    $('#tryUpgrades').onclick=()=>{
       // The takes go on from the sheet.
       if(presenter.recording())close();
       else{
         returnTo=buttons[6];shop.upgrade(6,'refine');
         $('#close').focus({preventScroll:true});
-        brace();
       }
     };
     $('#close').focus({preventScroll:true});
@@ -564,8 +577,9 @@
   const every=[0,1,2,3,4,5];
   // `again` names the boxes typed in when the form comes back as it was.
   function configure(six=inputs,typed,again){
-    const known=again??(applied?.six.join()===six.join()&&applied.touched||(home?every:[]));
-    const touched=new Set(known),from=applied?.touched?applied.from:applied?.sent?'link':'example';
+    const here=applied&&(again||applied.six.join()===six.join())?applied:null,own=home?.join()===six.join();
+    const known=again??here?.touched??(own?every:[]);
+    const touched=new Set(known),from=here?.from??(here?.sent?'link':six.join()===initialLevels().join()||new Set(six).size>1?'example':'preset');
     // Somebody with a character comes back to a practice link. Their numbers are one tap away.
     const saved=held&&!presenter?.recording()&&!presenter?.lesson()&&savedLevels();
     open('Endgame transfer','transfer',
@@ -579,6 +593,7 @@
       '<div class="dialogActions"><small id="why" role="status"></small><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="save">Apply transfer</button></div></form>');
     const fields=$$('.transferRows input[required]'), values=()=>fields.map(el=>el.valueAsNumber);
     const honing=TransferView.boxes($('.transferRows'),typed),all=$('#bulkLevel'),bulkWhy=$('#bulkWhy');
+    let bulk=false; // A number typed in Set all six that is not in the rows yet.
     const recompute=e=>{
       let valid=true;
       fields.forEach((el,i)=>{
@@ -592,7 +607,7 @@
         dest.innerHTML=item.level+' <small>'+item.rarity+(item.tier===4&&item.refine?' · Refine\u00a0'+item.refine:'')+'</small>';
       });
       // Follows the six levels. Honing leaves a number typed here alone.
-      if(!e||fields.includes(e.target))all.value=new Set(values()).size===1?values()[0]:'';
+      if(!e||fields.includes(e.target)){bulk=false;all.value=new Set(values()).size===1?values()[0]:'';}
       all.removeAttribute('aria-invalid');bulkWhy.textContent='';
       const key=values().join(),there=key===inputs.join()?workshopState():profiles[key]?.[3][0];
       const honed=honing.update(values(),there?TransferView.record(there):workshopState().carried);
@@ -631,14 +646,19 @@
       draft={six:fields.map(el=>el.value),typed:honing.read().map(h=>h.typed&&Number.isInteger(h.level)?h.level:null),touched:[...touched]};
       if(held)watch?.();
     };
-    const fill=()=>{fields.forEach(el=>{el.value=all.value;});recompute();};
-    // Set all six stands for the six boxes, also for somebody whose pieces really are 1725.
-    all.oninput=e=>{every.forEach(i=>touched.add(i));recompute(e);};
-    $('#fill').onclick=()=>{
-      if(refused()||!all.value){all.focus();return;}
-      every.forEach(i=>touched.add(i));fill();note();
+    // It stands for the six boxes, also for somebody whose pieces really are 1725.
+    const fill=()=>{
+      every.forEach(i=>touched.add(i));fields.forEach(el=>{el.value=all.value;});
+      recompute();note();
     };
-    if($('#useSaved'))$('#useSaved').onclick=()=>{configure(saved.six,saved.typed,every);$('#close').focus({preventScroll:true});brace();};
+    all.oninput=e=>{recompute(e);bulk=!!all.value;};
+    // On to one of the boxes, it is in all of them.
+    all.onchange=()=>{if(bulk&&all.validity.valid&&!all.value.includes('.')&&!presenter?.recording())fill();};
+    $('#fill').onclick=()=>{
+      if(refused()||!all.value)all.focus();
+      else fill();
+    };
+    if($('#useSaved'))$('#useSaved').onclick=()=>{configure(saved.six,saved.typed,every);$('#close').focus({preventScroll:true});};
     TransferView.typing(modal);
     $('#transferForm').onchange=recompute;
     $('#transferForm').oninput=e=>{
@@ -651,12 +671,11 @@
       e.preventDefault();
       // A number typed in Set all six counts without Fill all too.
       if(refused())return;
-      if(all.value)fill();
+      if(bulk)fill();
       const six=values(),honed=honing.read();
       if(!presenter.lesson()&&(six.join()!==inputs.join()||honed.some(h=>h.edited)||touched.size>known.length))home=six;
       draft=null;
       transferTo(six,honed,!!$('#keep')?.checked,undefined,[...touched],from);
-      if(!presenter.recording())brace();
     };
     recompute();
     if(again)note();
@@ -893,13 +912,14 @@
       if(!key)return;
       const on=!Sound.options[key];
       Sound.set({[key]:on,...(key==='sound'&&on&&!Sound.options.volume?{volume:.6}:{})});
-      if(key==='effects'&&!on)FX.skip();
+      if(key==='effects'){moving=on&&!reduced.matches;drawPortrait();if(!on)FX.skip();}
       showSwitches();Sound.play('ui-click',{gain:.36});
       report((key==='sound'?'Sound ':'Animations ')+(on?'on':'off'));
     };
     box.oninput=e=>{Sound.set({volume:+e.target.value/100,sound:+e.target.value>0});showSwitches();};
   });
   function showSwitches(){
+    document.documentElement.classList.toggle('still',!Sound.options.effects);
     $$('[data-switch]').forEach(b=>{
       const key=b.dataset.switch,on=Sound.options[key],name=key==='sound'?'Sound':'Animations';
       b.innerHTML=svg(key==='sound'?(on?'sound':'mute'):'spark')+'<span>'+name+' <b>'+(on?'On':'Off')+'</b></span>';
@@ -942,7 +962,7 @@
   addEventListener('pageshow',follow);
   document.addEventListener('visibilitychange',follow);
   const tools={
-    collect,newer,shop,breakpoint,close,report,say,brace,
+    collect,newer,shop,breakpoint,close,report,say,turn,
     apply(data){show(structuredClone(data??starting()));},
     // The last transfer applied, and the one a link asks for.
     applied:()=>applied,
@@ -978,6 +998,7 @@
     stored:()=>storageStatus==='Saved locally',
     // Some browsers keep nothing. Then a character lasts as long as the page.
     saves(){try{return localStorage.getItem(saveKey)!==null;}catch{return false;}},
+    canSave(){try{const k=saveKey+':try';localStorage.setItem(k,k);localStorage.removeItem(k);return true;}catch{return false;}},
     scenario:i=>{switchTo(i);},
     setHoning(id,level){workshopState().hone[id]={level,energy:0,boost:false,tries:0};render();},
     maxBuild:()=>$('#maxBuild').click(),
@@ -990,6 +1011,8 @@
   };
   // A link opens its moment, windows and all, while its tool is still being made.
   const strips=[];
-  presenter={raise(){strips.forEach(s=>s.raise());},recording:()=>strips[0].active(),own:()=>strips[1].own(),lesson:()=>!!strips[1]?.lesson()};
+  presenter={raise(){strips.forEach(s=>s.raise());},recording:()=>strips[0].active(),own:()=>strips[1].own(),
+    // A link opens while its tool is still being made. Then the address knows.
+    lesson(){const to=strips[1]?strips[1].moment():Scenes.link();return !!to&&!to.own;}};
   for(const tool of [Presenter,TryMode])strips.push(tool.create(tools));
 })();

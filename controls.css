@@ -148,6 +148,8 @@ td sup{color:var(--teal);font-size:9px;width:0}
   .rail{height:77%;top:3%}
   .duo{bottom:2%}
 }
+/* The buttons beside it need the room, also on a phone held sideways. */
+@media(min-width:801px) and (max-width:900px){.brand>span{display:none}}
 @media(max-width:800px){
   main{padding:10px}
   .sheet{grid-template-columns:241px 1fr}
@@ -290,6 +292,14 @@ td sup{color:var(--teal);font-size:9px;width:0}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
+}
+/* Animations switched off. */
+.still *,.still *:before,.still *:after{transition:none!important;animation:none!important}
+/* Firefox paints these again with everything that changes on top. The picture comes
+   blurred there, and behind a window it is only darkened. */
+@supports(-moz-appearance:none){
+  body:before{background-image:url(assets/ruins-soft.webp);filter:none}
+  dialog::backdrop{background:#040711c4;backdrop-filter:none}
 }
 /* Sound and animation switches */
 .fxToggles{display:flex;align-items:center;gap:4px}

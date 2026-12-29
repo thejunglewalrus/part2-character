@@ -199,31 +199,36 @@
       }
       return v;
     }
+    // The bag beside the vendor stays where it is.
+    function put(html){
+      const old=$('#content>.growth');
+      if(old)old.replaceWith(Dom.parse(html));else $('#content').innerHTML=html;
+    }
     function draw(focus){
       const s=session(),slot=slots[active],p=get(slot);
       shown=drawn();
+      // The drawn scene fills the window. Nothing below it needs painting.
+      document.documentElement.classList.toggle('covered',shown);
       if(shown){
-        const content=$('#content'),footer='<div class="forgeFooter">'+act('bag','Inventory ('+Supply.count(s)+')')+'<span>Spent · '+n(s.spend)+' Gold</span>'+
+        const footer='<div class="forgeFooter">'+act('bag','Inventory ('+Supply.count(s)+')')+'<span>Spent · '+n(s.spend)+' Gold</span>'+
           Moments.practice()+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div>';
-        content.innerHTML=ForgeView.html(model(s,slot,p,footer));
+        put(ForgeView.html(model(s,slot,p,footer)));
         FX.ready(mode,s,active);
         FX.ambient($('.forgeScene'),mode);
         inventory.vendor(active,mode,mode==='refine'?material(s,p).selected?.uid:null,uses(s,slot,p));
-        ForgeView.fit($('.growth'));
         bind($('.growth'),s,slot,p,focus);
+        ForgeView.fit($('.growth'));
         return;
       }
       const view=mode==='magic'?magic(s,slot):mode==='hone'?hone(s,slot):refine(s,slot,p);
-      const content=$('#content'),scroll=content.scrollTop;
-      content.innerHTML='<div class="growth '+mode+'"><div class="forgeTabs">'+Object.entries(titles).map(([k,title])=>'<button data-station="'+k+'" aria-pressed="'+(k===mode)+'">'+svg(k==='magic'?'reset':k==='hone'?'gear':'crown')+title+'</button>').join('')+'</div>'+
+      put('<div class="growth '+mode+'"><div class="forgeTabs">'+Object.entries(titles).map(([k,title])=>'<button data-station="'+k+'" aria-pressed="'+(k===mode)+'">'+svg(k==='magic'?'reset':k==='hone'?'gear':'crown')+title+'</button>').join('')+'</div>'+
         '<div class="forgeLayout">'+rail(s)+'<section class="forgeScene"><div class="vArt"></div><div class="forgeInner">'+top(s,slot,p)+view+
         '<div role="status" class="forgeMessage '+(success?'up':feedback?'':'idle')+'">'+(feedback||'Inventory and upgrade costs follow this build.')+'</div></div></section></div>'+
         '<div class="forgeFooter">'+act('bag','Inventory ('+Supply.count(s)+')')+'<span>Spent · '+n(s.spend)+' Gold</span>'+
-        Moments.practice()+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div></div>';
+        Moments.practice()+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div></div>');
       FX.ambient($('.forgeScene'),mode);
       inventory.vendor(active,mode,mode==='refine'?material(s,p).selected?.uid:null,uses(s,slot,p));
       FX.ready(mode,s,active);
-      content.scrollTop=scroll;
       bind($('.growth'),s,slot,p,focus);
     }
     function bind(box,s,slot,p,focus){
