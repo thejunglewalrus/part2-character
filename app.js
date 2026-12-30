@@ -80,6 +80,66 @@
     if(value) pinned[current][pinKey(slot.id)]=value;
     else delete pinned[current][pinKey(slot.id)];
   }
+  // Combat Power. power.js turns a build into a number and can be replaced on its own.
+  // What it can't see, such as gems, is one factor: the Korean Tracer on record, or the
+  // Part 2 number a player typed in. That number is kept as typed, together with the
+  // build it was typed for, so a newer formula leaves it alone. It has its own key, so
+  // a save from before this loads unchanged, and no save holds a worked-out number.
+  const powerKey='ark-sheet:power:1:'+(location.protocol==='file:'?location.pathname:location.pathname.replace(/index\.html$/,''));
+  const plain=slots.map(slot=>({piece:P.fresh(slot.id,1725),lines:[],hone:0,phase:1}));
+  function powerBuild(id,trial){
+    const s=workshopState();
+    return slots.map(slot=>{
+      const {level,base,refine,special,lines}=wornPiece(slot),piece={level,base,refine,special},support=!!lines?.support;
+      const pin=slotRoll(slot),magic=id===slot.id?trial:{lines:pin?.lines,phase:pin?.phase??s.magic[slot.id]?.phase??1,support:pin?.support};
+      return {piece,support,hone:s.hone[slot.id]?.level??0,phase:magic.phase,infusion:magic.lines,infusionSupport:!!magic.support,
+        lines:Array.from({length:Rolls.openLines(P.stats(piece))},(_,i)=>lines?.lines[i]??P.startLine(slot,i,support))};
+    });
+  }
+  // A tap asks several times for the same builds. Walking all 16 slots takes longer
+  // than the rest of a redraw on a phone.
+  const strengths=new Map();
+  function strength(build){
+    const key=JSON.stringify(build);
+    if(!strengths.has(key)){
+      if(strengths.size>50)strengths.clear();
+      strengths.set(key,Power.strength(build.map((b,id)=>({...b,slot:slots[id],item:P.stats(b.piece)}))));
+    }
+    return strengths.get(key);
+  }
+  // The number typed in and its build, and the text of it this tab last saw stored.
+  let ownPower=null,typedText=null,shelved=null,adopted=false;
+  // Another tab may have changed it. True if it did.
+  function readPower(){
+    try{
+      const text=localStorage.getItem(powerKey);
+      if(text===typedText)return false;
+      typedText=text;ownPower=null;
+      const saved=JSON.parse(text);
+      if(saved?.value>0&&saved.build?.length===slots.length&&strength(saved.build)>0)ownPower=saved;
+      return true;
+    }catch{return false;}
+  }
+  function writePower(){
+    const text=ownPower&&JSON.stringify(ownPower);
+    try{text?localStorage.setItem(powerKey,text):localStorage.removeItem(powerKey);typedText=text;}catch{}
+  }
+  readPower();
+  // Null below Tier 4, where nothing has been read, and in recordings, whose picture
+  // the video plans have measured.
+  function power(id,trial){
+    if(document.body.classList.contains('presenting'))return null;
+    const build=powerBuild(id,trial);
+    if(build.some(b=>P.stats(b.piece).tier!==4))return null;
+    const n=strength(build)*(ownPower?ownPower.value/strength(ownPower.build):Power.EXAMPLE/strength(plain));
+    return Number.isFinite(n)&&n>0?n:null;
+  }
+  function setPower(value){
+    ownPower=value===null?null:{value,build:powerBuild()};
+    // A practice copy keeps nothing.
+    if(!held)writePower();
+    render();
+  }
   const avatar = [false,false,true];
   // Asked for many times per tap, and the six levels rarely change.
   let six='',became=null;
@@ -393,7 +453,9 @@
     const top=rows.reduce((sum,r)=>sum+(r.pin?.phase===11?r.pin.lines.filter(l=>l.grade===0).length:0),0);
     const hasTrials=count()||rows.some(r=>r.pin||r.refinement)||Object.values(workshopState().hone).some(h=>h.tries||h.level);
     const cp=current===1 && !hasTrials && stages[stage].cp;
-    $('#cp').innerHTML=cp?valueHtml(cp)+'<small>KR example</small>':'— <small>'+(current===2||hasTrials?'Not calculated':'Not shown')+'</small>';
+    const worked=power();
+    $('#cp').innerHTML=worked?valueHtml(Power.format(worked))+'<small>'+'Our estimate'+(ownPower?'':' · example')+'</small>':
+      cp?valueHtml(cp)+'<small>KR example</small>':'— <small>'+(current===2||hasTrials?'Not calculated':'Not shown')+'</small>';
     $('#undoMax').hidden=!maxSnapshots[current][stageKey()];
     // Hidden while presenting, but its width holds the buttons beside it in place.
     const tried=document.body.classList.contains('presenting')?count():slots.filter(trying).length;
@@ -435,7 +497,7 @@
         report('Ark Booster '+stages[stage].name+', level '+format(mean(equipped())));
       });
     } else {
-      Dom.set(info,'<h2>First look · Korea only</h2><p>A Tracer in Common gear at <b>50.00</b> in the Korean tutorial. Open Inventory to collect your first gear.</p><button class="secondary" id="startBoost">View Ark Booster '+svg('arrow')+'</button>');
+      Dom.set(info,'<h2>First look · Korea only</h2><p>A Tracer in Common gear at <b>50.00</b> in the Korean tutorial. Press Get loot to collect your first gear.</p><button class="secondary" id="startBoost">View Ark Booster '+svg('arrow')+'</button>');
       $('#startBoost').onclick=()=>{switchTo(1);tabs[1].focus();};
     }
     if(flash===80&&top===24){
@@ -783,10 +845,41 @@
     const [all,left,right]=summary(equipped());
     return '<h3>Equipped Item Level</h3><p>Weapon &amp; armor <b>'+left+'</b></p><p>Artifacts &amp; accessories <b>'+right+'</b></p><p>All 16 slots <b>'+all+'</b></p><small>The averages use the full item levels, then truncate to two decimals. The orb is separate.</small>';
   }
-  const powerNote=()=>'<h3>Combat Power</h3><p>Gear alone cannot predict Combat Power. Gems, engravings and other systems also contribute.</p><p>Reward Combat Power is a separate score. Neither is estimated here.</p>';
+  // What a formula says about itself is in its own file. One without it works as well.
+  const powerAbout=()=>Power.about??{};
+  function powerNote(){
+    // A recording keeps the window it was measured with.
+    if(document.body.classList.contains('presenting'))return '<h3>Combat Power</h3><p>Gear alone cannot predict Combat Power. Gems, engravings and other systems also contribute.</p><p>Reward Combat Power is a separate score. Neither is estimated here.</p>';
+    const now=power();
+    if(now===null)return '<h3>Combat Power</h3><p>Worked out for Tier 4 gear only. Nothing has been read for lower tiers.</p>';
+    return '<h3>Combat Power <b>'+Power.format(now)+'</b></h3><p><strong>Our estimate.</strong> '+(powerAbout().source??'')+(ownPower?' Your gems, engravings and Ark Grid are part of the number you typed, but nothing here changes them.':' Gems, engravings and Ark Grid are not counted.')+'</p>'+
+      '<p>'+(ownPower?'You typed <b>'+Power.format(ownPower.value)+'</b>. This is what the gear on the sheet makes of it now.':'An example. A Korean Tracer showed '+Power.format(Power.EXAMPLE)+' at item level 1725 in Part 2.')+' Use it to see what an upgrade adds.</p>'+
+      // The sheet shows no honing, so two characters at one item level can look alike.
+      '<p>It goes by gear, Refine, infusion and <b>slot honing</b>, which item level leaves out. Yours averages +'+format(mean(slots.slice(0,8).map(slot=>workshopState().hone[slot.id]?.level??0)))+'.</p>'+
+      '<small>'+Power.VERSION.label+'</small>';
+  }
+  function powerDialog(){
+    const now=power();
+    open('Combat Power','simple powerView',powerNote()+(now===null?'':
+      '<form id="powerForm" class="powerForm"><label for="powerValue">Your Part 2 Combat Power, with the gear on this sheet</label><div><input id="powerValue" inputmode="decimal" autocomplete="off" placeholder="Optional" aria-describedby="powerWhy"><button class="secondary">Use mine</button></div><p id="powerError" role="alert"></p>'+
+      '<p id="powerWhy">Only a number from Part 2 fits. Until January 20 a Western profile shows a Part 1 number, and that one is on another scale. No Part 2 number yet? Leave this empty. Everything works without it.</p></form>'+
+      (ownPower?'<button id="powerExample" class="secondary">Back to the example</button>':'')+
+      (powerAbout().proof?'<h3>How good is it?</h3><p>'+Power.about.proof+'</p>':'')+
+      '<p>Maximize, Mastery, Blessing and Stigma are our working names. The Western client has no English for them yet.</p>'));
+    if(now===null)return;
+    $('#powerForm').onsubmit=e=>{
+      e.preventDefault();
+      const text=$('#powerValue').value,value=Power.parse(text);
+      if(!text.trim()){if(ownPower){$('#powerError').textContent='Type a new number, or press Back to the example.';$('#powerValue').focus();}else close();return;}
+      if(!value){$('#powerError').textContent='Enter a number from 100 to 100,000.';$('#powerValue').focus();return;}
+      setPower(value);close();report('Part 2 Combat Power set to '+Power.format(value));
+    };
+    $('#powerValue').oninput=()=>{$('#powerError').textContent='';};
+    if($('#powerExample'))$('#powerExample').onclick=()=>{setPower(null);close();report('Combat Power is the example again');};
+  }
   for (const [id,fn,title] of [['level',levelNote,'Item levels'],['power',powerNote,'Combat Power']]) {
     attachTip($('#'+id),()=>'<div class="helpTip">'+fn()+'</div>');
-    $('#'+id).onclick=()=>open(title,'simple',fn());
+    $('#'+id).onclick=()=>id==='power'?powerDialog():open(title,'simple',fn());
   }
   $('#lookInfo').onclick=()=>open('Appearance','simple','<p>Gear follows the chestpiece. Change its tier to see a different recorded outfit. Tier 3 uses the Tier 4 look as a stand-in. Avatar shows the same optional hooded cosmetic over any set.</p><p>These are complete looks from Korean recordings. Individual pieces change your gear and averages without redrawing each layer of clothing. No cosmetic is included in the transfer calculation.</p>');
   $('#notes').onclick=$('#info').onclick=()=>open('Preview notes & sources','notes',
@@ -799,7 +892,7 @@
     '<h3>Animations &amp; sound</h3><p>The vendor scenes, upgrade effects and sounds were recovered from Korean player footage of December 23 and follow its timing. No footage shows an Ancient Refine opening a line, so that moment borrows the line reroll glow. Some armor pieces share one equip sound. Sound and animations have their own switches in every title bar.</p>'+
     '<h3>Dismantle &amp; reroll</h3><p>Lower rarity gives Silver. The simulator estimates one matching tuning stone per Tier 4 Ancient piece. Use ↻ on an open Ancient Refine line to spend one stone and Gold. The exact-roll planner remains free.</p>'+
     '<h3>Max out</h3><p>This preview sets all 16 regular pieces to 1825 and keeps your selected effects. Empty lines use Skill Power, Weapon Power and the line 3 and 5 specialties for the chosen role. All 80 Refine lines get Flash and 24 infusion lines get Top grades at Phase 11. This preset illustrates maximum rolls. Actual damage depends on the build.</p>'+
-    '<p>Base stats follow one level curve that returns all 427 tooltip values read from Korean footage. Each tooltip says whether its level was read or sits between readings. The curve is our fit, not an official formula. Names like Phase, Flash and Magick Core are working translations. Converted Ancient gear starts with the lines seen on five Korean streams. Some icons and outfits stand in for nearby tiers and grades. Gear follows the chestpiece tier. Avatar keeps the hooded cosmetic visible.</p>'+
+    '<p>Base stats follow one level curve that returns all 427 tooltip values read from Korean footage. Each tooltip says whether its level was read or sits between readings. The curve is our fit, not an official formula. Names like Phase, Flash, Magick Core, Maximize, Mastery, Blessing and Stigma are working translations. Converted Ancient gear starts with the lines seen on five Korean streams. Some icons and outfits stand in for nearby tiers and grades. Gear follows the chestpiece tier. Avatar keeps the hooded cosmetic visible.</p>'+
     '<h3>Official references</h3><ul><li><a target="_blank" rel="noopener noreferrer" href="https://www.playlostark.com/en-us/news/articles/part-2-changes-gear-growth-systems">English gear and transfer rules</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lostark.game.onstove.com/News/Notice/Views/13623">Korean patch notes</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lostark.game.onstove.com/GameGuide/Pages/장비">Equipment guide</a> · <a target="_blank" rel="noopener noreferrer" href="https://lostark.game.onstove.com/GameGuide/Pages/아크%20부스터">Ark Booster guide</a></li></ul><p class="fine">Keyboard · Shift+P opens the presenter for recording. 1–3 selects a scenario. Tab or use arrows between items. Enter inspects, Esc dismisses. Game art belongs to its respective owners.</p>');
   // A site serves the same page with and without index.html. Both share a save.
   const saveKey='ark-sheet:inventory:1:'+(location.protocol==='file:'?location.pathname:location.pathname.replace(/index\.html$/,''));
@@ -923,8 +1016,8 @@
   const shop=Workshop.create({
     open,close,render,icon,svg,report,inspect,session:workshopState,levels:equipped,persist,bagVisible,dropFacts,presenting,
     saved:()=>storageStatus,
-    get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,
-    role:()=>$('#maxRole').value==='support',
+    get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,power,ownPower:()=>!!ownPower,
+    role:()=>$('#maxRole').value==='support',setRole(support){$('#maxRole').value=support?'support':'damage';},
     context:()=>({current,stage,inputs})
   });
   // Sound and animation switches sit in the title bar of every window.
@@ -978,15 +1071,22 @@
   // anything here can be changed, or this tab would save an old one over it.
   function follow(){
     if(held||document.hidden)return;
-    const data=newer();
+    const data=newer(),other=readPower();
     if(data&&whole(data)!==whole(live()))take(data);
+    else if(other)refresh();
   }
+  // Everything on show again, the vendor too.
+  function refresh(){render();shop.redraw();}
   addEventListener('storage',follow);
   addEventListener('pageshow',follow);
   document.addEventListener('visibilitychange',follow);
   const tools={
-    collect,newer,shop,breakpoint,close,report,say,turn,
-    apply(data){show(structuredClone(data??starting()));},
+    collect,newer,shop,breakpoint,refresh,close,report,say,turn,
+    apply(data){
+      // A practice moment looks the same to everybody.
+      if(held&&!data)ownPower=null;
+      show(structuredClone(data??starting()));
+    },
     // The last transfer applied, and the one a link asks for.
     applied:()=>applied,
     draft:()=>draft,
@@ -999,6 +1099,7 @@
         honing.forEach(h=>{h.edited=false;});
       }
       if(!sent)home=six;
+      if(kept?.power!==undefined)ownPower=kept.power;
       transferTo(six,honing,false,sent,kept?.touched,kept?.from);
     },
     // Nothing here to give back or to lose.
@@ -1012,8 +1113,10 @@
     },
     // A build made in practice, with its upgrades, and the same one as the
     // character of somebody who had none.
+    power:()=>ownPower,
     build:six=>structuredClone(six.join()===inputs.join()?shelf():profiles[six.join()]),
-    adopt(data,{six,honing,build=[{},{},{},TransferView.start(six,honing),{},true]}){
+    adopt(data,{six,honing,power,build=[{},{},{},TransferView.start(six,honing),{},true]}){
+      if(power){shelved=power;adopted=true;}
       ['trials','pinned','refinements','sessions','maxSnapshots','avatar'].forEach((name,i)=>{data[name][2]=build[i];});
       return Object.assign(data,{current:2,inputs:six,home:six,character:$('#rename span').textContent,
         role:$('#maxRole').value==='support'?'support':data.role,practice:Supply.free||data.practice});
@@ -1025,7 +1128,12 @@
     scenario:i=>{switchTo(i);},
     setHoning(id,level){workshopState().hone[id]={level,energy:0,boost:false,tries:0};render();},
     maxBuild:()=>$('#maxBuild').click(),
-    hold(on,label,onChange){held=on;watch=on?onChange:null;$('.identity').classList.remove('sample');storageStatus=on?label+' copy · not saved':'Saved locally';},
+    hold(on,label,onChange){
+      // A number typed in practice goes with it, unless its gear is kept.
+      if(on)shelved=ownPower;
+      else{ownPower=shelved;if(adopted)writePower();else readPower();adopted=false;}
+      held=on;watch=on?onChange:null;$('.identity').classList.remove('sample');storageStatus=on?label+' copy · not saved':'Saved locally';
+    },
     transferForm:configure,
     swap(piece){const [{uid}]=P.add(workshopState(),[piece]);render();showSwap(slots[piece.slot],uid);},
     // Reopens the window that is open now, for a retake.

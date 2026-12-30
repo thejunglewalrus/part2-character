@@ -322,11 +322,12 @@
     let step='armed';
     function pop(skipped){
       if(step==='result')return;
-      step='result';fx.timers.splice(0).forEach(clearTimeout);
+      step='result';fx.timers.splice(0).forEach(clearTimeout);el.querySelectorAll('.fxPrompt,[data-fx=check]').forEach(x=>x.remove());
       const lag=scene.success?[285,274,103,113][tier-1]:272,skipLag=scene.success?[300,240,80,80][tier-1]:300;
       if(skipped){Sound.hush();idle.remove();end.remove();}
       Sound.play(scene.success?'hone-success-'+tier:'hone-fail',{delay:(skipped?skipLag:lag)/1000,gain:.95});
       setTimeout(()=>end.classList.add('gone'),300);
+      scene.tell?.();
       box.insertAdjacentHTML('beforeend','<div class="fxResult '+(scene.success?'won':'lost')+'"><i class="fxHalo"></i><span class="fxSlot">'+engraving(scene)+'</span>'+
         '<b class="fxName">'+scene.name+' slot</b>'+(scene.success?'<b class="fxLevel ok">+'+scene.level+'</b><i class="fxFlare"></i>':'')+
         '<strong class="fxTitle">'+(scene.success?'Honing Success':'Honing Failed')+'</strong>'+
@@ -338,7 +339,9 @@
     }
     fx.tap=e=>{
       if(step==='armed'){
-        if(e&&!e.target.closest('[data-fx=check]'))return;
+        // Beside the button a tap does what the line above it says. The second half of a
+        // double click on Hone slot doesn't count.
+        if(e&&!e.target.closest('[data-fx=check]')){if(performance.now()-start>450)pop(true);return;}
         step='waiting';Sound.play('hone-check',{gain:.53});
         el.querySelectorAll('.fxPrompt,[data-fx=check]').forEach(x=>x.remove());
         const passed=performance.now()-start;
@@ -433,6 +436,7 @@
     curtain(fx,'<div class="fxResult won saved"><i class="fxHalo"></i><span class="fxSlot">'+engraving(scene)+'</span><b class="fxName">'+scene.name+' slot</b><i class="fxFlare"></i><strong class="fxTitle">Save Complete</strong>'+
       '<div class="fxPlate"><b>New effects</b>'+scene.saved.map(l=>'<span>'+l.name+' <em class="grade-'+l.grade+'">+'+l.value+' ('+l.gradeName+')</em></span>').join('')+'</div></div>'+button('done','OK')).querySelector('button').focus({preventScroll:true});
     Sound.play('infuse-save',{gain:.82});
+    scene.tell?.();
     fx.tap=()=>{Sound.play('ui-click',{gain:.5});fx.finish();};
     return Infinity;
   };

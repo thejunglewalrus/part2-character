@@ -38,6 +38,7 @@
         '<button id="retake" class="secondary" disabled title="Return to the mark (R)">Retake</button>'+
         '<small>H hides this strip · R retakes · your own build is safe</small><button id="endPresent" class="secondary">Exit</button>';
       document.body.append(bar);
+      app.refresh();
       raise();
       $('#loadScene').onclick=()=>{play(+$('#takeScene').value);raise();};
       $('#markTake').onclick=()=>{if($('#takeSeed').value.trim())Dice.seed(seedValue());mark();report('Mark set');};

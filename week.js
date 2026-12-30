@@ -92,17 +92,18 @@
   // The hardest difficulty that suits, or -1.
   const hardest=(raid,average)=>P.raids[raid].rows.reduce((d,_,i)=>P.suited(raid,i,average)?i:d,-1);
   const pieceName=(p,copies=1)=>P.stats(p).rarity+' '+slots[p.slot].kind+' '+p.level+(copies>1?' × '+copies:'');
-  const amount=o=>S.compassAmount(o.resource,o.special);
-  const offerName=o=>o.drops?pieceName(o.drops[0],o.drops.length):
+  const offerName=(o,tier=3,amount=()=>S.compassAmount(o.resource,o.special,tier))=>o.drops?pieceName(o.drops[0],o.drops.length):
     o.resource==='Bound gold'?amount(o).toLocaleString('en-US')+' bound Gold':o.resource+(amount(o)>1?' × '+amount(o):'');
-  function play(s,levels,worn,rng){
+  // `tier` is the reward tier. `materials` adds what raids and the Frontier pay besides gear.
+  function play(s,levels,worn,rng,{tier=3,materials=true}={}){
+    const add=list=>{if(materials)for(const [name,n] of list)S.collect(s,name,n);};
     if(s.week?.done)P.nextWeek(s);
     const week=s.week??={n:1,clears:[]},average=mean(levels),purse=()=>(s.earnedGold||0)-s.spend,before=purse();
     const drops=[],shut=[];
     s.newSupply=[];
     for(let i=0;i<offersPerWeek;i++){
       const got=P.request(levels,rng);
-      if(got.resource)S.collect(s,got.resource,S.requestAmount(got.resource));
+      if(got.resource)S.collect(s,got.resource,S.requestAmount(got.resource,tier));
       else drops.push(got);
     }
     // The two that pay the most Gold are the two that count, between equals the
@@ -111,21 +112,22 @@
       .sort(([a,b],[c,d])=>P.clearGold[c][d]-P.clearGold[a][b]||c-a);
     for(const [i,d] of raids){
       const [,,first,second]=P.raids[i].rows[d],price=first+second;
-      P.clearRaid(s,i,d);run(s,i);
+      P.clearRaid(s,i,d);run(s,i);add(S.raidMaterials(i,d,1,0));
       if(!S.free&&S.gold(s)<price){shut.push(i);continue;}
       S.charge(s,()=>{s.spend+=price;});
+      add(S.raidMaterials(i,d,0,1));
       drops.push(...P.gate(i,d,rng),...P.gate(i,d,rng));
     }
     if(!week.kept){
       // Six that are already on the table are this week's.
       const offers=s.offers.length?s.offers:P.compass(levels,rng),o=bestOffer(offers,worn,[...drops,...s.bag]);
-      s.offers=[];week.kept=offerName(o);
+      s.offers=[];week.kept=offerName(o,tier);
       if(o.drops)drops.push(...o.drops);
-      else S.collect(s,o.resource,amount(o));
+      else S.collect(s,o.resource,S.compassAmount(o.resource,o.special,tier));
     }
     if(!week.picked){
       const p=bestPiece(levels,worn,[...drops,...s.bag]);
-      week.picked=pieceName(p);drops.push(p);
+      week.picked=pieceName(p);drops.push(p);add(S.frontierMaterials(p.slot,p.level));
     }
     const batch=P.add(s,drops);
     week.done=true;s.runs++;

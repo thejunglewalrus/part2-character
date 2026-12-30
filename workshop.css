@@ -433,3 +433,53 @@
    say so. The width is the Korean line's. The longer text runs out to the left
    and moves nothing. */
 .presenting #modal:is(.transfer,.transferView) .titlebar:after,.presenting:has(#modal[open]:is(.transfer,.transferView)) .window .titlebar:after{content:"Fan simulator · Amazon’s transfer table";display:flex;justify-content:flex-end;width:223.27px}
+
+/* Combat Power on the flowing vendor and in its dialog */
+.powerPlate{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:1px 13px;background:linear-gradient(90deg,#d9b48a 0 2px,#7a1f1a 2px,#4d1513 60%,#24100f);font-size:14px}
+.powerPlate span{line-height:1.05}
+.powerPlate small{font-size:12px;color:#d9c3b4}
+/* With a gain beside the number there is no room for a word more. */
+.powerPlate small i{font-style:normal}
+.powerPlate:has(em) small i{display:none}
+@media(max-width:359px){.titlebar .powerPlate small i{display:none}}
+.powerPlate b{white-space:nowrap;font:500 16px/22px var(--serif);color:#fff;font-variant-numeric:lining-nums tabular-nums}
+.powerPlate em{font:500 13px var(--font);font-style:normal;margin-left:5px}
+.powerPlate .up,.powerTrial .up{color:#98da47}
+.powerPlate .down,.powerTrial .down{color:#ff8b7a}
+.powerTrial{display:block;text-align:center;margin:3px 0;font:500 17px var(--serif);color:#f5d38e;font-variant-numeric:lining-nums}
+.powerTrial small{font:500 12px var(--font);color:#c9c1b5}
+.powerForm{margin:14px 0}
+.powerForm label{display:block;margin-bottom:6px}
+.powerForm div{display:flex;gap:8px}
+.powerForm input{flex:1;min-width:0;min-height:40px;padding:0 10px;background:#0f1116;color:#fff;border:1px solid #57504a;font-size:16px}
+.powerForm [role=alert]{color:#ff8b7a;margin:6px 0}
+.powerForm [role=alert]:empty{margin:0 0 6px}
+/* A laptop window has no line to spare. The plate stands beside the tabs. */
+@media(min-width:1000px){
+  .growth:not(.fg){position:relative}
+  .growth:not(.fg) .powerPlate{position:absolute;top:0;right:0;width:270px;height:40px;box-sizing:border-box}
+  .growth:not(.fg) .powerPlate{gap:6px;padding-inline:11px 8px}
+  .growth:not(.fg) .powerPlate span{white-space:nowrap}
+  .growth:not(.fg) .powerPlate b{font-size:20px}
+  .growth:not(.fg) .powerPlate small{display:block}
+  .growth:not(.fg) .powerPlate+.forgeLayout{margin-top:0}
+  .growth:not(.fg):has(.powerPlate) .forgeTabs{margin-right:270px}
+  .growth:not(.fg) .powerTrial{display:inline;margin-left:14px;font-size:15px}
+}
+/* A phone has room for the numbers only. The message below says it is unsaved. */
+@media(max-width:760px){
+  .vProgress:has(.powerTrial){font-size:0;gap:0}
+  .vProgress:has(.powerTrial)>b,.powerTrial small:first-child{display:none}
+  .powerTrial{margin:0;font-size:16px;white-space:nowrap}
+}
+/* On a phone the plate stands in the title bar, where the window's name was. That stays
+   for screen readers. The line about drops has the corner beside the picture. */
+.titlebar .powerPlate{display:none}
+@media(max-width:760px){
+  #modal.workshop .titlebar .powerPlate{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:0 7px;align-self:stretch;min-width:0;margin-left:-9px;padding:0 0 0 11px;background:linear-gradient(90deg,#d9b48a 0 2px,#7a1f1a 2px,#4d151399 60%,transparent)}
+  .titlebar .powerPlate span{grid-column:1/-1;font-size:12px;line-height:15px;white-space:nowrap}
+  .titlebar .powerPlate small:before{content:"· "}
+  .titlebar .powerPlate b{font-size:18px;line-height:21px}
+  .titlebar .powerPlate em{font-size:14px;margin-left:4px}
+  #modal.workshop .titlebar:has(.powerPlate) h2{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

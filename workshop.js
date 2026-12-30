@@ -16,12 +16,21 @@
   // counts would drop under 10 pixels, so a laptop window gets the flowing layout
   // too. The presenter keeps the scene at every height: the video plans hold boxes.
   const wide=matchMedia('(min-width:1000px)'),tall=matchMedia('(min-height:800px)');
+  // A phone has no line to spare for the Combat Power plate. It stands in the title bar.
+  const narrow=matchMedia('(max-width:760px)');
   const drawn=()=>wide.matches&&(tall.matches||document.body.classList.contains('presenting'));
   function create(ctx){
     const {session,open,get,set,icon,svg,render,report,readPin,writePin}=ctx;
     const $=k=>document.querySelector(k);
     const inventory=BagView.create(ctx,upgrade);
+    // Combat Power before the last action and after it, for the plate.
+    let gain=null;
     let active=0,mode='refine',materialId=null,feedback='',success=false,playing=false,shown=false,laptop=false,last=null;
+    const scrolls=ScrollPick.create({...ctx,sync:syncMagic,busy:()=>playing,redraw(said,before){
+      const after=ctx.power();
+      gain=said&&before!=null&&after!==null?[before,after]:null;
+      feedback=said;success=!!said;render();draw();
+    }});
     const honeCost=(id,h)=>({gold:h.gold,silver:h.silver,items:[
       [id<6?'Guardian stones':'Destruction stones',h.stones],['Lumenter fusion material',h.fusion],
       ...(h.boost?[[id<6?'Great Needle':'Great Ember',h.boosters]]:[])]});
@@ -39,8 +48,10 @@
         (goods?act('restock','Restock examples'):'')+(gold?act('rewards','Earn Gold'):'')+act('practice','Practice for free')+'</div>';
     }
     function upgrade(id,view,feed){
+      // Equipping from the bag comes through here too, and the bag stays on show.
+      if(!$('#modal').matches('[open].workshop'))scrolls.reset();
       active=id;mode=view??(id<8?'refine':'magic');
-      materialId=feed;feedback='';success=false;
+      materialId=feed;feedback='';success=false;gain=null;
       open('Growth Management','workshop','');draw();
     }
     function material(s,p){
@@ -50,7 +61,7 @@
     }
     function syncMagic(slot){
       const s=session(),pin=readPin(slot);
-      return s.magic[slot.id]??={phase:pin?.phase??1,xp:0,support:pin?.support??ctx.role(),artifact:slot.id>=14,draft:null};
+      return scrolls.follow(s.magic[slot.id]??={phase:pin?.phase??1,xp:0,support:pin?.support??ctx.role(),artifact:slot.id>=14,draft:null},pin);
     }
     // Refine works on the piece, the other two on the slot it sits in.
     const face=(slot,item)=>mode==='refine'?icon(slot,item):'<i class="icon">'+ForgeView.slotArt(slot.id)+'</i>';
@@ -77,7 +88,7 @@
       const cost=h.cap?null:honeCost(slot.id,h),{missing,blocked}=h.cap?{missing:[],blocked:false}:gate(s,cost);
       const stones=armor?'Guardian stones':'Destruction stones',extra=armor?'Great Needle':'Great Ember';
       return '<div class="honeSetup"><label>Trial honing <select id="honeLevel" aria-label="Set current slot honing">'+Array.from({length:26},(_,i)=>'<option value="'+i+'" '+(h.level===i?'selected':'')+'>+'+i+'</option>').join('')+'</select></label>'+
-        '<b>'+(h.cap?'Maximum level':'+ '+h.level+' → + '+(h.level+1))+'</b></div>'+
+        '<b>'+(h.cap?'Maximum level':'+ '+h.level+' → + '+(h.level+1))+'</b>'+(Marker.quiet()?'':Marker.walrus('inRow'))+'</div>'+
         '<div class="artisan"><span style="width:'+h.energy+'%"></span><b>Artisan’s Energy '+P.energyText(h.energy)+'%</b></div>'+
         '<div class="wings"><div><small>Success rate</small><strong>'+(h.cap?'MAX':h.rate.toFixed(2)+'%')+'</strong></div></div>'+
         '<div class="honeStats">'+stat('Attack Amplification',0)+(armor?stat('Vigor',1):'')+'</div>'+
@@ -119,6 +130,7 @@
           '<div class="forgeBtns">'+act('rewards','Get loot')+btn('refine',bonusOnly?'Transfer bonus':'Refine',!selected||blocked)+'</div>'+(selected?shortage(missing):'')+'</div>')+
         '<p class="vNote">'+(bonusOnly?'Consumes the special duplicate. Level and Refine lines stay unchanged.':cap?'This piece has reached Refine 5.':!selected?'Get loot to find another unrefined '+item.rarity+' '+slot.kind+'.':isAncient?'Refine consumes one duplicate and opens a new line.':'Consumes one unrefined matching piece. Random lines open on Tier 4 Ancient items.')+'</p>';
     }
+    const powerLine=v=>v?.trial?'<span class="powerTrial" data-ui="trial"><small>Combat Power</small> '+v.now+' <i aria-hidden="true">›››</i> <b class="'+v.trial.css+'">'+v.trial.next+' '+arrow[v.trial.css]+'</b>'+(v.trial.pct?' <small>'+v.trial.pct+'</small>':'')+'</span>':'';
     function magic(s,slot){
       const m=syncMagic(slot),saved=readPin(slot),max=m.phase>=11,need=9000+1000*m.phase;
       const trial=m.draft,{missing,blocked}=gate(s,rollCost(m)),spare=controller(m);
@@ -127,7 +139,7 @@
       const wheel=(part,i)=>'<button data-rework="'+part+'" data-line="'+i+'" aria-label="Rework '+part+' on line '+(i+1)+'" '+(noRework?'disabled':'')+'><img src="assets/reroll.webp" alt=""></button>';
       const value=(l,cfg)=>R.name(l.effect,cfg.support)+' +'+R.amount(cfg,l.effect,l.grade);
       return '<div class="magicPhase"><b>Phase '+m.phase+'</b><progress aria-label="Phase experience" max="'+need+'" value="'+(max?need:m.xp)+'"></progress><small>'+(max?'Max':n(m.xp)+' / '+n(need))+'</small></div>'+
-        '<div class="vProgress" data-ui="progress">'+(trial?'Unsaved roll':saved?'Saved effects':'Empty slot')+' <b>'+(m.support?'Support':'Damage')+'</b></div>'+
+        '<div class="vProgress" data-ui="progress">'+(trial?'Unsaved roll':saved?'Saved effects':'Empty slot')+' <b>'+(m.support?'Support':'Damage')+'</b>'+powerLine(powerInfo(s,slot))+'</div>'+
         '<div class="magicDrum"><div class="drumLines">'+Array.from({length:3},(_,i)=>{
           let l=lines?.[i];
           return '<div class="magicLine" data-cell="'+i+'">'+wheel('effect',i)+'<span>'+(l?R.name(l.effect,m.support):'Line '+(i+1))+'</span>'+
@@ -137,6 +149,26 @@
         '<div class="forgeAct"><div class="infuseCost">'+mat(m.artifact?'artifact-core':'accessory-core','Magick Cores',ratio(s,m.artifact?'Artifact cores':'Accessory cores',10))+'<div>Cost in Korea <b class="'+(missing.includes('Gold')?'down':'')+'">'+n(m.artifact?3000:1000)+' Gold</b></div></div>'+
         shortage(missing)+'<div class="forgeBtns">'+act('save','Save to slot','secondary',!trial)+btn('roll','Magick Infusion',blocked)+'</div></div>'+
         '<p class="vNote">'+(trial&&saved?'Saved · '+saved.lines.map(l=>value(l,saved)).join(' · '):'Roll three effects, then rework a type or grade up to three times. Saving ends reworks. A new roll replaces the unsaved set.')+'</p>';
+    }
+    // Combat Power as the screens show it. `trial` is the unsaved roll.
+    function powerInfo(s,slot){
+      const now=ctx.power();
+      if(now===null)return null;
+      const info={now:Power.format(now),example:!ctx.ownPower(),gain:gain&&Power.change(...gain)},m=mode==='magic'&&s.magic[slot.id];
+      if(m?.draft){
+        const next=ctx.power(slot.id,{lines:m.draft.lines,phase:m.phase,support:m.support});
+        info.trial={next:Power.format(next),...Power.change(now,next)};
+      }
+      return info;
+    }
+    const arrow={up:'▲',down:'▼',same:''};
+    const plate=v=>'<div class="powerPlate" data-ui="power"><span>Combat Power <small>our estimate'+(v.example?'<i>, example</i>':'')+'</small></span><b>'+v.now+(v.gain?.pct?' <em class="'+v.gain.css+'">'+arrow[v.gain.css]+' '+v.gain.pct+'</em>':'')+'</b></div>';
+    // On a phone the window's title gives it its place: the tabs below say the same, and
+    // it stays in sight however far the vendor is scrolled.
+    function barPlate(power){
+      const bar=$('#modal .titlebar');
+      bar.querySelector('.powerPlate')?.remove();
+      if(power&&narrow.matches)bar.querySelector('h2').after(Dom.parse(plate(power)));
     }
     // What one press on this screen would take from the bag.
     function uses(s,slot,p){
@@ -164,7 +196,7 @@
       const item=P.stats(p),free=Supply.free,armor=slot.id<6;
       const ids=sequence.filter(i=>mode==='hone'?i<8:mode==='magic'?i>=8:active<8?i<8:i>=8);
       const v={mode,active,footer,free,drops:Drops.gearLine(ctx.dropFacts(slot),'data-forge="drops"'),feedback,success,name:slot.name,kind:slot.kind,group:slot.group,piece:p,art:icon(slot,item),
-        grade:item.grade,rarity:item.rarity,gold:Supply.gold(s),silver:Supply.silver(s),average:G.format(G.mean(ctx.levels())),
+        grade:item.grade,rarity:item.rarity,power:powerInfo(s,slot),gold:Supply.gold(s),silver:Supply.silver(s),average:G.format(G.mean(ctx.levels())),
         rail:ids.map(id=>{
           const it=P.stats(get(slots[id])),worn=get(slots[id]),level=s.hone[id]?.level??0;
           const phase=s.magic[id]?.phase??readPin(slots[id])?.phase??1;
@@ -183,7 +215,7 @@
       }else if(mode==='hone'){
         const h=P.honeInfo(s,slot.id),gains=HoningGains[armor?'armor':slot.id===6?'weapon':'vambraces'];
         const extra=armor?'Great Needle':'Great Ember';
-        Object.assign(v,{info:h,armor,extra,next:gains[h.level],sum:gains.slice(0,h.level).reduce((a,g)=>a.map((x,i)=>x+(g[i]||0)),[0,0]),
+        Object.assign(v,{info:h,armor,extra,ahead:P.honeAhead(s,slot.id),notes:!Marker.quiet(),next:gains[h.level],sum:gains.slice(0,h.level).reduce((a,g)=>a.map((x,i)=>x+(g[i]||0)),[0,0]),
           ...(h.cap?{missing:[],blocked:false}:gate(s,honeCost(slot.id,h))),
           have:{stones:Supply.owned(s,armor?'Guardian stones':'Destruction stones'),fusion:Supply.owned(s,'Lumenter fusion material'),boosters:Supply.owned(s,extra)},
           note:'Honing stays with the slot and leaves item level unchanged. '+(h.cap?'':h.proof==='screen+datamine'?'KR rate and costs checked on screen.':'KR fan data for this step.'),
@@ -193,12 +225,13 @@
         const coreName=m.artifact?'Artifact cores':'Accessory cores';
         Object.assign(v,{phase:m.phase,xp:m.xp,need:9000+1000*m.phase,max:m.phase>=11,support:m.support,artifact:m.artifact,
           trial:m.draft?.lines.map(l=>describe(l,m)),saved:saved?.lines.map(l=>describe(l,saved)),remaining:m.draft?.remaining??0,
-          spares:Supply.owned(s,spare),noRework:!m.draft?.remaining||(!free&&Supply.owned(s,spare)<1),
+          spares:Supply.owned(s,spare),noRework:!m.draft?.remaining||(!free&&Supply.owned(s,spare)<1),upgrade:v.power?.trial?.css==='up'&&Notes.wanted(),
           cores:Supply.owned(s,coreName),coreName,fee:rollCost(m).gold,missing,blocked,
           note:'Roll three effects, then rework a type or grade up to three times. Saving ends reworks.'});
       }
       return v;
     }
+    const bagButton=(s,slot)=>act('bag',scrolls.away(slot,mode)?'Scroll prices':'Inventory ('+Supply.count(s)+')');
     // The bag beside the vendor stays where it is.
     function put(html){
       const old=$('#content>.growth');
@@ -209,8 +242,10 @@
       shown=drawn();
       // The drawn scene fills the window. Nothing below it needs painting.
       document.documentElement.classList.toggle('covered',shown);
+      const power=powerInfo(s,slot);
+      barPlate(shown?null:power);
       if(shown){
-        const footer='<div class="forgeFooter">'+act('bag','Inventory ('+Supply.count(s)+')')+'<span>Spent · '+n(s.spend)+' Gold</span>'+
+        const footer='<div class="forgeFooter">'+bagButton(s,slot)+'<span>Spent · '+n(s.spend)+' Gold</span>'+
           Moments.practice()+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div>';
         put(ForgeView.html(model(s,slot,p,footer)));
         FX.ready(mode,s,active);
@@ -222,16 +257,21 @@
       }
       const view=mode==='magic'?magic(s,slot):mode==='hone'?hone(s,slot):refine(s,slot,p);
       put('<div class="growth '+mode+'"><div class="forgeTabs">'+Object.entries(titles).map(([k,title])=>'<button data-station="'+k+'" aria-pressed="'+(k===mode)+'">'+svg(k==='magic'?'reset':k==='hone'?'gear':'crown')+title+'</button>').join('')+'</div>'+
-        '<div class="forgeLayout">'+rail(s)+'<section class="forgeScene"><div class="vArt"></div><div class="forgeInner">'+top(s,slot,p)+view+
+        (power&&!narrow.matches?plate(power):'')+'<div class="forgeLayout">'+rail(s)+'<section class="forgeScene"><div class="vArt"></div><div class="forgeInner">'+top(s,slot,p)+view+
         '<div role="status" class="forgeMessage '+(success?'up':feedback?'':'idle')+'">'+(feedback||'Inventory and upgrade costs follow this build.')+'</div></div></section></div>'+
-        '<div class="forgeFooter">'+act('bag','Inventory ('+Supply.count(s)+')')+'<span>Spent · '+n(s.spend)+' Gold</span>'+
+        '<div class="forgeFooter">'+bagButton(s,slot)+'<span>Spent · '+n(s.spend)+' Gold</span>'+
         Moments.practice()+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div></div>');
       FX.ambient($('.forgeScene'),mode);
       inventory.vendor(active,mode,mode==='refine'?material(s,p).selected?.uid:null,uses(s,slot,p));
       FX.ready(mode,s,active);
-      bind($('.growth'),s,slot,p,focus);
+      const flow=$('.growth');
+      if(mode==='hone'&&!Marker.quiet())Notes.honeFlow(flow,{info:P.honeInfo(s,slot.id),ahead:P.honeAhead(s,slot.id),name:slot.name});
+      if(mode==='magic'&&power?.trial?.css==='up'&&Notes.wanted())Notes.saveFlow(flow,s.magic[slot.id].draft.remaining&&(Supply.free||Supply.owned(s,controller(s.magic[slot.id]))>0));
+      bind(flow,s,slot,p,focus);
     }
     function bind(box,s,slot,p,focus){
+      scrolls.draw(box,slot,mode);
+      if(box.querySelector('.mkSave'))Notes.far(box);
       // The honing, Phase and Save screens are cut to the panel. On a tablet or a
       // phone held sideways they shrink until their own button is inside it.
       box.addEventListener('focusin',e=>{
@@ -243,6 +283,7 @@
       });
       if(focus)box.querySelector(focus)?.focus({preventScroll:true});
       box.onchange=e=>{
+        gain=null;
         if(e.target.id==='practice'){Supply.free=e.target.checked;feedback=Supply.free?'Free practice on. Upgrades cost nothing.':'Costs are back on.';}
         if(e.target.id==='honeLevel'){const h=s.hone[active];h.level=+e.target.value;h.energy=0;feedback='Trial level set. Artisan’s Energy reset.';render();}
         if(e.target.id==='boost')s.hone[active].boost=e.target.checked;
@@ -261,7 +302,8 @@
         if(d.help){const open=b.getAttribute('aria-expanded')!=='true';unhelp();b.setAttribute('aria-expanded',open);return;}
         if(cmd==='drops'){Drops.open(Drops.card(ctx.dropFacts(slot)),b);return;}
         let selector=cmd?'[data-forge="'+cmd+'"]':null;
-        feedback='';success=false;
+        const before=ctx.power();
+        feedback='';success=false;gain=null;
         let scene=null;
         if(d.station!=null){
           mode=d.station;
@@ -275,6 +317,7 @@
           ctx.inspect(slot);
           if(cmd==='odds')$('[data-view="'+(mode==='magic'?'magic':'refine')+'"]').click();
           $('#close').focus({preventScroll:true});return;
+        }else if(cmd==='bag'&&scrolls.shares(slot,mode)){scrolls.trade();draw(selector);return;
         }else if(cmd==='bag'||cmd==='rewards'||cmd==='choose'){inventory(cmd==='rewards',cmd==='choose'?active:null);return;}
         else if(cmd==='practice'){
           Supply.free=true;feedback='Free practice on. Upgrades cost nothing.';
@@ -319,6 +362,7 @@
           const m=syncMagic(slot),saved=readPin(slot);
           if(cmd==='save'){
             if(!m.draft)return;
+            if(powerInfo(s,slot)?.trial?.css==='up')Notes.learn();
             writePin(slot,{phase:m.phase,artifact:m.artifact,support:m.support,lines:m.draft.lines});
             m.draft=null;feedback='Three lines saved to '+slot.name+'.';success=true;
             scene={kind:'save',saved:readPin(slot).lines.map(l=>describe(l,readPin(slot)))};
@@ -343,7 +387,17 @@
             if(d.rework)selector='[data-rework="'+d.rework+'"][data-line="'+d.line+'"]';
           }
         }
-        if(feedback){s.history.unshift(slot.name+' · '+feedback);s.history.length=Math.min(s.history.length,100);report(feedback);}
+        let said=feedback;
+        const after=before===null?null:ctx.power();
+        if(scene&&after!==null&&Power.format(after)!==Power.format(before)){
+          gain=[before,after];
+          const {text,pct}=Power.change(before,after);
+          said+=(scene.phase?' The Phase already gave ':feedback.endsWith('.')?' ':' · ')+'Combat Power '+text+' ('+pct+')';
+        }
+        // The flowing layouts have no room for a longer message, nor has a new Phase. The
+        // plate shows it, and the percentage everywhere.
+        // The history is saved, so it holds no worked-out number.
+        if(feedback){s.history.unshift(slot.name+' · '+feedback);s.history.length=Math.min(s.history.length,100);report(said);if(drawn()&&!scene?.phase)feedback=said.replace(/ \([+−][\d.]+%\)$/,'');}
         last=selector;
         if(!scene){render();draw(selector);return;}
         // The result is already decided and saved. The animation only holds
@@ -352,6 +406,11 @@
         if(first){render();draw(selector);}
         ctx.persist();
         scene.name=slot.name;
+        // With the result on show the plate has the new number, and doesn't wait for OK.
+        scene.tell=()=>{
+          const v=powerInfo(s,slot);
+          if(v)document.querySelectorAll('#modal [data-ui=power]').forEach(e=>e.replaceWith(Dom.parse(e.matches('.fgPower')?ForgeView.powerPlate(v):plate(v))));
+        };
         scene.art=shown||mode!=='refine'?ForgeView.slotArt(active):'';
         const stage=$('.growth');
         playing=true;laptop=!shown&&wide.matches;stage.classList.add('playing');
@@ -371,8 +430,7 @@
     // boxes it started from, and its button could end up below the screen.
     function relayout(){
       if(!$('#modal').matches('[open].workshop')||shown===drawn()&&!(playing&&!shown&&(laptop||wide.matches)))return;
-      const held=playing||$('.growth').contains(document.activeElement);
-      FX.skip();draw(held&&last);
+      redraw();
     }
     // Escape or a press anywhere else closes a question mark's explanation.
     function unhelp(){
@@ -383,6 +441,7 @@
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&unhelp()){e.preventDefault();e.stopPropagation();}},true);
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fgQ,.fgHelp'))unhelp();},true);
     wide.addEventListener('change',relayout);
+    narrow.addEventListener('change',()=>{if(ctx.power()!==null)redraw();});
     tall.addEventListener('change',relayout);
     addEventListener('resize',relayout);
     let looks=document.body.className;
@@ -399,7 +458,18 @@
       if(dialog.matches('.dismantleWindow'))return ()=>inventory.dismantle();
       return null;
     }
-    return {inventory,upgrade,where,dismantle:()=>inventory.dismantle(),syncBag:inventory.syncBag,toggleBag:inventory.toggleBag,
+    // Something outside changed what a vendor shows.
+    function redraw(){
+      if(!$('#modal').matches('[open].workshop'))return;
+      const held=playing||$('.growth').contains(document.activeElement);
+      FX.skip();draw(held&&last);
+    }
+    function toggleBag(){
+      const slot=slots[active];
+      if($('#modal').matches('[open].workshop')&&scrolls.shares(slot,mode)){if(!playing){scrolls.trade();draw();}return;}
+      inventory.toggleBag();
+    }
+    return {inventory,upgrade,where,redraw,dismantle:()=>inventory.dismantle(),syncBag:inventory.syncBag,toggleBag,
       hideItem:inventory.hideItem,visible:inventory.visible};
   }
   global.Workshop={create};

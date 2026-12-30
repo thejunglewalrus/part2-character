@@ -150,6 +150,19 @@
     }
     return {attempts,success,gold:attempts*(info.gold||0)};
   }
+  // How long the next level takes from here: tries on average and at worst, with
+  // the Artisan's Energy that is there already, and the same in Gold. Null at the cap.
+  function honeAhead(s,id){
+    const info=honeInfo(s,id);
+    if(info.cap)return null;
+    let left=1,energy=info.energy,tries=0,average=0;
+    while(left>0){
+      const rate=energy>=100?100:info.rate;
+      tries++;average+=left;left*=1-Math.min(100,rate)/100;
+      energy+=rate/2.15;if(energy>=100-1e-9)energy=100;
+    }
+    return {average,most:tries,gold:average*info.gold,mostGold:tries*info.gold};
+  }
   // Korea's screen cuts Energy to two decimals and keeps the full amount. The
   // margin only undoes float error, so 27.9 does not read 27.89.
   const energyText=value=>(Math.floor(value*100+1e-6)/100).toFixed(2);
@@ -206,7 +219,7 @@
     }
     return false;
   }
-  const api={raids,oddsDate,clearGold,clearBound,weeklyClears,suited,earnBound,clearRaid,nextWeek,modes,qualities,session,fresh,stats,score,matches,add,gate,request,compass,band,frontierStages,frontier,honeInfo,hone,energyText,refineCost,refineSilver,priceEstimated,startLine,startLines,makeLine,refine,infusionXP};
+  const api={raids,oddsDate,clearGold,clearBound,weeklyClears,suited,earnBound,clearRaid,nextWeek,modes,qualities,session,fresh,stats,score,matches,add,gate,request,compass,band,frontierStages,frontier,honeInfo,hone,honeAhead,energyText,refineCost,refineSilver,priceEstimated,startLine,startLines,makeLine,refine,infusionXP};
   if(node)module.exports=api;
   else global.Progression=api;
 })(globalThis);

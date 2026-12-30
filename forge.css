@@ -318,3 +318,13 @@
   .growth:not(.fg) .fxResult .fxBoost{font-size:20px}
   .growth:not(.fg):has(.fxCover) :is(.magicDrum .material,.rerollKey,.forgeAct){visibility:hidden}
 }
+
+/* Combat Power on the drawn vendor */
+.fgPower b{white-space:nowrap}
+.fgPower em{font:500 14px var(--font);font-style:normal;margin-right:7px}
+.fgPower .up,.fgTrialPower .up{color:#98da47}
+.fgPower .down,.fgTrialPower .down{color:#ff8b7a}
+.fgTrialPower .same{color:#d9d2c5}
+.fgTrialPower{font-size:20px}
+.fgTrialPower small{font:500 14px var(--font);color:#d9d2c5;margin:0 5px}
+.fgLevel{font-size:14px;color:#b9b2a7}

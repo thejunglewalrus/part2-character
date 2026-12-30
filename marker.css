@@ -1,0 +1,41 @@
+/* The streamer's marker over the game's screen. marker.js draws the strokes. */
+@font-face{font-family:"Caveat Brush";src:url(assets/caveat-brush-latin-400-normal.woff2);font-weight:400;font-display:block}
+@font-face{font-family:"Barlow Condensed";src:url(assets/barlow-condensed-latin-800-normal.woff2);font-weight:800;font-display:block}
+/* The handwriting, in one place. The big words are the lettering of the videos. */
+:root{--hand:"Caveat Brush","Barlow Condensed",sans-serif;--big:"Barlow Condensed",sans-serif}
+.mk{position:absolute;pointer-events:none;overflow:visible;fill:none;stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;user-select:none;-webkit-user-select:none}
+.mk text{font-family:var(--hand);font-weight:400;font-synthesis:none;stroke:#100D18;stroke-linejoin:round;paint-order:stroke;white-space:pre}
+.mk text.big{font-family:var(--big);font-weight:800}
+.mkSheet{inset:0;width:100%;height:100%;z-index:1}
+.mkOver{inset:0;width:100%;height:100%}
+.mkOver path{vector-effect:non-scaling-stroke}
+/* The same words once as plain text, for screen readers. */
+.mkPlain{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* With the drawings away, the numbers stay in the page's own letters. */
+.mk .typed,.no-marks .mk .ink,.no-marks .mkOver{display:none}
+.no-marks .mk .typed{display:inline}
+.mk .typed text{font:600 1px var(--font);fill:#efe7d8;stroke-width:3px}
+.mkWalrus{padding:0;border:0;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mkWalrus img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+.mkWalrus:hover img{filter:drop-shadow(0 2px 3px #000a) brightness(1.12)}
+.no-marks .mkWalrus img{opacity:.55}
+.no-marks .mkWalrus:hover img{opacity:1}
+/* Nothing of it in a recording. */
+.presenting :is(.mk,.mkPlain,.mkWalrus){display:none!important}
+/* On the drawn vendor, in the game's coordinates. */
+.mkStage{left:0;top:0;width:1180px;height:930px;z-index:3}
+.mkWalrus.inScene{position:absolute;z-index:3}
+/* In the flowing layouts he sits at the end of the row above the rate. */
+.honeSetup{position:relative}
+.mkWalrus.inRow{position:absolute;right:0;top:50%;width:44px;height:44px;margin-top:-22px}
+.mkWalrus.inRow img{height:40px}
+/* The words about saving take the place of the lines under the buttons, which say the same. */
+.saveMe .forgeInner>.mkSheet{z-index:3}
+html:not(.no-marks) .growth.saveMe:not(.playing) :is(.vNote,.forgeMessage){opacity:0}
+.playing .mkSave,.playing .mkFar{visibility:hidden}
+.mkFar{position:fixed;z-index:6;left:50%;bottom:14px;transform:translateX(-50%) rotate(-2deg);pointer-events:none;font:400 24px/1 var(--hand);color:#F4CE62;white-space:nowrap;text-shadow:0 0 3px #100D18,0 0 3px #100D18,0 0 4px #100D18,2px 2px 3px #100D18,-2px -2px 3px #100D18}
+.mkFar.up{bottom:auto;top:62px}
+.mkFar[hidden],.no-marks .mkFar,.presenting .mkFar{display:none}
+.mkFar.over{position:absolute;bottom:calc(100% - 7px);left:0;right:0;padding:8px 14px 6px;transform:none;background:linear-gradient(transparent,#0b090af2 7px)}
+/* A small phone has no room beside the row, so the row makes some. */
+@media(max-width:374px){.honeSetup:has(.mkWalrus){padding-right:44px;gap:12px}}

@@ -23,13 +23,40 @@
   // translations: Amazon has not named them.
   const fullNames={s0:'Destruction Stone of Life',s1:'Guardian Stone of Life',s5:'Artifact Magick Core',s50:'Artifact Magick Controller',s6:'Accessory Magick Core',s7:'Accessory Magick Controller'};
   supplies.forEach(p=>{p.full=fullNames[p.key]||p.name;});
-  // Korea's December 23 amounts at reward tier 3, which starts at 2,200 Combat
-  // Power. Tuning stone amounts are not published: weapon and armor use the
-  // lowest seen on stream, the other two stay at one.
-  const requestPays={'Destruction stones':280,'Guardian stones':840,'Artifact cores':2,'Accessory cores':6,'Weapon tuning stone':2,'Armor tuning stone':3,'Bound gold':1700};
-  const compassPays={'Artifact cores':[8,16],'Accessory cores':[24,48],'Bound gold':[19500,39000]};
-  const requestAmount=name=>requestPays[name]??1;
-  const compassAmount=(name,special)=>compassPays[name]?.[special?1:0]??1;
+  // What activities pay in Korea, by reward tier 1 to 9. The tier follows Reward Combat
+  // Power, and the page's own estimate stands in for it. Tuning Stone amounts are a fan
+  // site's, the others Smilegate's. SOURCES.md, "Where materials come from".
+  const tiers=[0,1100,2200,4750,6100,7500,9600,12700,16100];
+  const tierOf=power=>tiers.filter(from=>power>=from).length;
+  const byTier=(low,mid,high)=>[low,low,low,mid,mid,mid,high,high,high];
+  const requestPays={'Destruction stones':[216,236,280,344,450,516,580,644,750],'Guardian stones':[648,708,840,1032,1350,1548,1740,1932,2250],
+    'Artifact cores':[2,2,2,3,4,4,4,5,5],'Accessory cores':[6,6,6,9,12,12,12,15,15],'Bound gold':[1400,1500,1700,1800,1900,2100,2200,2400,2500],
+    'Weapon tuning stone':byTier(1,2,3),'Armor tuning stone':byTier(3,6,9),'Artifact tuning stone':byTier(1,2,3),'Accessory tuning stone':byTier(3,6,9)};
+  // A Special offer pays twice as much.
+  const compassPays={'Artifact cores':[6,7,8,10,13,14,16,18,21],'Accessory cores':[18,21,24,30,39,42,48,54,63],'Bound gold':[15000,16500,19500,24000,31500,36000,40500,45000,52500]};
+  const requestAmount=(name,tier=3)=>requestPays[name]?.[tier-1]??1;
+  const compassAmount=(name,special,tier=3)=>(compassPays[name]?.[tier-1]??.5)*(compassPays[name]?special?2:1:2);
+  const kinds=['Destruction stones','Guardian stones','Weapon tuning stone','Armor tuning stone','Artifact tuning stone','Accessory tuning stone','Artifact cores','Accessory cores'];
+  const pack=(...amounts)=>kinds.map((name,i)=>[name,amounts[i]||0]).filter(([,n])=>n);
+  // Both gates of a raid together: Destruction stones from the clear and from the paid
+  // chest, by difficulty. Guardian stones are always three times as many. Then the Tuning
+  // Stones of gate 2, which the clear and the chest both pay. From the game's files.
+  const raidPays=[
+    {clear:[40,50,85],chest:[70,85,140]},
+    {clear:[40,50,85,100],chest:[70,85,140,160],tuning:{3:[0,0,2,6]}},
+    {clear:[50,85,100,115],chest:[80,140,155,180],tuning:{2:[1,3],3:[2,6]}}
+  ];
+  function raidMaterials(raid,difficulty,clears,chests){
+    const {clear,chest,tuning}=raidPays[raid],d=clear[difficulty]*clears+chest[difficulty]*chests;
+    return pack(d,d*3,...(tuning?.[difficulty]??[]).map(n=>n*(clears+chests)));
+  }
+  // Guardian Frontier adds one of two sets: honing stones with a gear piece, Magick Cores
+  // with an accessory. At the lowest stage that gives the piece's rarity. A fan site's.
+  const frontierPays={1700:[51,7,0],1725:[78,10,0],1750:[96,11,3],1775:[123,15,4],1800:[141,17,4]};
+  function frontierMaterials(slot,level){
+    const [stones,cores,tuning]=frontierPays[level];
+    return slot<8?pack(stones,stones*3,tuning,tuning*3):pack(0,0,0,0,tuning,tuning*3,cores,cores*3);
+  }
   // Rewards that belong in the published odds but feed no upgrade here. They
   // show when they drop and are not kept.
   const extras=[
@@ -114,6 +141,6 @@
     for(const p of supplies)if(p.kind!=='Refine')s.stock[p.key]=Math.max(s.stock[p.key]||0,p.count);
   }
   const art=name=>supplies.find(p=>p.name===name)||extras.find(p=>p.name===name);
-  const api={requestAmount,compassAmount,seed,spend,collect,rows,count,supplies,art,stone,silver,gold,bound,settle,owned,short,affordable,take,charge,restock,free:false};
+  const api={tierOf,requestAmount,compassAmount,raidMaterials,frontierMaterials,seed,spend,collect,rows,count,supplies,art,stone,silver,gold,bound,settle,owned,short,affordable,take,charge,restock,free:false};
   global.Supply=api;
 })(globalThis);

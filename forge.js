@@ -50,9 +50,13 @@
     return T(730,850,'<span class="short">Not enough '+v.missing.join(', ')+'</span>'+(goods?'<button data-forge="restock" class="fgSmall in">Restock examples</button>':'')+
       (v.missing.includes('Gold')?'<button data-forge="rewards" class="fgSmall in">Earn Gold</button>':'')+'<button data-forge="practice" class="fgSmall in">Practice for free</button>','fgWarn','shortage');
   }
+  const cents=text=>text.replace(/(\.\d+)$/,'<small>$1</small>');
+  const powerPlate=({now,gain:g})=>'<div class="fgPower" data-ui="power"><span>Combat Power</span><b>'+(g?.pct?'<em class="'+g.css+'">'+(g.css==='up'?'▲ ':'▼ ')+g.pct+'</em>':'')+cents(now)+'</b></div>';
   function rail(v){
     const [a,b]=v.mode==='hone'||(v.mode==='refine'&&v.active<8)?['Weapon','Armor']:['Artifacts','Accessories'];
-    return '<div class="fgPower"><span>Item Level</span><b>'+v.average.replace(/(\.\d+)$/,'<small>$1</small>')+'</b></div>'+
+    // The game's plate shows Combat Power. The recording layout keeps item level there.
+    return (v.power?powerPlate(v.power)+T(350,138,(v.power.example?'Example, our estimate':'Our estimate')+' · Item Lv. '+v.average,'r fgLevel'):
+      '<div class="fgPower"><span>Item Level</span><b>'+cents(v.average)+'</b></div>')+
       T(30,138,a,'l fgHead')+T(30,348,b,'l fgHead')+
       '<div class="vList fgRail" aria-label="Equipped slots">'+v.rail.map((r,i)=>
         '<button data-forge-slot="'+r.id+'" class="g'+r.grade+(r.max?' atMax':'')+'" style="top:'+rows[i]+'px" aria-label="'+r.name+' '+r.tag+'" aria-pressed="'+(r.id===v.active)+'">'+
@@ -117,7 +121,7 @@
         mat(984,v.armor?'needle':'ember',v.extra,holds(v.have.boosters,h.boosters,v.free||!h.boost),'opt')+'</label>'+
         money('Cost in Korea',788,[['silver',825,h.silver,v.free?'waived':v.missing.includes('Silver')?'short':''],['gold',978,h.gold,v.free?'waived':v.missing.includes('Gold')?'short':'']])+
         money('Held',819,[['silver',825,v.silver],['gold',978,v.gold]])+shortage(v)+
-        act('hone','Hone slot',497,872,'',v.blocked)+act('multi','Hone 10 times',732,872,'',v.blocked));
+        act('hone','Hone slot',497,872,'',v.blocked)+act('multi','Hone 10 times',732,872,'',v.blocked))+(v.notes?Notes.hone(v):'');
   }
   // The game lights a cell for Skill Power or a Top grade. Skill Damage stays plain.
   const teal=l=>l.effect===0;
@@ -132,7 +136,8 @@
     };
     return '<div class="fgIcon" '+box(699,125,64,64)+'>'+slotArt(v.active)+'</div>'+
       T(730,224,v.name+' slot','fgName white','title')+
-      T(730,252,(trial?'Unsaved roll':v.saved?'Saved effects':'Empty slot')+' <em>'+(v.support?'Support':'Damage')+'</em>','fgState','progress')+
+      (v.power?.trial?T(730,252,'<small>Combat Power</small> <span class="was">'+v.power.now+'</span>'+chev+'<span class="now '+v.power.trial.css+'">'+v.power.trial.next+({up:' ▲',down:' ▼',same:''})[v.power.trial.css]+'</span>'+(v.power.trial.pct?' <small>'+v.power.trial.pct+'</small>':''),'fgStep fgTrialPower','trial'):'')+
+      T(730,v.power?.trial?282:252,(trial?'Unsaved roll':v.saved?'Saved effects':'Empty slot')+' <em>'+(v.support?'Support':'Damage')+'</em>','fgState','progress')+
       T(570,322,'Phase '+v.phase,'r fgPhase')+'<div class="fgXp" role="progressbar" aria-label="Phase experience" aria-valuemin="0" aria-valuemax="'+v.need+'" aria-valuenow="'+(v.max?v.need:v.xp)+'"><i style="width:'+(v.max?100:v.xp/v.need*100)+'%"></i><small>'+(v.max?'Max':n(v.xp)+' / '+n(v.need))+'</small></div>'+
       (v.saved?'<div class="fgSaved"><b>Current saved effects</b>'+v.saved.map(l=>'<span>'+l.name+' <em class="grade-'+l.grade+'">+'+l.value+' ('+l.gradeName+')</em></span>').join('')+'</div>':'')+
       '<div class="fgDrum '+(trial?'rolled':'')+'">'+(trial?'<i class="fgFace"></i>':'')+'</div>'+[0,1,2].map(line).join('')+
@@ -141,7 +146,7 @@
       '<span class="fgMat" title="'+v.coreName+'" style="left:698px;top:645px"><img src="assets/forge/m-'+(v.artifact?'artifact':'accessory')+'-core.webp" alt="'+v.coreName+'"></span>'+T(730,720,holds(v.cores,10,v.free),'fgCount')+
       money('Cost in Korea',788,[['gold',978,v.fee,v.free?'waived':v.missing.includes('Gold')?'short':'']])+money('Gold held',819,[['gold',978,v.gold]])+
       (v.missing.length?shortage(v):trial&&v.remaining&&!v.noRework?T(730,852,'You still have reworks left.','fgWarn'):'')+
-      act('save','Save',497,872,'',!trial)+act('roll','Magick Infusion',732,872,'gold',v.blocked);
+      act('save','Save',497,872,'',!trial)+act('roll','Magick Infusion',732,872,'gold',v.blocked)+(v.upgrade?Notes.save(v.remaining&&!v.noRework):'');
   }
   function html(v){
     return '<div class="growth fg '+v.mode+(bagged?'':' alone')+'" data-view="'+v.mode+'"><div class="fgFit"><section class="forgeScene fgStage">'+
@@ -160,11 +165,11 @@
     const foot=root.querySelector('.forgeFooter').offsetHeight,room=root.parentElement;
     const strip=parseFloat(document.documentElement.style.getPropertyValue('--strip'))||0;
     const height=innerHeight-strip-foot-(document.querySelector('#modal .titlebar')?.offsetHeight||44)-4;
-    bagged=!!room.querySelector('#playerBag')?.offsetWidth;
+    bagged=!!(room.querySelector('#playerBag')?.offsetWidth||innerWidth>=1110&&room.querySelector('#scrollPick'));
     const bag=bagged?Math.max(372,Math.min(520,innerWidth*.29)):0;
     const k=Math.max(strip?.5:.6,Math.min(height/H,(innerWidth-bag-(bagged?14:4))/W,1.5));
     if(room.style.getPropertyValue('--k')!==k.toFixed(4))room.style.setProperty('--k',k.toFixed(4));
     root.classList.toggle('alone',!bagged);
   }
-  global.ForgeView={html,fit,slotArt,stays,W,H};
+  global.ForgeView={powerPlate,html,fit,slotArt,stays,W,H};
 })(globalThis);

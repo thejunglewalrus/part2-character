@@ -49,14 +49,16 @@
     smallSpecial:[[5,10,15],[13,26,40],[200,400,600],[6,16,24],[330,660,1000],[11,22,33]],
     largeSpecial:[[15,30,45],[40,80,120],[600,1200,1800],[19,48,72],[1000,2000,3000],[33,67,100]]
   };
-  const refineOdds=[5,8,12,25,25,25];
+  const refineOdds=[5,8,12,25,25,25],made={};
   function refine(slot,line,support=false) {
     const special=line===3||line===5;
     const key=(slot.power?'large':'small')+(special?'Special':'');
     const unique=slot.id<8?(support?'Blessing':'Maximize'):(support?'Stigma':'Mastery');
     const names=special?[unique,'Weapon Power','Base Atk. Power']:['Weapon Power','Base Atk. Power','Main stat'];
     names.push('Max MP','Max HP','Stagger Damage');
-    return ranges[key].map(([low,high,flash],i)=>{
+    // Asked for hundreds of times per tap, and there are only a few tables. Nobody
+    // may change one.
+    return made[key+unique]??=ranges[key].map(([low,high,flash],i)=>{
       const pct=names[i]==='Weapon Power'||names[i]==='Stagger Damage';
       const normal=Array.from({length:6},(_,step)=>display(low+Math.floor((high-low)*step/5),pct));
       return {name:names[i],odds:refineOdds[i],normal,flash:display(flash,pct)};
@@ -82,7 +84,7 @@
     const row=refine(slot,index+1,support)[pick.effect];
     return {name:row.name,value:pick.step===6?row.flash:row.normal[pick.step],flash:pick.step===6};
   }
-  const api={grades,gradeOdds,effects,effectOdds,name,amount,odds,roll,rework,refine,freshLine,openLines,maxInfusion,maxRefine,refineValue};
+  const api={tables:{accessory,artifact},grades,gradeOdds,effects,effectOdds,name,amount,odds,roll,rework,refine,freshLine,openLines,maxInfusion,maxRefine,refineValue};
   if(typeof module!=='undefined') module.exports=api;
   else global.Rolls=api;
 })(globalThis);

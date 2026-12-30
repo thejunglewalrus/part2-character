@@ -1,0 +1,155 @@
+/* The look of the scroll panel: the game's dark list with the marker on it. */
+#scrollPick{--mint:#83DCC1;--yellow:#F4CE62;gap:8px;padding:10px 12px 9px;background:linear-gradient(#17111f,#0d0a14);border:1px solid #5a486f;color:#f1ece3;font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums}
+#scrollPick:not([data-kind=without]){container:scrolls/inline-size}
+#scrollPick button{font:inherit}
+#scrollPick p{margin:0}
+#scrollPick h3{margin:0;font:550 23px/1.2 var(--serif);color:#f2ddbb;white-space:nowrap}
+#scrollPick .roleSwitch{flex:none;justify-self:start}
+#scrollPick .roleSwitch button{min-height:28px;padding:3px 9px;font-size:13px}
+#scrollPick[data-kind=without]{padding-block:12px}
+#scrollPick[data-kind=without] p{line-height:1.35;color:#cfc8bc}
+#scrollPick[data-kind=without] b{font-weight:600;color:#f2ddbb}
+/* Drawn words in the flow of the page. */
+#scrollPick :is(.spHint,.spHand,.hint){font:400 21px/1.1 var(--hand);font-synthesis:none}
+.no-marks #scrollPick :is(.spHint,.spHand,.hint){font:500 14px/1.6 var(--font)}
+/* The head: name, what a ring means, whose effects, and the two columns. */
+[data-kind=offers] [data-part=head],[data-kind=offers] [data-scroll][data-phase]{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 80px;column-gap:8px}
+[data-kind=offers] [data-part=head]{align-items:end;row-gap:3px;padding:0 11px 0 2px}
+#scrollPick .spHint{grid-area:1/2/2/5;position:relative;justify-self:start;align-self:center;margin-left:2px;color:var(--yellow);white-space:nowrap;transform:rotate(-2deg);transform-origin:0 50%}
+.spPointer{left:57px;top:calc(100% + 1px);width:30px;height:22px}
+.no-marks #scrollPick .spHint{visibility:hidden}
+.spCol{color:#d9d2c5;font-size:14px;line-height:1.1;white-space:nowrap;text-align:center}
+.spCol small{display:block;font-size:12px;color:#b3aabf}
+.spCol.one{grid-area:2/2}
+.spCol.two{grid-area:2/3/3/5;text-align:left;padding-left:8px}
+/* Every Grade. */
+#scrollPick [data-part=grades]{display:grid;gap:6px}
+[data-part=grades] button{position:relative;color:#fff;text-align:left;border:1px solid #574570;background:#241d30}
+[data-part=grades] button:is(:hover,:focus-visible){border-color:#a58cc4;background:#30273f}
+[data-part=grades] .mkFrame{display:none;z-index:1}
+[data-part=grades] button[aria-pressed=true]{background:#22302f;border-color:#3f6b60}
+[data-part=grades] button[aria-pressed=true] .mkFrame{display:block}
+.no-marks [data-part=grades] button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:-2px}
+[data-kind=offers] [data-scroll][data-phase]{align-items:center;padding:2px 10px}
+.spName{min-width:0;line-height:1.25}
+.spWas{display:block;font:600 16px/1.2 var(--font);color:#fff}
+#scrollPick .spPhase{font:550 18px/1.25 var(--serif);color:#e2bd6d;white-space:nowrap}
+[data-part=grades] small{font-size:12px;color:#b3aabf;white-space:nowrap}
+.spName>small{margin-left:4px}
+.spSum{position:relative;text-align:center;white-space:nowrap}
+.spSum b{position:relative;display:inline-block;font:600 20px/24px var(--font);color:#fff}
+.spSum i{font-style:normal;font-size:18px;color:#8f879b}
+.spSum small{display:block;margin-top:7px;line-height:14px}
+/* The price keeps the line of the other one, with nothing below it. */
+.spSum.one{padding-bottom:21px}
+.mkRing{inset:-9px -15px -9px -15px;width:calc(100% + 30px);height:calc(100% + 18px)}
+.spSays{justify-self:center;text-align:center;font:400 18px/1 var(--hand);font-synthesis:none;color:#c9c1d3;text-transform:lowercase;transform:rotate(-4deg);text-shadow:0 0 3px #100D18,1px 2px 3px #100D18}
+:is([data-verdict=buy],[data-verdict=roll],[data-verdict=even]) .spSays{font:800 39px/.9 var(--big);text-transform:uppercase;transform:rotate(-6deg);text-shadow:0 0 3px #100D18,0 0 3px #100D18,2px 2px 0 #100D18,-2px -1px 0 #100D18,2px -1px 0 #100D18,-2px 2px 0 #100D18,0 3px 4px #000}
+[data-verdict=buy] .spSays{color:var(--mint)}
+[data-verdict=roll] .spSays{width:62px;font-size:30px;color:var(--yellow)}
+[data-verdict=even] .spSays{font-size:28px;color:#F5F1E8}
+.no-marks #scrollPick .spSays{font:600 15px/1.2 var(--font);text-transform:none;transform:none;width:auto;text-shadow:none}
+/* The Sigil has 21 Grades, so its list scrolls. */
+[data-kind=sigil] [data-part=head]{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px}
+[data-kind=sigil] [data-part=head] p{grid-column:1/-1;line-height:1.35;color:#cfc8bc}
+#scrollPick[data-kind=sigil] [data-part=grades]{gap:4px;grid-auto-rows:max-content;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#6b5485 transparent;align-content:start}
+[data-kind=sigil] [data-scroll][data-phase]{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:4px 11px}
+.spGrade{font:600 15px/1.2 var(--font)}
+.spGives{display:flex;flex-wrap:wrap;gap:1px 12px;color:#cfc8bc}
+.spGives b{font-weight:600;color:#fff}
+.spGives>span{white-space:nowrap}
+/* Before and after. */
+#scrollPick [data-part=bar]{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.15fr) auto;align-items:center;gap:8px;min-height:80px;box-sizing:border-box;padding:5px 11px;border:1px solid #574570;background:#1a1424}
+#scrollPick [data-part=bar]:has([data-scroll=undo]){border-color:#3f6b60;background:#17211f}
+.spArrow{position:relative;width:34px;height:22px}
+.spOnto{inset:0;width:34px;height:22px}
+[data-part=bar] small{display:block;font-size:12px;color:#b3aabf}
+[data-part=bar] b{display:block;font:550 18px/1.2 var(--serif);color:#fff}
+[data-part=bar] .now b{color:var(--mint)}
+[data-part=bar]>div>span{display:flex;flex-wrap:wrap;column-gap:9px;font-size:12px;line-height:1.3;color:#e5dfec}
+#scrollPick [data-part=bar] .hint{grid-column:3/5;color:#F5F1E8;transform:rotate(-1deg)}
+#scrollPick [data-scroll=undo]{min-height:32px;padding:4px 11px}
+/* What he adds, then where it all comes from. */
+#scrollPick [data-part=note]{display:flow-root}
+#scrollPick .mkWalrus.inPanel{position:relative;z-index:1;float:right;width:60px;height:68px;margin:0 0 2px 10px}
+#scrollPick .spHand{color:#F5F1E8;transform:rotate(-1deg);transform-origin:0 50%;white-space:nowrap}
+#scrollPick .spHand.two{font-size:19px;color:#cfc6da}
+.no-marks #scrollPick .spHand.two{font-size:14px}
+#scrollPick .spStart{margin-top:3px;font-size:13px;color:#e0d8ea;white-space:nowrap}
+#scrollPick [data-part=note]>p:last-child{margin-top:2px;font-size:12px;line-height:1.3;color:#a99fb5}
+#scrollPick [data-part=note]>p:last-child b{font-weight:500;color:#d9cfe4}
+/* The button that leads to it from the slot. */
+.spJump{padding:5px 10px;text-align:center;color:#efe4cf;font:500 13px/1.25 var(--font);text-shadow:0 1px 2px #000}
+.spJump :is(span,b){display:block}
+.spJump.spJump b{color:#ffdc8c;font:600 13px/1.25 var(--font)}
+button.spJump{border:1px solid #d5ae65;background:#241a10f2}
+button.spJump:hover{filter:brightness(1.25)}
+@media(min-width:1110px){#scrollPick[data-kind=offers] [data-part=grades]{grid-auto-rows:minmax(0,98px);align-content:space-between}}
+/* Low windows: everything closer together, so all six Grades stay on show. */
+@media(min-width:1110px) and (max-height:819px){
+  #scrollPick{gap:6px;padding:7px 11px 6px}
+  #scrollPick h3{font-size:20px}
+  #scrollPick [data-part=grades]{gap:4px}
+  #scrollPick .roleSwitch button{min-height:26px;padding-block:1px}
+  .spWas{font-size:15px}
+  #scrollPick .spPhase{font-size:16px}
+  .spSum small{margin-top:3px;line-height:13px}
+  .spSum.one{padding-bottom:16px}
+  .mkRing{inset:-6px -14px;width:calc(100% + 28px);height:calc(100% + 12px)}
+  [data-verdict=buy] .spSays{font-size:33px}
+  [data-verdict=roll] .spSays{font-size:26px}
+  #scrollPick [data-part=bar]{min-height:71px;padding:3px 10px}
+  [data-part=bar] b{font-size:16px;line-height:18px}
+  [data-part=bar] small{line-height:14px}
+  [data-part=bar]>div>span{line-height:15px}
+  #scrollPick .mkWalrus.inPanel{width:46px;height:52px}
+  #scrollPick .spHand.two{display:none}
+  #scrollPick [data-part=note]>p:last-child{font-size:11.5px;line-height:1.25}
+}
+@media(min-width:1110px) and (max-height:699px){
+  #scrollPick .spHand{display:none}
+  [data-kind=offers] [data-scroll][data-phase]{padding-block:0}
+  .spName{line-height:1.1}
+  .spWas{font-size:13.5px;line-height:1.08}
+  #scrollPick .spPhase{line-height:1.1}
+  [data-verdict=roll] .spSays{width:48px;font-size:22px}
+  [data-verdict=buy] .spSays{font-size:30px}
+}
+/* A phone gives the old accessory a line of its own above the prices. */
+@media(max-width:760px){@container scrolls (max-width:389px){
+  [data-kind=offers] [data-part=head],[data-kind=offers] [data-scroll][data-phase]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 80px;column-gap:6px}
+  [data-kind=offers] h3{grid-area:1/1/2/4;align-self:center;justify-self:start}
+  #scrollPick[data-kind=offers] .roleSwitch{grid-area:1/1/2/4;justify-self:end}
+  #scrollPick .spHint{grid-area:2/1/3/4;margin:3px 0 0 4px}
+  .spPointer{left:auto;right:-34px;top:9px}
+  .spCol.one{grid-area:3/1}
+  .spCol.two{grid-area:3/2/4/4}
+  .spName{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px}
+  .spWas{margin-right:auto;font-size:15px}
+  .spName>small{margin:0}
+}}
+/* In a narrow column every Grade stays one row. */
+@media(min-width:1110px){@container scrolls (max-width:379px){
+  [data-kind=offers] [data-part=head],[data-kind=offers] [data-scroll][data-phase]{grid-template-columns:minmax(0,1fr) 56px 56px 66px;column-gap:6px}
+  [data-kind=offers] [data-scroll][data-phase]{padding-inline:8px}
+  #scrollPick .roleSwitch button{padding-inline:6px;font-size:12px}
+  .spWas{font-size:14px}
+  .spCol.two small{letter-spacing:-.2px}
+  .spPointer{left:50px}
+}}
+@media(max-width:1109px){
+  [data-kind=offers] [data-scroll][data-phase]{min-height:78px;padding-block:6px}
+  #scrollPick :is(.roleSwitch button,[data-scroll=undo]){min-height:44px}
+  #scrollPick[data-kind=sigil] [data-part=grades]{max-height:min(560px,62dvh)}
+  .fgStage>.spJump.spJump,.fgStage>.spJump.spJump b{font-size:20px}
+  .fgStage>.spJump{padding:10px 18px}
+}
+@media(max-width:760px){
+  #scrollPick{padding-inline:9px;border-width:1px 0 0}
+  .vTitle .spJump{padding-inline:8px}
+}
+@media(max-width:369px){
+  #scrollPick h3{font-size:19px}
+  #scrollPick [data-part=bar]{grid-template-columns:minmax(0,1fr) 26px minmax(0,1.15fr) auto;gap:5px;padding-inline:8px}
+  .spArrow{transform:scale(.75);transform-origin:0 50%}
+}

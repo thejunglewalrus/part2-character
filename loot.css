@@ -159,7 +159,9 @@
 .storySteps small,.realDrops small{display:block;font-size:12px;color:#bfb7a9}
 .storySteps .next{border-color:var(--brass);background:linear-gradient(#6a5136,#372a1f)}
 .storySteps .next small{color:#f0ddb8}
-.storySteps .done b:after{content:" ✓";color:#a9e471}
+/* The tick has its place from the start, so no name wraps when it comes. */
+.storySteps b{position:relative;padding-right:17px}
+.storySteps .done b:after{content:"✓";position:absolute;right:0;top:0;color:#a9e471}
 .realDrops .dropMini{--size:30px;justify-content:flex-start;gap:4px;margin:0 0 4px;flex-wrap:nowrap}
 @container (min-width:630px){
   .storySteps{grid-template-columns:repeat(4,minmax(0,1fr))}

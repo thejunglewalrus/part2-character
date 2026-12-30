@@ -1,0 +1,50 @@
+/* Where the scroll panel stands: in the bag's column beside Magick Infusion from 1110
+   pixels wide, under the slot below that. Its looks are in scroll-skin.css. */
+#scrollPick{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;outline:0}
+#scrollPick[hidden]{display:none}
+#scrollPick button{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#scrollPick[data-kind=without] [data-part]:not([data-part=head]){display:none}
+.spJump{display:none}
+/* The Inventory button puts the bag in its place. Slots without a scroll need one line,
+   and the bag keeps the rest. */
+@media(min-width:1110px){
+  #modal.workshop:has(#scrollPick) #content{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  #modal.workshop:has(#scrollPick) .growth{grid-row:1/3}
+  #modal.workshop:has(#scrollPick) :is(#scrollPick,#playerBag){grid-column:2}
+  #modal.workshop #scrollPick:not([data-kind=without]){grid-row:1/3;min-height:0;overflow:hidden}
+  #modal.workshop #scrollPick:not([data-kind=without],[hidden])~#playerBag{display:none}
+  body:not(.no-bag) #modal.workshop #scrollPick:is([data-kind=without],[hidden])~#playerBag{display:flex;flex-direction:column;min-height:0;max-height:none;align-self:stretch;width:auto}
+  #modal.workshop #scrollPick[hidden]~#playerBag{grid-row:1/3}
+  #modal.workshop #scrollPick~#playerBag #bagGrid{flex:1 1 0;height:auto;min-height:0}
+  #modal.workshop #scrollPick~#playerBag>:not(#bagGrid){flex:none}
+  #modal.workshop:has(#scrollPick):has(.fg) #content{grid-template-columns:auto clamp(372px,29vw,520px);gap:8px 10px}
+  #modal.workshop:has(.fg) :is(#scrollPick,#scrollPick[hidden]~#playerBag){margin-top:6px}
+  #modal.workshop:has(.fg) :is(#scrollPick:not([data-kind=without]),#scrollPick~#playerBag){margin-bottom:6px}
+  body.no-bag #modal.workshop:has(#scrollPick):has(.growth:not(.fg)){width:min(1480px,calc(100% - 24px))}
+  body.no-bag #modal.workshop:has(#scrollPick):has(.growth:not(.fg)) #content{grid-template-columns:minmax(0,1fr) minmax(350px,clamp(352px,min(33vw,calc(100dvh - 288px)),510px))}
+  #scrollPick>[data-part=grades]{flex:1 1 0;min-height:0}
+}
+@media(max-width:1109px){
+  .spJump{position:absolute;z-index:2;display:block}
+  button.spJump{min-height:44px}
+  /* Left of the tag that says what stays. The line about drops is right of the picture. */
+  .vTitle .spJump{left:0;bottom:calc(100% + 14px)}
+  #scrollPick{margin:8px}
+  /* What a press does shows at once, wherever the list stands. */
+  #scrollPick>[data-part=bar]{position:sticky;bottom:0;z-index:3}
+  #modal.workshop:has(#scrollPick):has(.fg) #content{display:block;overflow:auto}
+  #modal.workshop:has(#scrollPick):has(.fg) .fg{margin:0 auto}
+  .fgStage>.spJump{left:850px;top:640px}
+}
+@media(min-width:1000px) and (max-width:1109px){.vTitle .spJump{left:auto;right:0;top:4px;bottom:auto}}
+@media(min-width:761px) and (max-width:1109px){#scrollPick{margin:12px auto;width:calc(100% - 24px);max-width:640px}}
+/* The line about drops has the corner beside the picture, so the button takes the one below. */
+@media(max-width:760px){
+  #scrollPick{margin:8px 0 0}
+  .vTitle .spJump{left:auto;right:0;top:0;bottom:auto}
+}
+/* On short phones it stands beside the Phase, so the Phase moves over. */
+@media(max-width:760px) and (max-height:760px){
+  .vTitle:has(.spJump) small{display:none}
+  .vTitle:has(.spJump)~.magicPhase{margin-right:98px}
+}

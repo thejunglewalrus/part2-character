@@ -57,7 +57,7 @@
     // What leaving can make their character. A friend's gear only while it is on show.
     const keepable=()=>mine??(sent&&sent===app.applied()&&yours()?sent:null);
     // What they upgraded on it belongs to it, also in a later moment.
-    function hold(){const on=app.applied();if(on&&(on===mine||on===sent))on.build=app.build(on.six);}
+    function hold(){const on=app.applied();if(on&&(on===mine||on===sent)){on.build=app.build(on.six);on.power=app.power();}}
     // From an example or a friend's gear to their own.
     function own(){
       const to=Scenes.get('transfer-1725');
