@@ -1,6 +1,7 @@
 // Recording mode for video. It runs on a copy of the character: entering keeps
 // the player's own progress aside, leaving puts it back untouched.
-// Shift+P toggles it. H hides the control strip while recording.
+// Shift+P toggles it. H hides the control strip while recording. What the strip can
+// show on top of the measured page, such as Combat Power, is in studio.js.
 (function(global){
   'use strict';
   function create(app){
@@ -29,28 +30,40 @@
     function enter(){
       if(copy.active())return;
       copy.take();
-      document.body.classList.add('presenting');
+      document.body.classList.add('presenting');Studio.set([]);
       bar=document.createElement('div');
       bar.id='presentBar';bar.setAttribute('popover','manual');
+      const help='H hides this strip · R retakes · your own build is safe';bar.title=help;
       bar.innerHTML='<b>Presenter</b><label>Scene <select id="takeScene">'+scenes.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('')+'</select></label>'+
         '<label title="The same seed and the same clicks repeat the same rolls. Leave empty for normal luck.">Seed <input id="takeSeed" inputmode="numeric" maxlength="9" placeholder="random"></label>'+
         '<button id="loadScene" class="primary">Load</button><button id="markTake" class="secondary" title="Remember this exact moment">Set mark</button>'+
         '<button id="retake" class="secondary" disabled title="Return to the mark (R)">Retake</button>'+
-        '<small>H hides this strip · R retakes · your own build is safe</small><button id="endPresent" class="secondary">Exit</button>';
+        '<div role="group" aria-label="Show">Show'+Studio.parts.map(p=>'<button class="secondary" data-show="'+p.id+'" aria-pressed="false" title="'+p.about+'">'+p.name+'</button>').join('')+'</div>'+
+        '<small>'+help+'</small><button id="endPresent" class="secondary">Exit</button>';
       document.body.append(bar);
       app.refresh();
       raise();
       $('#loadScene').onclick=()=>{play(+$('#takeScene').value);raise();};
       $('#markTake').onclick=()=>{if($('#takeSeed').value.trim())Dice.seed(seedValue());mark();report('Mark set');};
       $('#retake').onclick=()=>{retake();raise();};
+      bar.querySelectorAll('[data-show]').forEach(b=>{b.onclick=()=>show(b.dataset.show);});
       $('#endPresent').onclick=leave;
       mark();
+    }
+    // Stays as it is through Load and Retake, until the recording ends.
+    function show(id){
+      Studio.toggle(id);
+      bar.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',Studio.on(b.dataset.show)));
+      app.refresh();
+      // The swap window is drawn once, when it opens.
+      if(document.querySelector('#modal[open].swapView'))app.where()();
+      raise();
     }
     function raise(){Scenes.raise(bar,!bar?.classList.contains('away'));}
     function leave(){
       close();
       bar.remove();bar=null;take=null;
-      document.body.classList.remove('presenting');
+      document.body.classList.remove('presenting');Studio.set([]);
       copy.giveBack();
       report('Your own build is back');
     }

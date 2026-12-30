@@ -39,7 +39,7 @@
     const $=s=>document.querySelector(s);
     const inside=()=>$('#content');
     // `got` is the Compass reward that was kept, `last` what the last press dropped.
-    let log=false,notes=false,times='1',storyFirst=false,got=null,last=null,picking=false,fresh=false,dealt=-1e3,pressed=null;
+    let log=false,notes=false,times='1',storyFirst=false,got=null,last=null,picking=false,opened=-1e3,fresh=false,dealt=-1e3,pressed=null;
     // Transferred characters are past the Ark Booster story.
     const endgame=()=>ctx.context().current===2;
     const btn=(a,text,style='secondary',disabled=false)=>'<button data-bag="'+a+'" class="'+style+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
@@ -52,9 +52,10 @@
     const title=name=>name==='Bound gold'?'Bound Gold':name;
     const named=(name,amount)=>name==='Bound gold'?n(amount)+' bound Gold':name+(amount>1?' × '+n(amount):'');
     // Reward tier by the page's own Combat Power. Below Tier 4 it is the first one. A
-    // recording keeps the third and no raid materials, as the video plans were measured.
+    // recording keeps the third, five requests, and raids that pay nothing but the chests' gear,
+    // as the video plans were measured.
     const taped=()=>ctx.presenting(),tier=()=>taped()?3:Supply.tierOf(ctx.power()??0);
-    const pays=name=>Supply.requestAmount(name,tier()),keeps=o=>Supply.compassAmount(o.resource,o.special,tier());
+    const keeps=o=>Supply.compassAmount(o.resource,o.special,tier());
     const goldArt=gold=>({art:'<img src="assets/bag/6_180.webp" alt="">',name:'Gold',grade:4,count:gold,gold:true});
     const pieceArt=p=>{const it=P.stats(p);return {art:icon(slots[p.slot],it),name:slots[p.slot].kind+' '+(p.inferred?'≈':'')+p.level,grade:it.grade,gear:true};};
     function tell(s,msg,count){
@@ -62,37 +63,62 @@
       last=got?null:{count};
       pack.newLoot(msg);render();paint();report(msg);
     }
-    // `extra` are materials that come along. They go in the bag, and the list sums them up.
-    function collect(drops,msg,resources=[],cleared=null,extra=[]){
+    // `chests` is what fell, as week.js describes it. It goes in the bag, and the list shows it.
+    function collect(chests,msg,cleared=null){
       const s=session();
-      const batch=P.add(s,drops);
       s.newSupply=[];
-      [...resources,...extra].forEach(([name,amount])=>Supply.collect(s,name,amount));
+      const count=Week.pack(s,chests).length;Week.pocket(s,chests);
       s.runs++;
-      tell(s,msg,batch.length);
-      const items=[...batch.map(pieceArt),
-        ...resources.map(([name,amount])=>{const x=Supply.art(name);return {art:x?'<img src="assets/'+x.file+'.webp" alt="">':'',name:title(name),grade:x?.grade??0,count:amount,gold:name==='Bound gold'};}),
-        ...sums(extra)];
-      if(cleared)Moments.clear(cleared.raid,cleared.mode,[goldArt(cleared.gold),...items]);
-      else Moments.loot(items);
+      aside(s,chests);
+      tell(s,msg+jackpots(chests),count);
+      if(cleared)Moments.clear(cleared.raid,cleared.mode,[goldArt(cleared.gold),...listed(chests)]);
+      else Moments.loot(listed(chests));
     }
-    // Eight kinds of material are too many lines for one raid. On a phone they stay out of
-    // the list like the gear, and the bag marks them as new.
-    const sums=extra=>[['stones','Honing stones'],['tuning stone','Tuning Stones'],['cores','Magick Cores']].flatMap(([end,label])=>{
-      const some=extra.filter(([name])=>name.endsWith(' '+end)),x=some.length&&Supply.art(some[0][0]);
-      return x?[{art:'<img src="assets/'+x.file+'.webp" alt="">',name:label,grade:x.grade,gear:true,count:some.reduce((a,[,n])=>a+n,0)}]:[];
+    const picture=file=>'<img src="assets/'+file+'.webp" alt="">';
+    // The same thing from several chests is one line.
+    const merged=items=>[...items.reduce((all,x)=>{
+      const had=all.get(x.name);
+      return all.set(x.name,had?{...had,count:had.count+x.count}:x);
+    },new Map()).values()];
+    // `gear` keeps a line off the phone, where the bar and the bag show what is new. A jackpot
+    // shows everywhere.
+    const row=(x,heap)=>x.piece&&!x.jackpot?pieceArt(x.piece):{...(x.piece?pieceArt(x.piece):{art:Supply.art(x.art)?picture(Supply.art(x.art).file):'',name:title(x.name),grade:x.grade,count:x.count,gold:x.name==='Bound gold'}),jackpot:x.jackpot,gear:heap&&!x.jackpot,aside:!taped()&&!x.piece&&x.name!=='Bound gold'&&!Supply.kept(x.name)};
+    // The rarest first. A raid or the Frontier brings a heap: its materials are summed up below
+    // the rest, because eight kinds are too many lines.
+    function listed(chests){
+      const items=chests.flatMap(c=>c.items),pieces=items.filter(x=>x.piece),goods=items.filter(x=>!x.piece);
+      if(taped())return [...pieces.map(x=>pieceArt(x.piece)),...goods.map(x=>row(x))];
+      const heap=chests.some(c=>['clear','chest','frontier'].includes(c.kind)),piles=goods.filter(x=>heap&&Supply.kept(x.name));
+      return [...[...pieces,...merged(goods.filter(x=>!piles.includes(x)))].sort(Week.rarest).map(x=>row(x,heap)),...sums(piles)];
+    }
+    const sums=piles=>[['stones','Honing stones'],['tuning stone','Tuning Stones'],['cores','Magick Cores']].flatMap(([end,label])=>{
+      const some=piles.filter(x=>x.name.endsWith(' '+end));
+      return some.length?[{...row(some[0]),name:label,gear:true,count:some.reduce((a,x)=>a+x.count,0)}]:[];
     });
+    // The best jackpot is named beside the result. Everything no upgrade uses is in the log.
+    const inWords=x=>(x.count>1?x.count+' ':'')+x.name+(x.count>1&&!x.name.endsWith('s')?'s':'');
+    const others=chests=>merged(chests.flatMap(c=>c.items).filter(x=>!x.piece&&x.name!=='Bound gold'&&!Supply.kept(x.name)).sort(Week.rarest));
+    const lucky=chests=>[...chests.flatMap(c=>c.items).filter(x=>x.piece),...others(chests)].filter(x=>x.jackpot).sort(Week.rarest);
+    function jackpots(chests){
+      const [x,...more]=taped()?[]:lucky(chests);
+      return x?' · '+(x.piece?slots[x.piece.slot].kind+' +'+x.piece.special+'%':inWords(x)+(more.length?'':', not kept'))+(more.length?' and '+more.length+' more':''):'';
+    }
+    function aside(s,chests){
+      const some=taped()||!chests.some(c=>['clear','chest'].includes(c.kind))?[]:others(chests);
+      if(some.length)s.history.unshift('Also dropped, not kept: '+some.map(inWords).join(', '));
+    }
     const signed=x=>(x<0?'−':'+')+n(Math.abs(x));
     const raidNames=ids=>ids.map(i=>P.raids[i].name+'’s').join(' and ');
     const worn=()=>slots.map(get),owned=()=>slots.map(ctx.owned);
     const feeding=s=>Week.feed(worn(),s.bag,purse(s),owned());
     // Seven days, three raids and both weekly picks. The whole week is one change.
     function fullWeek(s){
-      const batch=Week.play(s,levels(),worn(),Dice.rng,{tier:tier(),materials:!taped()}),r=s.report;
-      last={count:batch.length};fresh=true;
-      tell(s,'Week '+r.n+' · '+r.gear+' gear, '+r.ups+(r.ups===1?' upgrade':' upgrades')+' · '+signed(r.gold)+' Gold'+(r.shut.length?' · Not enough Gold for '+raidNames(r.shut)+' chests':'')+(Supply.free?' · Free practice':''),batch.length);
+      const {batch,chests}=Week.play(s,levels(),worn(),Dice.rng,{tier:tier(),taped:taped(),power:ctx.power()}),r=s.report;
+      last={count:batch.length};fresh=true;aside(s,chests);
+      tell(s,'Week '+r.n+' · '+r.gear+' gear, '+r.ups+(r.ups===1?' upgrade':' upgrades')+' · '+signed(r.gold)+' Gold'+(r.shut.length?' · Not enough Gold for '+raidNames(r.shut)+' chests':'')+(Supply.free?' · Free practice':'')+jackpots(chests),batch.length);
       fresh=false;
-      Moments.loot([...(r.gold>0?[goldArt(r.gold)]:[]),...batch.slice().sort((a,b)=>P.score(b)-P.score(a)).map(pieceArt)],6);
+      const some=taped()?[]:lucky(chests),special=some.flatMap(x=>x.piece??[]);
+      Moments.loot([...(r.gold>0?[goldArt(r.gold)]:[]),...some.map(x=>row(x)),...batch.filter(p=>!special.includes(p)).sort((a,b)=>P.score(b)-P.score(a)).map(pieceArt)],6);
     }
     // Wear the best, then Refine it with what was looted.
     function feedWeek(s){
@@ -143,7 +169,7 @@
     const coin='<i class="goldCoin" aria-hidden="true">G</i>';
     // The three special Ancient odds are part of the Ancient one here.
     const odds=row=>[...row[4].slice(0,4),row[4].slice(4).reduce((a,b)=>a+b,0)].map((w,i)=>[i,Math.round(w*10)/10]).filter(([,w])=>w);
-    const inWords=row=>odds(row).map(([i,w])=>P.qualities[i]+' '+w+'%').join(', ');
+    const rates=row=>odds(row).map(([i,w])=>P.qualities[i]+' '+w+'%').join(', ');
     // A button has room for the best rarity. The others are in its hover text and the notes.
     const best=row=>{const [i,w]=odds(row).at(-1);return '<span class="g'+(i+2)+'">'+P.qualities[i]+' '+w+'%</span>';};
     const band=(name,...more)=>'<header class="band"><h3>'+name+'</h3><i></i>'+more.join('')+'</header>';
@@ -158,12 +184,12 @@
     // What was already done this week is not played again, so the button leaves it out.
     function hero(s){
       const open=s.week&&!s.week.done?s.week:null,had=open?Week.ran(s):[];
-      const fits=P.raids.filter((_,i)=>!had.includes(i)&&Week.hardest(i,mean(levels()))>=0).length;
+      const fits=P.raids.filter((_,i)=>!had.includes(i)&&Week.hardest(i,mean(levels()),ctx.power())>=0).length;
       return '<button class="weekGo" data-bag="fullweek"><i aria-hidden="true"><u></u></i><b>1 week of rewards</b><small>'+['7 days of requests',...(fits?[fits+(fits>1?' raids':' raid')+' at your level']:[]),...(open?.kept?[]:['Golden Compass']),...(open?.picked?[]:['Guardian Frontier'])].map(x=>'<span>'+x+'</span>').join(' · ')+'</small></button>';
     }
     // What the last week brought. It is as tall before the first one, and with any
     // numbers in it, because the raids below must not move.
-    const unfit=({report:r})=>r&&!P.raids.some((_,i)=>Week.hardest(i,r.from)>=0)?' · No raid fits yet':'';
+    const unfit=({report:r})=>r&&(r.unfit??!P.raids.some((_,i)=>Week.hardest(i,r.from)>=0))?' · No raid fits yet':'';
     const purse=s=>Supply.free?{gold:Infinity,silver:Infinity}:{gold:Supply.gold(s),silver:Supply.silver(s)};
     // Both ways on, each with the item level it leads to.
     function ways(best,fed){
@@ -178,7 +204,7 @@
         '<div><small>New gear</small><b>'+r.gear+(r.gear===1?' piece':' pieces')+'</b></div><div><small>Upgrades</small><b class="up">'+r.ups+'</b></div>'+
         '<div'+(r.shut.length?' class="shut"':'')+'><small>'+(r.shut.length?'Gold ran out':'Gold')+'</small><b>'+signed(r.gold)+'</b></div>'+ways(can,fed)+'</section>';
     }
-    const daily=s=>'<section class="lootDaily">'+band('Daily')+tile('requests','Adventurer Requests',line(s.week?.done?Week.offersPerWeek+' offers collected this week.':'5 a day. 4 in 100 are gear<span class="wide">, the rest materials and Gold</span>.'),btn('daily','5 offers','primary'))+'</section>';
+    const daily=s=>'<section class="lootDaily">'+band('Daily')+tile('requests','Adventurer Requests',line(s.week?.done?Week.offersPerWeek+' offers collected this week.':(taped()?'5 a day.':'<span class="wide">You get the best </span>5 of 6 a day.')+' 4 in 100 are gear<span class="wide">, the rest materials and Gold</span>.'),btn('daily','5 offers','primary'))+'</section>';
     function raids(s){
       const week=s.week||{n:1,clears:[]},left=P.weeklyClears-week.clears.length;
       return '<section class="lootRaids">'+band('Weekly','<span class="weekLine"><b>Week '+week.n+'</b>'+(week.done?' done'+unfit(s):' · '+week.clears.length+' of '+P.weeklyClears+' Gold clears')+'</span>',
@@ -187,9 +213,9 @@
           const pay=P.clearGold[i],done=week.clears.includes(i);
           return '<article class="raidCard" data-raid="'+i+'"><header><h4>'+r.name+'</h4><small>'+r.pool+'</small><em'+(done?' class="ok"':!left?' class="spent"':'')+'>'+
             // The raid the week button could not pay for.
-            (week.done&&s.report?.n===week.n&&s.report.shut.includes(i)?'Chests stayed shut, not enough Gold':done?'<span aria-hidden="true">✓ </span>Cleared this week':!left?'No Gold for a third clear':'Clear pays '+n(pay[0])+' to '+n(pay.at(-1))+' Gold')+'</em></header><div class="raidNav">'+r.rows.map((row,d)=>{
+            (week.done&&s.report?.n===week.n&&s.report.shut.includes(i)?'Chests stayed shut, not enough Gold':done||!taped()&&Week.ran(s).includes(i)?'<span aria-hidden="true">✓ </span>Cleared '+(week.at?.[i]>=0?'on '+P.modes[week.at[i]]:'this week')+(done?'':', no Gold'):!left?'No Gold for a third clear':'Clear pays '+n(pay[0])+' to '+n(pay.at(-1))+' Gold')+'</em></header><div class="raidNav">'+r.rows.map((row,d)=>{
               const p=plan(s,i,d);
-              return '<button data-loot="'+i+'-'+d+'"'+(p.broke?' disabled':'')+(p.low?' class="low"':'')+' title="'+inWords(row)+' per piece. '+(p.entry?'Korea asks for item level '+p.entry+' and ':'Korea asks for ')+n(p.cp)+' Combat Power'+(Supply.free?'':'. The chests cost '+n(p.cost)+' Gold')+'"><span class="mode"><b>'+P.modes[d]+'</b><span class="price">'+(Supply.free?'Free':'<span class="sr">Costs </span>'+(p.broke?'Need ':'−')+n(p.cost)+coin+'<span class="sr"> Gold</span>')+'</span></span><span class="rates">'+best(row)+
+              return '<button data-loot="'+i+'-'+d+'"'+(p.broke?' disabled':'')+(p.low?' class="low"':'')+' title="'+rates(row)+' per piece. The first run of a week also pays the clear, by the same odds. That is our reading. '+(p.entry?'Korea asks for item level '+p.entry+' and ':'Korea asks for ')+n(p.cp)+' Combat Power'+(Supply.free?'':'. The chests cost '+n(p.cost)+' Gold')+'"><span class="mode"><b>'+P.modes[d]+'</b><span class="price">'+(Supply.free?'Free':'<span class="sr">Costs </span>'+(p.broke?'Need ':'−')+n(p.cost)+coin+'<span class="sr"> Gold</span>')+'</span></span><span class="rates">'+best(row)+
                 (p.low?'<small><span class="sr">Korea entry: </span>'+p.entry+'+</small>':'')+'</span></button>';
             }).join('')+'</div></article>';
         }).join('')+'</div></section>';
@@ -232,11 +258,13 @@
     function sources(){
       const asked=records.filter(x=>x.group==='Request');
       return '<div class="lootNotes">'+(notes?
-        '<p><b>1 week of rewards.</b> Seven days of 5 requests each, one run of every raid you have not run this week, the Golden Compass and Guardian Frontier. Each raid runs on the hardest difficulty that fits your item level, by Korea’s entry levels of December 23, with both paid chests. The two that pay the most Gold come first. The Compass and Frontier take what raises your item level most, else a spare you can still Refine with. All of it goes by what you wear when you press.</p>'+
-        '<p><b>Raids.</b> One press clears the raid and opens the View Reward chest of both gates. Korea pays clear Gold for two raids a week. From Hard up, the bound part is a group’s. Solo pays the same total up to Master, all of it bound. Bound Gold can’t be traded and is spent first. View Reward is the paid extra chest, at Korea’s rates and prices with no weekly limit here. Since December 30 Korea asks only for Combat Power at the door, not for an item level. This page does not check it, so every raid opens and pays. Honing stones and Tuning Stones come from the game’s files: the clear pays them once a week, the chests every time. Which slot drops is our guess. Gear from a normal clear has no published odds, so it is left out.</p>'+
-        '<p><b>Chest odds, per piece.</b> '+P.raids.map(r=>r.name+': '+r.rows.map((row,d)=>P.modes[d]+' '+inWords(row)).join('; ')+'.').join(' ')+'</p>'+
+        '<p><b>1 week of rewards.</b> Seven days of requests, one run of every raid you have not run this week, the Golden Compass and Guardian Frontier. Each raid runs on the hardest difficulty your Combat Power opens, our estimate against Korea’s minimum, with both paid chests. The two that pay the most Gold come first. The Compass takes what raises your item level most, else a spare you can still Refine with. The Frontier goes to the slot that is furthest behind. All of it goes by what you wear when you press.</p>'+
+        '<p><b>Raids.</b> The first run of a week clears the raid and opens the View Reward chest of both gates. After that a press opens only the chests. Korea pays clear Gold for two raids a week. From Hard up, the bound part is a group’s. Solo pays the same total up to Master, all of it bound. Bound Gold can’t be traded and is spent first. View Reward is the paid extra chest, at Korea’s rates and prices with no weekly limit here. Since December 30 Korea asks only for Combat Power at the door, not for an item level. This page does not check it, so every raid opens and pays. Honing stones and Tuning Stones come from the game’s files: the clear pays them once a week, the chests every time. Which slot drops is our guess.</p>'+
+        '<p><b>Gear from the clear.</b> In Korea the clear pays as many pieces as the chest. Smilegate publishes odds for the chest. On December 30 it raised them “per gate”, and in the game’s files the clear and the chest point at the same reward box. So the clear rolls the chest’s odds here. That is our reading.</p>'+
+        '<p><b>What else drops.</b> The clear and the chest also pay Ark Grid cores, at Smilegate’s odds. The odds have a safety net after a run of bad luck, and it counts for each character here. The clear can drop a Relic engraving recipe or a card, by the game’s files, and the chest of gate 2 holds a card pack. No upgrade here uses them, so they are shown and not kept.</p>'+
+        '<p><b>Chest odds, per piece.</b> '+P.raids.map(r=>r.name+': '+r.rows.map((row,d)=>P.modes[d]+' '+rates(row)).join('; ')+'.').join(' ')+'</p>'+
         '<p><b>Guardian Frontier.</b> You pick one piece for your highest stage of the week. '+P.frontierStages.map(([a,b,level])=>'Stages '+a+' to '+b+': '+Gear.items[level].rarity+' '+level).join('. ')+'. Stage 1 was seen in Korea’s game. Stages 2 to 15 come from a Korean fan site. Which stage a character can clear is not known, so the item level of that side picks it here. That is our guess. With gear it adds honing stones, with an accessory Magick Cores, by the lowest stage that gives that rarity. Those amounts are the fan site’s too, and that you get one set, not both, is our reading of it.</p>'+
-        '<p><b>Requests and Compass.</b> Gear levels follow your current averages, from 1700 up, in place of last week’s records. Requests here are offers, before you would pick. The Compass and Frontier are weekly in Korea. Here you can press them any time. Materials follow Korea’s nine reward tiers. Yours goes by the Combat Power shown here, our estimate. Tuning Stones are a Korean fan site’s numbers. Gold from activities is bound. Other rewards are shown and not kept.</p>'+
+        '<p><b>Requests and Compass.</b> Gear levels follow your current averages, from 1700 up, in place of last week’s records. Korea offers six requests a day and you do five. Here the one that helps you least is left out: gear you can wear or feed comes first, then honing stones, Gold and engraving slot recipes. The Compass and Frontier are weekly in Korea. Here you can press them any time. Materials follow Korea’s nine reward tiers. Yours goes by the Combat Power shown here, our estimate. Tuning Stones are a Korean fan site’s numbers. Gold from activities is bound. Other rewards are shown and not kept.</p>'+
         '<p><b>Real drops.</b> The screen showed the rarity, not the level, so ≈ is the base level for that rarity. All the raid gear we have on film comes from two runs. Of '+asked.length+' ordinary requests on film, '+asked.filter(x=>x.items.length).length+' paid gear.</p>'+
         (endgame()?'':'<p><b>Ark Booster.</b> Recorded upgrades of several Korean characters. Levels nobody could read use matching examples from other runs.</p>'):'')+'</div>';
     }
@@ -296,23 +324,26 @@
         if(act==='wearweek'){pack.best();$('.weekGot').focus({preventScroll:true});return;}
         // While rewards still come in, a press only brings in the rest.
         if(act==='fullweek'&&Moments.hurry())return;
+        // Guardian Frontier's pieces open where its button was. A quick second press hasn't
+        // seen them yet.
+        if(act?.startsWith('take')&&performance.now()-opened<600&&!taped())return;
         if(!['notes','history'].includes(act)&&often==null){got=null;if(act!=='pick')picking=false;}
         if(loot){
           const [i,d]=loot.split('-').map(Number),r=P.raids[i],p=plan(s,i,d),name=r.name+' '+P.modes[d];
           if(p.broke)return;
           // The first run of a week is the clear. After that only the chests open.
-          const clears=p.low||Week.ran(s).includes(i)?0:1,extra=taped()?[]:Supply.raidMaterials(i,d,clears,p.gates/2);
+          const clear=!p.low&&!Week.ran(s).includes(i);
           if(p.pays)P.clearRaid(s,i,d);
-          if(!p.low)Week.run(s,i);
+          if(!p.low)Week.run(s,i,taped()||!clear?null:d);
           Supply.charge(s,()=>{s.spend+=p.cost;});
-          const drops=Array.from({length:p.gates},()=>P.gate(i,d,Dice.rng)).flat();
-          collect(drops,name+(p.pays?' cleared · +'+n(p.gold)+' Gold, '+share(p.gold,p.bound):'')+' · '+drops.length+' gear '+(Supply.free?'in Free practice':'for '+n(p.cost)+' Gold')+(p.low?' · Below Korea’s entry, no clear Gold':''),[],
-            p.pays&&{raid:r.name,mode:P.modes[d],gold:p.gold},extra);
+          const chests=Week.raid(s,i,d,{clear,runs:p.gates/2},Dice.rng,taped()),pieces=kind=>chests.filter(c=>c.kind===kind).flatMap(c=>c.items).filter(x=>x.piece).length;
+          collect(chests,name+(p.pays?' cleared · +'+n(p.gold)+' Gold, '+share(p.gold,p.bound):'')+' · '+(pieces('clear')?pieces('clear')+' gear + '+pieces('chest')+' from the chests ':pieces('chest')+' gear ')+(Supply.free?'in Free practice':'for '+n(p.cost)+' Gold')+(p.low?' · Below Korea’s entry, no clear Gold':''),
+            p.pays&&{raid:r.name,mode:P.modes[d],gold:p.gold});
         }else if(often){times=often;board();}
         else if(step!=null){
           const b=bundles[step],drops=b.groups.flat();
           s.told=[...new Set([...told(s),+step])];
-          collect(drops,b.title+' · '+added(drops));
+          collect([Week.chest(b.title,'story',drops.map(Week.gear))],b.title+' · '+added(drops));
         }else if(act==='notes'){notes=!notes;board();}
         else if(act==='history'){log=!log;board();root.scrollTop=inside().scrollTop=0;}
         else if(act==='week'){
@@ -320,24 +351,23 @@
           last=null;s.history.unshift(msg);s.history.length=Math.min(s.history.length,100);
           pack.note(msg);render();paint();report(msg);
         }else if(act==='daily'){
-          const results=Array.from({length:5},()=>P.request(levels(),Dice.rng));
-          const goods=results.filter(p=>p.resource),gear=results.filter(p=>!p.resource);
-          s.history.unshift(goods.map(p=>named(p.resource,pays(p.resource))).join(', '));
-          collect(gear,results.length+' offers · '+added(gear)+' · '+goods.length+' other rewards',goods.map(p=>[p.resource,pays(p.resource)]));
+          const got=Week.requests(levels(),worn(),s.bag,Dice.rng,tier(),taped()),goods=got.items.filter(x=>!x.piece),gear=got.items.filter(x=>x.piece);
+          s.history.unshift(goods.map(x=>named(x.name,x.count)).join(', '));
+          collect([got],got.items.length+' offers · '+added(gear)+' · '+goods.length+' other rewards');
         }else if(act==='fullweek')fullWeek(s);
-        else if(act==='pick'){picking=!picking;board();}
+        else if(act==='pick'){picking=!picking;opened=performance.now();board();}
         else if(act.startsWith('take')){
           const p=P.frontier(levels(),+act.slice(4)),week=s.week??={n:1,clears:[]};
           week.picked=Week.pieceName(p);
-          collect([p],'Guardian Frontier · '+week.picked,[],null,taped()?[]:Supply.frontierMaterials(p.slot,p.level));
+          collect([Week.picked(p,taped())],'Guardian Frontier · '+week.picked);
         }else if(act==='compass'){last=null;s.offers=P.compass(levels(),Dice.rng);paint();}
         else if(act.startsWith('claim')){
           const o=got=s.offers[+act.slice(5)],week=s.week??={n:1,clears:[]};
           s.offers=[];week.kept=Week.offerName(o,tier());
-          collect(o.drops||[],'Golden Compass · '+prize(o),o.resource?[[o.resource,keeps(o)]]:[]);
+          collect([Week.kept(o,tier())],'Golden Compass · '+prize(o));
         }else if(act.startsWith('actual:')){
           const r=records.find(x=>x.id===act.slice(7)),drops=dropSet(r);
-          collect(drops,r.content+' · '+added(drops)+' · Recorded drop, levels inferred');
+          collect([Week.chest(r.content,'story',drops.map(Week.gear))],r.content+' · '+added(drops)+' · Recorded drop, levels inferred');
         }
         // The button that was pressed keeps the focus. Where it is gone, the next one takes over.
         const key=['data-loot','data-times','data-story','data-bag'].find(k=>b.hasAttribute(k));

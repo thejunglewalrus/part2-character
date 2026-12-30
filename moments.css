@@ -53,6 +53,9 @@
 #orb:hover{filter:brightness(1.35)}
 @media(max-width:1239px){#orb{display:none}}
 @media(prefers-reduced-motion:reduce){.bagItem.newDrop,.bagItem.newDrop .icon:after,.bagItem.newDrop .supplyArt:after,.bagItem:hover:before{animation:none}}
+/* A jackpot stands out by its color alone. */
+.pickup.jackpot{background:linear-gradient(90deg,#5a3408f5,#2c1a08ed 70%,#2c1a0840)}
+.pickup.jackpot.fine .icon,.pickup.jackpot.fine img{box-shadow:0 0 0 2px #ffc861;animation:none}
 .pickup.more:before{display:none}
 .pickup.more{padding-left:51px;height:30px}
 .dismantleFlare{position:absolute;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;background:#070a12c9;animation:clearIn .1s;transition:opacity .35s;overflow:hidden}

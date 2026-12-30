@@ -10,7 +10,7 @@
   const plural={Helm:'Helms',Chestpiece:'Chestpieces',Belt:'Belts',Weapon:'Weapons',Necklace:'Necklaces',Earring:'Earrings',Ring:'Rings',Bracelet:'Bracelets',Sigil:'Sigils',Halidom:'Halidoms'};
   const WORDS={
     title:kind=>'Where '+kind+' drop',
-    chest:()=>'Odds of the paid View Reward chest, Korea, '+P.oddsDate+'. Nobody has published them for a normal clear.',
+    chest:()=>'Odds of the paid View Reward chest, Korea, '+P.oddsDate+'. We use them for the clear too. That is our reading.',
     // Name, how often, and what it pays.
     requests:['Adventurer Requests','5 a day, any slot'],compass:['Golden Compass','weekly, keep one of six'],frontier:['Guardian Frontier','weekly, you pick the piece'],
     level:'by your average',
@@ -137,7 +137,9 @@
     const say=act==='wear'?W.wear(slot.name,to.level):act==='feed'?bonus?W.bonus(slot.name,piece.special):W.feed(slot.name):
       W.scrap(own.tier===4&&own.grade===6?WORDS.gives.ancient:WORDS.gives.other);
     const hint=act==='wear'?P.stats(to).tier===4&&own.tier===4?WORDS.stays[slot.id<8?'gear':'accessories']:'':act==='feed'?'':why==='worse'?WORDS.why.worse(slot.name,to.level):WORDS.why[why];
-    return '<section class="dropDo '+act+'"><p>'+say+'</p>'+(hint||twin?'<small>'+[hint,twin&&act!=='feed'?WORDS.weaker(many(slot)):''].filter(Boolean).join(' ')+'</small>':'')+'</section>';
+    // The same words as the recording's tag, in its colour.
+    const kept=global.Studio?.shows('tags')?hint.replace('stays on the slot','<b class="keepWords">$&</b>'):hint;
+    return '<section class="dropDo '+act+'"><p>'+say+'</p>'+(hint||twin?'<small>'+[kept,twin&&act!=='feed'?WORDS.weaker(many(slot)):''].filter(Boolean).join(' ')+'</small>':'')+'</section>';
   }
   const early=facts=>P.stats(weaker(facts.worn,facts.twin)).tier!==4;
   const row=([name,when],what,mark)=>'<div><b>'+name+'</b><small>'+when+'</small><span>'+what+(mark?' <i>'+WORDS.marks[mark]+'</i>':'')+'</span></div>';

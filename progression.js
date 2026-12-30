@@ -1,4 +1,5 @@
-// Korean launch snapshot. Drop tables apply to EXTRA reward chests, per gate.
+// Korean launch snapshot. The drop tables are published for the EXTRA reward chest, per
+// gate. A normal clear rolls by the same ones, which is our reading. SOURCES.md, "Drop simulation".
 // Each raid row: minimum item level (0: none asked, as in Korea since December 30),
 // minimum Combat Power, two chest prices,
 // then categorical weights for Rare / Epic / Legendary / Relic / Ancient / specials.
@@ -88,14 +89,48 @@
     s.newIds=batch.map(p=>p.uid);
     return batch;
   }
-  function gate(raid,difficulty,rng=Math.random){
+  // Gear of one gate, from the paid chest or from the clear itself.
+  function gate(raid,difficulty,rng=Math.random,kind='chest'){
     const r=raids[raid],row=r.rows[difficulty];
     const [start,end]=r.ids;
     return Array.from({length:difficulty===3?3:2},()=>{
       const index=pick(row[4],rng);
       const slot=start+Math.floor(rng()*(end-start));
-      return fresh(slot,1700+Math.min(index,4)*25,r.name+' · '+modes[difficulty]+' View Reward',[0,0,0,0,0,3,6,10][index]);
+      return fresh(slot,1700+Math.min(index,4)*25,r.name+' · '+modes[difficulty]+(kind==='clear'?' clear':' View Reward'),[0,0,0,0,0,3,6,10][index]);
     });
+  }
+  // What a gate pays besides gear and materials. Nothing here upgrades gear, so it is shown
+  // and not kept. Ark Grid cores: Smilegate's odds for Epic, Legendary, Relic and Ancient, and
+  // after how many in a row below `from` the next one has to reach it.
+  const gridOdds={A:{odds:[66.9,30.03,3,.07],after:6,from:1},B:{odds:[0,90,9,1],after:29,from:2},C:{odds:[0,84,14,2],after:69,from:3}};
+  // By difficulty, from the game's files: the table, how many a gate pays, and the chance in
+  // percent of a Relic engraving recipe from the clear of gate 2.
+  const gateExtras=[
+    {table:'ABB',cores:[3,3,4],recipe:[5,5,10]},
+    {table:'ABBB',cores:[3,3,4,5],recipe:[5,5,10,10]},
+    {table:'BCCC',cores:[4,4,5,5],recipe:[10,10,10,10]}
+  ];
+  const cardOdds=[['Legendary card',5],['Epic card',7.5]],packOdds=[80,16,4];
+  // The count toward a sure one belongs to the character and is saved.
+  function gridCore(s,table,rng){
+    const {odds,after,from}=gridOdds[table],run=(s.pity??={})[table]||0;
+    const got=pick(run>=after?odds.map((w,i)=>i<from?0:w):odds,rng);
+    s.pity[table]=got>=from?0:run+1;
+    return got;
+  }
+  // A list of {name, art, grade, count, jackpot}. `art` names the picture.
+  function extras(s,raid,difficulty,kind,gate,rng=Math.random){
+    const {table,cores,recipe}=gateExtras[raid],fell=[0,0,0,0],out=[];
+    for(let i=0;i<cores[difficulty];i++)fell[gridCore(s,table[difficulty],rng)]++;
+    fell.forEach((count,i)=>{if(count)out.push({name:qualities[i+1]+' Ark Grid core',art:'Ark Grid core',grade:i+3,count,jackpot:i===3});});
+    if(gate===2&&kind==='clear'){
+      if(rng()*100<recipe[difficulty])out.push({name:'Relic engraving recipe',art:'Relic engraving recipe',grade:5,count:1,jackpot:true});
+      cardOdds.forEach(([name,chance],i)=>{if(rng()*100<chance)out.push({name,art:name,grade:4-i,count:1,jackpot:i===0});});
+    }else if(gate===2){
+      const i=pick(packOdds,rng);
+      out.push({name:qualities[i]+' card pack',art:'Card pack',grade:i+2,count:1,jackpot:i===2});
+    }
+    return out;
   }
   // For previews without a previous week, use current left and right averages
   // as proxies. The last listed threshold at or below the mean is used.
@@ -219,7 +254,7 @@
     }
     return false;
   }
-  const api={raids,oddsDate,clearGold,clearBound,weeklyClears,suited,earnBound,clearRaid,nextWeek,modes,qualities,session,fresh,stats,score,matches,add,gate,request,compass,band,frontierStages,frontier,honeInfo,hone,honeAhead,energyText,refineCost,refineSilver,priceEstimated,startLine,startLines,makeLine,refine,infusionXP};
+  const api={raids,oddsDate,clearGold,clearBound,weeklyClears,suited,earnBound,clearRaid,nextWeek,modes,qualities,session,fresh,stats,score,matches,add,gate,gridOdds,gateExtras,extras,request,compass,band,frontierStages,frontier,honeInfo,hone,honeAhead,energyText,refineCost,refineSilver,priceEstimated,startLine,startLines,makeLine,refine,infusionXP};
   if(node)module.exports=api;
   else global.Progression=api;
 })(globalThis);

@@ -18,6 +18,7 @@
       better:s.bag.filter(p=>score(p)>Math.min(best[p.slot],best[slots[p.slot].pair??p.slot])).length,
       hone:slots.map(({id})=>({level:s.hone[id]?.level??0,tries:s.hone[id]?.tries??0})),
       drafts:slots.map(({id})=>{const d=s.magic[id]?.draft;return d?{left:d.remaining,lines:text(d.lines)}:null;}),
+      scrolls:Object.keys(s.scrolls??{}).length,
       pins:pins.map(p=>text(p?.lines))
     };
   }
@@ -43,6 +44,8 @@
     revealed:now=>now.offers>0,
     kept:(now,last)=>last.offers>0&&!now.offers&&now.runs>last.runs,
     bestWorn:(now,last)=>checks.upgraded(now,last)&&!now.better,
+    scrolled:(now,last)=>now.scrolls>last.scrolls,
+    unscrolled:(now,last)=>now.scrolls<last.scrolls,
     dismantled:(now,last)=>now.count<last.count&&now.stones>last.stones,
     totals:()=>!!document.querySelector('#modal[open].totalsView')
   };
@@ -113,7 +116,20 @@
       goals:[goal('Collect the first step',checks.collected),goal('Equip best',checks.bestWorn)]},
     {id:'max',name:'Max build',next:'transfer-1725',uses:'max',
       start(app){app.breakpoint(1800);app.maxBuild();},show:'#rollTotals',
-      goals:[goal('Open Roll totals',checks.totals)]}
+      goals:[goal('Open Roll totals',checks.totals)]},
+    // For the long guides. No other moment leads here, so the lessons keep their order.
+    {id:'guide-gear',name:'Gear guide · Belt',next:'transfer-1725',uses:'bag',
+      // One slot, both systems: the Belt can Refine once, its honing is new, and a better
+      // one waits in the bag.
+      start(app){app.breakpoint(1770);app.give(P.fresh(3,1800,'Starting inventory · example'));app.shop.upgrade(3,'refine');},show:'[data-forge=refine]',
+      goals:[goal('Refine the Belt',checks.refined),goal('Hone its slot to +1',checks.honed),goal('Equip the better Belt',checks.upgraded)]},
+    {id:'guide-accessories',name:'Accessory guide · Ring',next:'transfer-1725',uses:'bag',
+      start(app){app.breakpoint(1770);app.give(P.fresh(11,1800,'Starting inventory · example'));app.shop.upgrade(11,'refine');},show:'[data-forge=refine]',
+      goals:[goal('Refine the Ring',checks.refined),goal('Save three effects',checks.saved),goal('Equip the better Ring',checks.upgraded)]},
+    // The panel is below the slot on a phone, so it starts there.
+    {id:'scroll-ring',name:'Scroll on a Ring · Phase 1',next:'infusion-ring',
+      start(app){app.breakpoint(1750);app.shop.upgrade(11,'magic');},show:'#scrollPick',top:true,
+      goals:[goal('Use a scroll on the Ring',checks.scrolled),goal('Undo it, or roll once yourself',(now,last)=>checks.unscrolled(now,last)||checks.rolled(now))]}
   ];
   for(const s of list)s.hash='#try='+s.id;
   const get=id=>list.find(s=>s.id===id);

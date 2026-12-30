@@ -49,15 +49,8 @@
     (rot?' transform="rotate('+rot+' '+f(x)+' '+f(y)+')"':'')+'>'+text+'</text>';
   // Everybody who can't see the drawing gets its words once, as plain text beside it.
   const sheet=(w,h,inner,css='',mark='')=>'<svg class="mk '+css+'"'+(mark?' data-mark="'+mark+'"':'')+' viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+inner+'</svg>';
-  // A drawing stretched over whatever it stands in, such as a ring around a price.
+  // A drawing stretched over whatever it stands in, such as a box around a row.
   const over=(inner,css='')=>'<svg class="mk mkOver '+css+'" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+inner+'</svg>';
-  // Rings that don't look stamped. Built once each.
-  const rings=new Map();
-  function circle(ink,seed){
-    const key=ink+seed;
-    if(!rings.has(key))rings.set(key,over(ring(50,30,43,22,color[ink],4,seed),'mkRing'));
-    return rings.get(key);
-  }
   // A box drawn by hand: four strokes that don't quite meet.
   function frame(ink,seed){
     const r=dice(seed),e=()=>r(-.7,.9),v=()=>r(-1.4,1.4),side=(a,b)=>pen([a,[(a[0]+b[0])/2+e(),(a[1]+b[1])/2+v()],b],color[ink],3.4);
@@ -82,7 +75,7 @@
   }
   // The walrus. His notes stay away until he is pressed again, also after a reload.
   let off=false;
-  const read=()=>{try{off=localStorage.getItem(KEY)==='off';}catch{}};
+  const read=()=>{off=false;try{off=localStorage.getItem(KEY)==='off';}catch{}};
   const label=()=>off?'Show the drawn notes':'Hide the drawn notes';
   function show(){
     root.classList.toggle('no-marks',off);
@@ -90,7 +83,7 @@
   }
   function toggle(){
     off=!off;
-    try{off?localStorage.setItem(KEY,'off'):localStorage.removeItem(KEY);}catch{}
+    if(!Studio.recording())try{off?localStorage.setItem(KEY,'off'):localStorage.removeItem(KEY);}catch{}
     show();
   }
   const walrus=(css='',style='')=>'<button type="button" class="mkWalrus '+css+'"'+(style?' style="'+style+'"':'')+' aria-label="'+label()+'" title="'+label()+'"><img src="assets/walrus.webp" alt="" draggable="false"></button>';
@@ -99,11 +92,13 @@
     if(!e.target.closest?.('.mkWalrus'))return;
     e.stopPropagation();toggle();
   },true);
-  addEventListener('storage',e=>{if(e.key===KEY){read();show();}});
+  addEventListener('storage',e=>{if(e.key===KEY&&!Studio.recording()){read();show();}});
+  // A recording that shows the drawings starts with them, whatever this browser remembers.
+  Studio.changed(()=>{if(Studio.recording())off=false;else read();show();});
   read();show();
-  // A recording shows the page as the video plans measured it.
-  const quiet=()=>document.body.classList.contains('presenting');
+  // A recording draws nothing until its switch is on.
+  const quiet=()=>!Studio.shows('marker');
   // Gold the way people write it.
   const gold=x=>x>=999500?(x/1e6).toFixed(1).replace('.0','')+'M':x>=9950?Math.round(x/1e3)+'k':x>=1000?(x/1e3).toFixed(1).replace('.0','')+'k':String(Math.round(x));
-  global.Marker={color,pen,ring,arrow,under,say,sheet,circle,frame,place,walrus,gold,quiet,get off(){return off;}};
+  global.Marker={color,pen,ring,arrow,under,say,sheet,frame,place,walrus,gold,quiet,get off(){return off;}};
 })(globalThis);

@@ -18,7 +18,10 @@
   const coin=k=>'<i class="fgCoin '+k+'" aria-hidden="true"></i>';
   const slotArt=id=>'<i aria-hidden="true" class="fgSlot" style="--i:'+engraved.indexOf(id)+'"></i>';
   // The one rule about swapping gear, beside the icon in both layouts.
-  const stays=mode=>'<div class="stays">Stays with <b>this '+(mode==='refine'?'piece':'slot')+'</b></div>';
+  function stays(mode){
+    const which=mode==='refine'?'piece':'slot',[start,end]=Studio.shows('tags')?Studio.words[which]:['Stays with','this '+which];
+    return '<div class="stays">'+start+' <b>'+end+'</b></div>';
+  }
   const holds=(have,need,free)=>'<span class="'+(free||have>=need?'ok':'short')+'">'+n(have)+' / '+n(need)+'</span>';
   // A question mark from the game with what it explains. The explanation follows its
   // label, so forge.css can show it under the pointer. A click or tap keeps it open.

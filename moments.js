@@ -50,8 +50,8 @@
       const item=rows[next++];
       if(mine!==run||!list.isConnected)return;
       const row=document.createElement('div');
-      row.className='pickup'+(item.more?' more':item.grade>=2&&!item.gold?' fine':'');
-      row.innerHTML=item.more?'<b>+'+item.more+' more</b>':item.art+'<b class="g'+item.grade+'">'+item.name+'</b><span>X '+(item.count??1).toLocaleString('en-US')+'</span>';
+      row.className='pickup'+(item.more?' more':item.grade>=2&&!item.gold?' fine':'')+(item.jackpot?' jackpot':'');
+      row.innerHTML=item.more?'<b>+'+item.more+' more</b>':item.art+'<b class="g'+item.grade+'">'+item.name+'</b><span>'+(item.aside?(item.count>1?'X '+item.count+' · ':'')+'not kept':'X '+(item.count??1).toLocaleString('en-US'))+'</span>';
       list.append(row);
     };
     rows.forEach((_,i)=>waits.push(setTimeout(add,270+i*rowGap)));

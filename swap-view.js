@@ -9,7 +9,7 @@
     const kind=slot.kind.toLowerCase(),average=()=>format(mean(levels()));
     const spare=()=>session().bag.find(p=>p.uid===uid),honed=()=>'+'+session().hone[slot.id].level;
     host.innerHTML='<div class="swPair"><section><h3>You wear</h3><div></div></section><section><h3>In your bag</h3><div></div></section></div>'+
-      '<div class="swSlot"><span>'+ForgeView.slotArt(slot.id)+'</span><p><b>'+slot.name+' slot</b>Honing stays with the slot</p><strong>'+honed()+'</strong></div>'+
+      '<div class="swSlot"><span>'+ForgeView.slotArt(slot.id)+'</span><p><b>'+slot.name+' slot</b>'+(Studio.tag('slot')?'Honing '+Studio.tag('slot'):'Honing stays with the slot')+'</p><strong>'+honed()+'</strong></div>'+
       '<div class="swLevel"></div><div class="swSaid" role="status"><p>Watch the Refine level and the '+honed()+' when you swap.</p></div>'+
       '<button class="primary" data-bag="equip'+slot.id+'"></button>';
     let pressed=-350;
@@ -32,7 +32,7 @@
       const off=worn().refine,before=average();
       equip(spare());
       draw(before);
-      $('.swSaid').innerHTML='<p><b>Refine '+off+' to '+worn().refine+'.</b> It belongs to the piece.</p><p><b>Honing stays '+honed()+'.</b> It belongs to the slot.</p>';
+      $('.swSaid').innerHTML='<p><b>Refine '+off+' to '+worn().refine+'.</b> '+(Studio.tag('piece')||'It belongs to the piece.')+'</p><p class="onSlot"><b>Honing stays '+honed()+'.</b> '+(Studio.tag('slot')||'It belongs to the slot.')+'</p>';
       // Each piece starts from the other side, one width and the gap away.
       if(FX.enabled())spots.forEach((s,i)=>s.animate([{transform:'translateX(calc('+(i?-1:1)+'*(100% + 12px)))'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.4,0,.2,1)'}));
     };

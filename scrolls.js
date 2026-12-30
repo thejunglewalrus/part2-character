@@ -28,12 +28,19 @@
     const {phase,lines}=table(slot)[grade-1];
     return {phase,artifact:slot.group==='Artifact',support:!!support,lines:lines.map(l=>({...l}))};
   }
-  // Every kind of effect added up, in the scroll's order.
-  function totals(cfg){
-    const sum=new Map();
-    for(const {effect,grade} of cfg.lines)sum.set(effect,(sum.get(effect)||0)+Math.round(parseFloat(R.amount(cfg,effect,grade).replace(',',''))*(effect<2?100:1)));
-    return [...sum].map(([effect,n])=>({effect,name:R.name(effect,cfg.support),value:effect<2?(n/100).toFixed(2)+'%':n.toLocaleString('en-US')}));
+  // The effects as the slot shows them, in the scroll's order. The same effect can be there
+  // more than once: "+0.70% ×2" is two lines of 0.70%, "+0.80% +0.24%" one of each.
+  function gives(cfg){
+    const kinds=new Map();
+    for(const {effect,grade} of cfg.lines){
+      const values=kinds.get(effect)??new Map(),value='+'+R.amount(cfg,effect,grade);
+      values.set(value,(values.get(value)||0)+1);kinds.set(effect,values);
+    }
+    return [...kinds].map(([effect,values])=>({effect,name:R.name(effect,cfg.support),value:[...values].map(([v,n])=>n>1?v+' ×'+n:v).join(' ')}));
   }
+  // Where the picture of a scroll is in assets/scrolls.webp: column, row. The Sigil's 21
+  // Grades have four pictures between them.
+  const icon=(slot,grade)=>slot.kind==='Sigil'?[Math.min(3,Math.floor((grade-1)/5)),3]:[grade-1,['Necklace','Earring','Ring'].indexOf(slot.kind)];
   const text=p=>p?JSON.stringify([p.phase,!!p.support,p.lines.map(l=>[l.effect,l.grade])]):'';
   const holds=(s,slot,saved,next)=>{
     const m=s.magic[slot.id];
@@ -76,7 +83,7 @@
     if(!Object.keys(s.scrolls).length)delete s.scrolls;
     return true;
   }
-  const api={tables,table,from,pin,totals,used,use,undo};
+  const api={tables,table,from,pin,gives,icon,used,use,undo};
   if(node)module.exports=api;
   else global.Scrolls=api;
 })(globalThis);

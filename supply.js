@@ -38,17 +38,18 @@
   const compassAmount=(name,special,tier=3)=>(compassPays[name]?.[tier-1]??.5)*(compassPays[name]?special?2:1:2);
   const kinds=['Destruction stones','Guardian stones','Weapon tuning stone','Armor tuning stone','Artifact tuning stone','Accessory tuning stone','Artifact cores','Accessory cores'];
   const pack=(...amounts)=>kinds.map((name,i)=>[name,amounts[i]||0]).filter(([,n])=>n);
-  // Both gates of a raid together: Destruction stones from the clear and from the paid
-  // chest, by difficulty. Guardian stones are always three times as many. Then the Tuning
-  // Stones of gate 2, which the clear and the chest both pay. From the game's files.
+  // Destruction stones of gate 1 and gate 2, from the clear and from the paid chest, by
+  // difficulty. Guardian stones are always three times as many. Then the Tuning Stones of
+  // gate 2, which the clear and the chest both pay. From the game's files.
   const raidPays=[
-    {clear:[40,50,85],chest:[70,85,140]},
-    {clear:[40,50,85,100],chest:[70,85,140,160],tuning:{3:[0,0,2,6]}},
-    {clear:[50,85,100,115],chest:[80,140,155,180],tuning:{2:[1,3],3:[2,6]}}
+    {clear:[[15,25],[20,30],[35,50]],chest:[[30,40],[35,50],[60,80]]},
+    {clear:[[15,25],[20,30],[35,50],[40,60]],chest:[[30,40],[35,50],[60,80],[70,90]],tuning:{3:[0,0,2,6]}},
+    {clear:[[20,30],[35,50],[40,60],[45,70]],chest:[[30,50],[60,80],[65,90],[70,110]],tuning:{2:[1,3],3:[2,6]}}
   ];
-  function raidMaterials(raid,difficulty,clears,chests){
-    const {clear,chest,tuning}=raidPays[raid],d=clear[difficulty]*clears+chest[difficulty]*chests;
-    return pack(d,d*3,...(tuning?.[difficulty]??[]).map(n=>n*(clears+chests)));
+  // `kind` is clear or chest.
+  function gateMaterials(raid,difficulty,kind,gate){
+    const d=raidPays[raid][kind][difficulty][gate-1];
+    return pack(d,d*3,...(gate===2&&raidPays[raid].tuning?.[difficulty]||[]));
   }
   // Guardian Frontier adds one of two sets: honing stones with a gear piece, Magick Cores
   // with an accessory. At the lowest stage that gives the piece's rarity. A fan site's.
@@ -60,7 +61,8 @@
   // Rewards that belong in the published odds but feed no upgrade here. They
   // show when they drop and are not kept.
   const extras=[
-    ['Astrogem','bag/9_36',3],['Card pack','bag/12_20',4],['Engraving slot recipes','bag/6_221',3],['Bound gold','bag/6_180',4]
+    ['Astrogem','bag/9_36',3],['Card pack','bag/12_20',4],['Engraving slot recipes','bag/6_221',3],['Bound gold','bag/6_180',4],
+    ['Ark Grid core','bag/13_96',4],['Relic engraving recipe','bag/9_25',5],['Legendary card','bag/11_2',4],['Epic card','bag/11_3',3]
   ].map(([name,file,grade])=>({name,file,grade}));
   const index=Object.fromEntries(supplies.map(p=>[p.name,p]));
   function seed(s,levels){
@@ -94,6 +96,8 @@
     s.newSupply??=[];
     if(!s.newSupply.includes(p.key))s.newSupply.push(p.key);
   }
+  // Whether the bag holds it at all.
+  const kept=name=>!!index[name];
   function rows(s){
     const gear=s.bag,stuff=supplies.filter(v=>s.stock[v.key]>0);
     const first=gear.filter(v=>v.starter),newer=gear.filter(v=>!v.starter);
@@ -141,6 +145,6 @@
     for(const p of supplies)if(p.kind!=='Refine')s.stock[p.key]=Math.max(s.stock[p.key]||0,p.count);
   }
   const art=name=>supplies.find(p=>p.name===name)||extras.find(p=>p.name===name);
-  const api={tierOf,requestAmount,compassAmount,raidMaterials,frontierMaterials,seed,spend,collect,rows,count,supplies,art,stone,silver,gold,bound,settle,owned,short,affordable,take,charge,restock,free:false};
+  const api={tierOf,requestAmount,compassAmount,gateMaterials,frontierMaterials,seed,spend,collect,kept,rows,count,supplies,art,stone,silver,gold,bound,settle,owned,short,affordable,take,charge,restock,free:false};
   global.Supply=api;
 })(globalThis);

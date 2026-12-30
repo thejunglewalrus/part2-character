@@ -132,7 +132,7 @@
       const item=gear(p)?P.stats(p):p;
       const kind=gear(p)?'Tier '+item.tier+' · '+item.rarity+' · Refine '+p.refine:p.kind+' · '+fmt(session().stock[p.key])+' in bag';
       const heading=gear(p)?slots[p.slot].kind+' · '+(p.inferred?'≈':'')+p.level:p.full;
-      const facts=gear(p)&&ctx.dropFacts(slots[ids(p)[0]],p),drops=!ctx.presenting(),room=drops&&mode!=='salvage'?beside(r,box):null;
+      const facts=gear(p)&&ctx.dropFacts(slots[ids(p)[0]],p),drops=Studio.shows('drops'),room=drops&&mode!=='salvage'?beside(r,box):null;
       const tag=pin?'data-bag="drops"':'';
       tip.className='packTip g'+item.grade+(pin?' fixedPick':'')+(room?' paired'+(room[1]?' toLeft':''):'');
       // Picking for the tray needs only what to do with the piece.

@@ -12,10 +12,11 @@
   function words({info,ahead,name}){
     const keep=['New '+name.toLowerCase()+'?','You keep this!'],kept=' New '+name.toLowerCase()+'? The slot keeps its honing.';
     if(!ahead)return {big:'Done!',small:['+25 is the top.','No more levels.'],keep,plain:'+25 is the highest level. Nothing left to hone here.'+kept};
-    const gold=M.gold(ahead.gold)+' Gold in fees';
-    if(ahead.most===1)return {big:'1 try',small:['and it’s done',gold],full:['It’s full!','This one can’t fail.'],keep,plain:'Artisan’s Energy is full, so the next try can’t fail. It costs '+gold+' in Korea.'+kept};
+    // Whose Gold it is stands beside the number: a viewer may be thinking of Western costs.
+    const cost=M.gold(ahead.gold),gold='Korea: '+cost+' Gold fees';
+    if(ahead.most===1)return {big:'1 try',small:['and it’s done',gold],full:['It’s full!','This one can’t fail.'],keep,plain:'Artisan’s Energy is full, so the next try can’t fail. It costs '+cost+' Gold in fees in Korea.'+kept};
     return {big:tries(ahead.average),small:['on average',gold],worst:ahead.most+' at the very worst',full:['Every miss fills this.','Full? It can’t fail.'],keep,
-      plain:tries(ahead.average)+' on average, about '+gold+' in Korea, stones not counted. '+ahead.most+' at the very worst: every miss fills Artisan’s Energy, and when it is full the next try can’t fail.'+kept};
+      plain:tries(ahead.average)+' on average, about '+cost+' Gold in fees in Korea, stones not counted. '+ahead.most+' at the very worst: every miss fills Artisan’s Energy, and when it is full the next try can’t fail.'+kept};
   }
   const plain=text=>'<p class="mkPlain" data-mark="plain">'+text+'</p>';
   const ink=html=>'<g class="ink">'+html+'</g>',typed=list=>'<g class="typed">'+list.map(([x,y,text,size,anchor='middle'])=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" style="font-size:'+size+'px">'+text+'</text>').join('')+'</g>';
@@ -28,7 +29,7 @@
     const low=finger.matches?90:0;
     let s=M.ring(730,464,rx,30,col,5.8,3)+M.arrow([[742+rx,451],[Math.max(874,760+rx),418],[908,413]],col,5.8,17)+
       M.say(922,428,w.big,68,{ink:col,big:true,rot:-4})+
-      M.say(929,471,w.small[0],35,{rot:-3})+M.say(929,506,w.small[1],35,{rot:-3});
+      M.say(929,471,w.small[0],35,{rot:-3})+M.say(929,506,w.small[1],Math.min(35,245/wide(w.small[1])),{rot:-3});
     if(w.worst)s+=M.pen([[924,554],[992,549],[1062,553],[1151,545]],red,5.8)+M.pen([[1151,526],[1149,563]],red,7)+M.say(927,592,w.worst,Math.min(33,685/w.worst.length),{ink:red,rot:-1});
     if(w.full)s+=M.under(625,350,210,mint,4.7)+
       (low?M.arrow([[930,312],[904,312],[878,318],[853,332]],mint,5.8,17):M.arrow([[941,252],[901,268],[873,299],[850,322]],mint,5.8,17))+
@@ -44,11 +45,11 @@
       if(!plate||!bar||!stats)return '';
       const roomy=plate.x>170,rx=Math.min(rate.w/2+(roomy?15:12),plate.w/2+4),ry=rate.h/2+1;
       const left=Math.max(plate.r+(roomy?30:9),rate.cx+rx+(roomy?40:22)),room=W-3-left,fits=(text,size,big,width=room)=>Math.min(size,width/wide(text,big));
-      const big=fits(w.big,roomy?42:36,true),hand=Math.min(roomy?24:20,...w.small.map(t=>fits(t,99)));
+      const big=fits(w.big,roomy?42:36,true),hand=w.small.map(t=>Math.min(roomy?24:20,room/t.length/.372));
       const top=bar.b+big*.86+(roomy?12:7);
       let s=M.ring(rate.cx,rate.cy+1.5,rx,ry,col,roomy?3.6:3,3,roomy?1.6:1.3)+
         M.arrow(roomy?[[rate.cx+rx+4,rate.cy-3],[(rate.cx+rx+left)/2,top-big*.3],[left-5,top-big*.36]]:[[rate.cx+rx+3,rate.cy-3],[(rate.cx+rx+left)/2-1,top-big*.12],[left-4,top-big*.25]],col,roomy?3.6:3,roomy?11:7)+
-        M.say(left,top,w.big,big,{ink:col,big:true,rot:-3})+w.small.map((t,i)=>M.say(left+2,top+hand*(1.02+i),t,hand,{rot:-2})).join('');
+        M.say(left,top,w.big,big,{ink:col,big:true,rot:-3})+w.small.map((t,i)=>M.say(left+2,top+hand[0]*1.02+hand[1]*i,t,hand[i],{rot:-2})).join('');
       if(w.worst){
         const size=Math.min(roomy?21:17,(stats.y-plate.b-9)*.8),y=plate.b+size+7,worst=!roomy&&wide(w.worst)*size*.92>plate.w+14?w.worst.replace('the very ',''):w.worst,half=Math.max(plate.w*.42,wide(worst)*size*.46);
         s+=M.pen([[rate.cx-half,y-size-1],[rate.cx,y-size-3],[rate.cx+half,y-size-4]],red,3)+M.pen([[rate.cx+half,y-size-9],[rate.cx+half-1,y-size+3]],red,3.6)+M.say(rate.cx,y,worst,size,{ink:red,anchor:'middle'});
@@ -69,7 +70,9 @@
         s+=w.keep.map((t,i)=>M.say(8,tag.b+size*(1.1+i*.95)+2,t,size,{ink:yellow,rot:-2})).join('');
       }
       const mid=left+room/2;
-      return ink(s)+typed([[mid,bar.b+34,w.big,roomy?20:17],...w.small.map((t,i)=>[mid,bar.b+52+i*17,t,roomy?14:Math.min(14,room/6.7)]),...(w.worst?[[rate.cx,plate.b+22,w.worst,14]]:[])]);
+      // Beside a phone's wings the Gold takes two lines, and the worst case fewer words.
+      const lines=roomy?w.small:w.small.flatMap(t=>t.startsWith('Korea: ')?[t.slice(7).replace(' fees',''),'fees in Korea']:t),step=roomy?17:15;
+      return ink(s)+typed([[mid,bar.b+(roomy?34:32),w.big,roomy?20:17],...lines.map((t,i)=>[mid,bar.b+(roomy?52:49)+i*step,t,Math.min(roomy?14:13,room/t.length/.53)]),...(w.worst?[[rate.cx,plate.b+22,roomy?w.worst:w.worst.replace('the very ',''),roomy?14:13]]:[])]);
     });
     inner.append(Dom.parse(plain(w.plain)));
   }
@@ -80,11 +83,13 @@
   const KEY='ark-sheet:save-hint:1';
   let learned=false;
   const wanted=()=>{
+    // In a recording the switch decides, not what this browser has seen.
+    if(Studio.recording())return !M.quiet();
     if(!learned)try{learned=localStorage.getItem(KEY)==='done';}catch{}
-    return !learned&&!M.quiet();
+    return !learned;
   };
   function learn(){
-    if(M.quiet())return;
+    if(Studio.recording())return;
     learned=true;
     try{localStorage.setItem(KEY,'done');}catch{}
   }

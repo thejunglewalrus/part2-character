@@ -18,7 +18,7 @@
   const wide=matchMedia('(min-width:1000px)'),tall=matchMedia('(min-height:800px)');
   // A phone has no line to spare for the Combat Power plate. It stands in the title bar.
   const narrow=matchMedia('(max-width:760px)');
-  const drawn=()=>wide.matches&&(tall.matches||document.body.classList.contains('presenting'));
+  const drawn=()=>wide.matches&&(tall.matches||Studio.recording());
   function create(ctx){
     const {session,open,get,set,icon,svg,render,report,readPin,writePin}=ctx;
     const $=k=>document.querySelector(k);
@@ -26,7 +26,7 @@
     // Combat Power before the last action and after it, for the plate.
     let gain=null;
     let active=0,mode='refine',materialId=null,feedback='',success=false,playing=false,shown=false,laptop=false,last=null;
-    const scrolls=ScrollPick.create({...ctx,sync:syncMagic,busy:()=>playing,redraw(said,before){
+    const scrolls=ScrollPick.create({...ctx,power:ctx.weigh,sync:syncMagic,busy:()=>playing,redraw(said,before){
       const after=ctx.power();
       gain=said&&before!=null&&after!==null?[before,after]:null;
       feedback=said;success=!!said;render();draw();
@@ -161,6 +161,11 @@
       }
       return info;
     }
+    // Whether the unsaved roll is an upgrade, also while a recording hides the number.
+    function better(s,slot){
+      const m=s.magic[slot.id],now=m?.draft?ctx.weigh():null;
+      return now!==null&&Power.change(now,ctx.weigh(slot.id,{lines:m.draft.lines,phase:m.phase,support:m.support})).css==='up';
+    }
     const arrow={up:'▲',down:'▼',same:''};
     const plate=v=>'<div class="powerPlate" data-ui="power"><span>Combat Power <small>our estimate'+(v.example?'<i>, example</i>':'')+'</small></span><b>'+v.now+(v.gain?.pct?' <em class="'+v.gain.css+'">'+arrow[v.gain.css]+' '+v.gain.pct+'</em>':'')+'</b></div>';
     // On a phone the window's title gives it its place: the tabs below say the same, and
@@ -225,7 +230,7 @@
         const coreName=m.artifact?'Artifact cores':'Accessory cores';
         Object.assign(v,{phase:m.phase,xp:m.xp,need:9000+1000*m.phase,max:m.phase>=11,support:m.support,artifact:m.artifact,
           trial:m.draft?.lines.map(l=>describe(l,m)),saved:saved?.lines.map(l=>describe(l,saved)),remaining:m.draft?.remaining??0,
-          spares:Supply.owned(s,spare),noRework:!m.draft?.remaining||(!free&&Supply.owned(s,spare)<1),upgrade:v.power?.trial?.css==='up'&&Notes.wanted(),
+          spares:Supply.owned(s,spare),noRework:!m.draft?.remaining||(!free&&Supply.owned(s,spare)<1),upgrade:Notes.wanted()&&better(s,slot),
           cores:Supply.owned(s,coreName),coreName,fee:rollCost(m).gold,missing,blocked,
           note:'Roll three effects, then rework a type or grade up to three times. Saving ends reworks.'});
       }
@@ -266,7 +271,7 @@
       FX.ready(mode,s,active);
       const flow=$('.growth');
       if(mode==='hone'&&!Marker.quiet())Notes.honeFlow(flow,{info:P.honeInfo(s,slot.id),ahead:P.honeAhead(s,slot.id),name:slot.name});
-      if(mode==='magic'&&power?.trial?.css==='up'&&Notes.wanted())Notes.saveFlow(flow,s.magic[slot.id].draft.remaining&&(Supply.free||Supply.owned(s,controller(s.magic[slot.id]))>0));
+      if(mode==='magic'&&Notes.wanted()&&better(s,slot))Notes.saveFlow(flow,s.magic[slot.id].draft.remaining&&(Supply.free||Supply.owned(s,controller(s.magic[slot.id]))>0));
       bind(flow,s,slot,p,focus);
     }
     function bind(box,s,slot,p,focus){
@@ -362,7 +367,7 @@
           const m=syncMagic(slot),saved=readPin(slot);
           if(cmd==='save'){
             if(!m.draft)return;
-            if(powerInfo(s,slot)?.trial?.css==='up')Notes.learn();
+            if(better(s,slot))Notes.learn();
             writePin(slot,{phase:m.phase,artifact:m.artifact,support:m.support,lines:m.draft.lines});
             m.draft=null;feedback='Three lines saved to '+slot.name+'.';success=true;
             scene={kind:'save',saved:readPin(slot).lines.map(l=>describe(l,readPin(slot)))};

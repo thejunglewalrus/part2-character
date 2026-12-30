@@ -200,7 +200,7 @@
       const modal=find('#modal');
       if(modal.open){modal.tabIndex=-1;modal.focus({preventScroll:true});}
       else{document.activeElement?.blur();scrollTo(0,0);}
-      find(scene.show)?.scrollIntoView({block:'nearest'});
+      find(scene.show)?.scrollIntoView({block:scene.top?'start':'nearest'});
     }
     function leave(pressed){
       if(!copy.active())return;

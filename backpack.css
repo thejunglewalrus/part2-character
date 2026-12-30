@@ -164,6 +164,8 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
   main:has(#packDock:not([hidden])) .rail .slotText span{display:none}
   main:has(#packDock:not([hidden])) .rail .slotText b{color:white}
 }
+/* A long line about the loot takes a second row without making the window taller. */
+@media(min-width:1000px) and (min-height:781px){body:not(.presenting) .bagWindow .packStatus{height:29px;padding-block:0;line-height:14px}}
 @media(max-height:780px){
   .packTitle{height:39px}
   .packTitle img{width:49px}

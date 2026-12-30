@@ -1,19 +1,17 @@
-// The panel beside Magick Infusion: buy a Magick Infusion Scroll, or roll the slot
-// yourself? This file knows what is in it, what a press does and where it stands.
+// The panel beside Magick Infusion: what each Magick Infusion Scroll sets and its fair market
+// value. This file knows what is in it, what a press does and where it stands.
 // How it looks is scroll-skin.js and scroll-skin.css, and nothing here depends on them.
 //
 // The panel always has these, whatever the skin. Tests go by them:
 //   #scrollPick[data-kind]           offers, sigil or without
 //   [data-part]                      head, grades, bar, note
-//   button[data-scroll="1"..]        one per Grade, with data-verdict, data-price,
-//                                    data-cost, data-weeks and aria-pressed
+//   button[data-scroll="1"..]        one per Grade, with data-value (Gold, only where
+//                                    scrolls can be traded) and aria-pressed
 //   [data-part=bar]                  data-state empty, aim or used, data-from and data-to (Phases)
 // and the skin draws two kinds of button into them: [data-scroll=undo] and [data-role="0" or "1"].
 (function(global){
   'use strict';
   const S=Scrolls,M=ScrollPrices,Skin=ScrollSkin;
-  const n=x=>x.toLocaleString('en-US');
-  const verdicts={buy:'Buy',roll:'Roll it',even:'Even',none:'No price',less:'No gain'};
   const column=matchMedia('(min-width:1110px)');
   function create({session,readPin,writePin,role,setRole,power,sync,busy,redraw,report}){
     const pick=document.createElement('section');
@@ -22,7 +20,7 @@
     const [head,list,bar,note]=pick.children;
     let slot=null,aimed=null,bagUp=false;
     const kindOf=now=>!S.table(now)?'without':now.kind==='Sigil'?'sigil':'offers';
-    const side=(pin,phase)=>({phase,gives:pin?S.totals(pin):[]});
+    const side=(pin,phase)=>({phase,gives:pin?S.gives(pin):[]});
     // What stood on the slot before the scroll that is on it now, or what stands there.
     function start(){
       const s=session(),m=sync(slot),saved=readPin(slot),last=S.used(s,slot,saved);
@@ -37,33 +35,28 @@
       Dom.set(bar,Skin.bar(v));
       list.querySelectorAll('[data-scroll]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.scroll===last?.grade&&last.support===role()));
     }
-    // Everything a Grade says. Only necklace, earring and ring scrolls can be bought.
-    function grade(cfg,i,from,least){
-      const g={grade:i+1,phase:cfg.phase,gives:S.totals(cfg)};
-      const words='Phase '+cfg.phase+', '+g.gives.map(t=>t.name+' '+t.value).join(', ');
-      if(!from)return {...g,words,says:'Use a Grade '+g.grade+' scroll. '+words+'.'};
-      const o=M.offer(slot.kind,g.grade),old=from[i]||'Not from a support earring';
-      const verdict=least===null||power(slot.id,cfg)>least+.005?o.verdict:'less';
-      const work=n(o.rolls)+' rolls'+(o.controllers?' and '+o.controllers+' Magick Controllers':'')+' on average';
-      return {...g,...o,words,old,work,verdict,verdictText:verdicts[verdict],priceText:o.price?M.gold(o.price):'',costText:M.gold(o.cost),
-        says:'Use a Grade '+g.grade+' scroll. Old accessory: '+old+'. '+words+'. Scroll in Korea: '+(o.price?M.gold(o.price)+' Gold':'no recent price')+
-          '. Rolling it: '+M.gold(o.cost)+' Gold, '+work+'. '+o.weeks+' weeks with your own Magick Cores. '+verdicts[verdict]+'.'};
+    // Everything a Grade says. Only necklace, earring and ring scrolls can be traded.
+    function grade(cfg,i,from){
+      const g={grade:i+1,phase:cfg.phase,gives:S.gives(cfg),icon:S.icon(slot,i+1)};
+      const words='Phase '+cfg.phase+', '+g.gives.map(t=>t.name+' '+t.value).join(', ')+'.';
+      if(!from)return {...g,says:'Use a Grade '+g.grade+' scroll. '+words};
+      const v=M.value(g.grade),old=from[i]||'Not from a support earring';
+      const work=v.rolls+' rolls'+(v.controllers?' and '+v.controllers+' Magick Controllers':'')+' on average';
+      return {...g,old,work,value:v.gold,valueText:M.gold(v.gold),
+        says:'Use a Grade '+g.grade+' scroll. Old accessory: '+old+'. '+words+' Fair market value: '+M.gold(v.gold)+' Gold.'};
     }
-    const button=g=>'<button data-scroll="'+g.grade+'" data-phase="'+g.phase+'"'+(g.verdict?' data-verdict="'+g.verdict+'" data-price="'+g.price+'" data-cost="'+g.cost+'" data-weeks="'+g.weeks+'"':'')+
-      ' aria-label="'+g.says+'">'+Skin.grade(g)+'</button>';
+    const button=g=>'<button data-scroll="'+g.grade+'" data-phase="'+g.phase+'"'+(g.value?' data-value="'+g.value+'"':'')+' aria-label="'+g.says+'">'+Skin.grade(g)+'</button>';
     function paint(){
-      const kind=kindOf(slot),support=role(),v={kind,slot:slot.name,type:slot.kind.toLowerCase(),support,date:M.DATE,prices:M.PRICES};
+      const kind=kindOf(slot),support=role(),v={kind,slot:slot.name,type:slot.kind.toLowerCase(),support,prices:M.PRICES};
       pick.dataset.kind=kind;
       pick.hidden=away(slot,'magic');
+      Dom.set(head,Skin.head(v));
       if(kind==='without'){
         for(const el of [list,bar,note])Dom.set(el,'');
-        Dom.set(head,Skin.head(v));return;
+        return;
       }
-      const {pin,phase}=start(),from=S.from(slot,support);
-      v.begun=phase>1||!!pin;v.selling=!!from&&M.offer(slot.kind,1).price>0;
-      const least=from&&power(slot.id,{lines:pin?.lines??[],phase,support:pin?.support??support});
-      Dom.set(head,Skin.head(v));
-      Dom.set(list,S.table(slot).map((_,i)=>button(grade(S.pin(slot,i+1,support),i,from,least))).join(''));
+      const from=S.from(slot,support);
+      Dom.set(list,S.table(slot).map((_,i)=>button(grade(S.pin(slot,i+1,support),i,from))).join(''));
       Dom.set(note,Skin.note(v));
       compare();
     }
@@ -77,8 +70,8 @@
       };
       box.querySelector('.fgStage,.vTitle').append(el);
     }
-    // A recording shows the vendor as the video plans measured it.
-    const hidden=()=>document.body.classList.contains('presenting');
+    // A recording has it only when its switch is on.
+    const hidden=()=>!Studio.shows('scrolls');
     function draw(box,now,mode){
       if(mode!=='magic'||hidden()){pick.remove();return;}
       if(slot!==now){aimed=null;list.scrollTop=0;}

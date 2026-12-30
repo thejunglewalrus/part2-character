@@ -125,15 +125,15 @@
     try{text?localStorage.setItem(powerKey,text):localStorage.removeItem(powerKey);typedText=text;}catch{}
   }
   readPower();
-  // Null below Tier 4, where nothing has been read, and in recordings, whose picture
-  // the video plans have measured.
-  function power(id,trial){
-    if(document.body.classList.contains('presenting'))return null;
+  // Null below Tier 4, where nothing has been read.
+  function weigh(id,trial){
     const build=powerBuild(id,trial);
     if(build.some(b=>P.stats(b.piece).tier!==4))return null;
     const n=strength(build)*(ownPower?ownPower.value/strength(ownPower.build):Power.EXAMPLE/strength(plain));
     return Number.isFinite(n)&&n>0?n:null;
   }
+  // The number to show. A recording has it only when its switch is on.
+  const power=(id,trial)=>Studio.shows('power')?weigh(id,trial):null;
   function setPower(value){
     ownPower=value===null?null:{value,build:powerBuild()};
     // A practice copy keeps nothing.
@@ -195,7 +195,7 @@
     if(item.special)body+='<p class="grade-0">Special · Base effects +'+item.special+'%</p>';
     if(workshopState().worn[slot.id]?.inferred && equipped()[slot.id]===level)body+='<small>Recorded grade · starting level inferred</small>';
     if(tier4 || item.refine) {
-      body+='<div class="effect refine">[Refine] <b>Lv. '+item.refine+'</b></div>';
+      body+='<div class="effect refine">[Refine] <b>Lv. '+item.refine+'</b>'+Studio.tag('piece')+'</div>';
       const picked=pieceRoll(slot,level);
       if(picked){
         body+='<div class="chosenRefines">'+picked.lines.map((pick,i)=>{
@@ -204,12 +204,12 @@
           return '<div class="'+(v.flash?'flash':'normal')+'"><span>'+(i+1)+' · '+v.name+'</span><b>+'+v.value+(v.flash?' ✦':'')+'</b></div>';
         }).join('')+'</div><small>Planned lines · ✦ Flash</small>';
       }else if(tier4&&item.grade===6&&item.refine) body+='<div class="gem">Base Atk. Power <b>+'+(slot.power?600:200)+'</b> × '+item.refine+'</div><small>Starting lines seen on 5 streams, Korea</small>';
-      body+='<div class="effect refine">['+(isGear?'Slot Honing':'Magick Infusion')+']</div>';
+      body+='<div class="effect refine">['+(isGear?'Slot Honing':'Magick Infusion')+']'+Studio.tag('slot')+'</div>';
       const honed=workshopState().hone[slot.id];
       if(honed)body+='<p>Honing +'+honed.level+' · Artisan '+Progression.energyText(honed.energy)+'%</p>';
       else if(current===2 && slot.id===3) body+='<p>Belt honing starts at <b>+0</b>.</p>';
       else if(current===2 && isGear) body+='<p>Retains '+(slot.id===7?'Vambraces':'its own')+' honing.</p>';
-      else body+='<p>Stays with this slot when gear changes.</p>';
+      else body+='<p>Stays '+(Studio.shows('tags')?'on the':'with this')+' slot when gear changes.</p>';
     }
     if(hover && slotRoll(slot)) body+='<p class="infusion">Trial infusion · '+infusion(slot)+'</p>';
     return '<section class="card g'+item.grade+'"><h3>'+label(slot,item)+'</h3>'+
@@ -221,7 +221,7 @@
   // What a drop card compares: the worn piece, the other of a pair and, from the bag,
   // the piece it is about.
   const dropFacts=(slot,piece)=>({slot,piece,worn:wornPiece(slot),twin:slot.pair==null?null:wornPiece(slots[slot.pair]),levels:equipped(),path:current});
-  const presenting=()=>document.body.classList.contains('presenting');
+  const presenting=Studio.recording;
   // The tooltip is attached to the slot, independent of pointer speed.
   // `draft` holds what is typed in the transfer form until it is applied or closed.
   let anchor=null, returnTo=null, draft=null;
@@ -348,7 +348,7 @@
     attachTip(el,()=>{
       const main=card(slot,equipped()[slot.id],'Equipped',null,true)+'<div class="cardHint">'+sourceText(slot)+'<br><b>Upgrade · '+(slot.id>=8?'Magick Infusion':'Honing')+' &amp; Refine</b></div>';
       // A recording keeps the tooltip the video plans measured, and a phone has no room beside it.
-      const drops=presenting()||innerWidth<=760?'':Drops.card(dropFacts(slot));
+      const drops=!Studio.shows('drops')||innerWidth<=760?'':Drops.card(dropFacts(slot));
       return drops?'<div class="tipMain">'+main+'</div>'+drops:main;
     });
     el.onclick=e=>e.shiftKey?inspect(slot):shop.upgrade(slot.id);
@@ -458,7 +458,7 @@
       cp?valueHtml(cp)+'<small>KR example</small>':'— <small>'+(current===2||hasTrials?'Not calculated':'Not shown')+'</small>';
     $('#undoMax').hidden=!maxSnapshots[current][stageKey()];
     // Hidden while presenting, but its width holds the buttons beside it in place.
-    const tried=document.body.classList.contains('presenting')?count():slots.filter(trying).length;
+    const tried=presenting()?count():slots.filter(trying).length;
     $('#modified').textContent=flash===80&&top===24?'80 Flash · 24 Top':tried?tried+' trial'+(tried===1?'':'s'):'';
     $('.inventory').classList.toggle('maxed',flash===80&&top===24);
     buttons.forEach((el,i)=>{
@@ -849,7 +849,7 @@
   const powerAbout=()=>Power.about??{};
   function powerNote(){
     // A recording keeps the window it was measured with.
-    if(document.body.classList.contains('presenting'))return '<h3>Combat Power</h3><p>Gear alone cannot predict Combat Power. Gems, engravings and other systems also contribute.</p><p>Reward Combat Power is a separate score. Neither is estimated here.</p>';
+    if(!Studio.shows('power'))return '<h3>Combat Power</h3><p>Gear alone cannot predict Combat Power. Gems, engravings and other systems also contribute.</p><p>Reward Combat Power is a separate score. Neither is estimated here.</p>';
     const now=power();
     if(now===null)return '<h3>Combat Power</h3><p>Worked out for Tier 4 gear only. Nothing has been read for lower tiers.</p>';
     return '<h3>Combat Power <b>'+Power.format(now)+'</b></h3><p><strong>Our estimate.</strong> '+(powerAbout().source??'')+(ownPower?' Your gems, engravings and Ark Grid are part of the number you typed, but nothing here changes them.':' Gems, engravings and Ark Grid are not counted.')+'</p>'+
@@ -886,7 +886,7 @@
     '<h3>What you’re seeing</h3><p>A fan preview using the December 23 Korean update. Tracer, the sample name, badges and wardrobe are illustrative. Builds and bags save in this browser when local storage is available.</p>'+
     '<h3>Base &amp; Ark Booster</h3><p>The tutorial shows 50.00. Another Tracer reaches 212.50 with mixed gear. A chapter 1 capture shows 275.00. Every 275 slot now has a recorded item tooltip across the tutorial captures. No Western Powerpass rewards are assumed. The Korean guide lists 1725 at completion. Booster Plus is separate.</p>'+
     '<h3>Transfer &amp; gear trials</h3><p>Amazon’s table sets rarity, item level and the new Refine. Honing carries over to the slot. A value marked ≈ is our estimate from the item level. Enter six regular piece levels, 51–1800. Teal diamonds mark changes. Purple diamonds mark saved infusions. Trying a piece on never costs you gear. Restore brings your own piece back. Every set of six levels keeps its own build.</p>'+
-    '<h3>Inventory &amp; upgrades</h3><p>Get loot plays a whole week at one press. Below that button is everything it holds, by how often it comes: requests every day, then the raids with simulated Korean View Reward chests, the Golden Compass and Guardian Frontier every week. Real drops from the Korean server follow. New characters also get the Ark Booster story steps. Raid odds are Korea’s View Reward odds from '+P.oddsDate+'. Slot draws are modeled. A replay marked ≈ uses a grade-based level where the footage hid it. Requests show generated offers. The Compass uses current averages in place of last week’s records. For Guardian Frontier, stages 2 to 15 come from a Korean fan site, and which stage you clear is our guess.</p>'+
+    '<h3>Inventory &amp; upgrades</h3><p>Get loot plays a whole week at one press. Below that button is everything it holds, by how often it comes: requests every day, then the raids with simulated Korean View Reward chests, the Golden Compass and Guardian Frontier every week. Real drops from the Korean server follow. New characters also get the Ark Booster story steps. Raid odds are Korea’s View Reward odds from '+P.oddsDate+'. We use them for the clear too, which is our reading. Slot draws are modeled. A replay marked ≈ uses a grade-based level where the footage hid it. Requests are five of six offers. The Compass uses current averages in place of last week’s records. For Guardian Frontier, stages 2 to 15 come from a Korean fan site, and which stage you clear is our guess.</p>'+
     '<p>Each new bag starts with 32 example spares and 13 stacks of upgrade materials. The amounts are examples. New drops go to the front. Refine consumes a matching unrefined duplicate. Press I to toggle Inventory or Shift-click an equipped item to compare.</p>'+
     '<h3>Costs &amp; Gold</h3><p>Upgrades spend Gold, Silver and materials from your bag at Korean launch prices. Bound Gold is spent first. Clear raids for Korea’s weekly Gold, restock the example materials, or switch on Free practice. A price marked estimate has not been seen on screen.</p>'+
     '<h3>Animations &amp; sound</h3><p>The vendor scenes, upgrade effects and sounds were recovered from Korean player footage of December 23 and follow its timing. No footage shows an Ancient Refine opening a line, so that moment borrows the line reroll glow. Some armor pieces share one equip sound. Sound and animations have their own switches in every title bar.</p>'+
@@ -1016,7 +1016,7 @@
   const shop=Workshop.create({
     open,close,render,icon,svg,report,inspect,session:workshopState,levels:equipped,persist,bagVisible,dropFacts,presenting,
     saved:()=>storageStatus,
-    get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,power,ownPower:()=>!!ownPower,
+    get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,power,weigh,ownPower:()=>!!ownPower,
     role:()=>$('#maxRole').value==='support',setRole(support){$('#maxRole').value=support?'support':'damage';},
     context:()=>({current,stage,inputs})
   });
@@ -1135,6 +1135,8 @@
       held=on;watch=on?onChange:null;$('.identity').classList.remove('sample');storageStatus=on?label+' copy · not saved':'Saved locally';
     },
     transferForm:configure,
+    // One more piece in the bag.
+    give(piece){P.add(workshopState(),[piece]);render();},
     swap(piece){const [{uid}]=P.add(workshopState(),[piece]);render();showSwap(slots[piece.slot],uid);},
     // Reopens the window that is open now, for a retake.
     where:()=>modal.matches('[open].swapView')?()=>showSwap(...swapping):shop.where(),
