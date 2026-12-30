@@ -34,12 +34,12 @@
     let docked=ctx.bagVisible??true,mode='sheet',target=null,station=null,material=null;
     let filter='all',query='',selected='',lastState=null,visibleRows=[],notice='',dragged=null,needs={},shownFor='',scrolled=0;
     const opened=new Set();
-    let folded=new Set();
+    let folded=new Set(),closing=false;
     try{folded=new Set(JSON.parse(localStorage.getItem(foldKey))||[]);}catch{}
     const visible=()=>docked;
     const gear=p=>p&&p.slot!=null;
     const ids=p=>{const slot=slots[p.slot];return slot.pair==null?[p.slot]:[slot.id,slot.pair].sort((a,b)=>a-b);};
-    const score=p=>p.level*1000+P.stats(p).grade*100+(p.special||0);
+    const {score}=P;
     // What is worn stays the same while the bag is drawn, and every item asks for it.
     let worn=null;
     const wornScore=id=>worn?worn[id]??=score(get(slots[id])):score(get(slots[id]));
@@ -109,25 +109,43 @@
       if(tip.hidePopover&&tip.matches(':popover-open'))tip.hidePopover();
       tip.hidden=true;
       if(mode!=='salvage')bag.querySelector('[aria-pressed="true"].bagItem')?.setAttribute('aria-pressed','false');
+      // Going back to its cell is not asking for it again.
+      closing=true;
       if(last&&restore)bag.querySelector('[data-cell-id="'+last+'"]')?.focus({preventScroll:true});
+      closing=false;
+    }
+    // Where it comes from, beside the item's own card. Both have to fit next to the
+    // item. Without that room its card gets one line that opens the other.
+    const cards=309+363;
+    function beside(cell,box){
+      if(compact.matches||innerHeight<560)return null;
+      if(box.left>=cards+13)return [box.left-cards-7,true];
+      if(cell.left>=cards+12)return [cell.left-cards-6,true];
+      return cell.right+cards+12<=innerWidth?[cell.right+6,false]:null;
     }
     function showItem(b,p,pin){
       if(!p||(!pin&&selected))return;
       if(pin&&selected===keyOf(p)){hideItem();return;}
+      const box=bag.getBoundingClientRect(),r=b.getBoundingClientRect();
       hideItem();
       if(pin){selected=keyOf(p);b.setAttribute('aria-pressed','true');}
       const item=gear(p)?P.stats(p):p;
       const kind=gear(p)?'Tier '+item.tier+' · '+item.rarity+' · Refine '+p.refine:p.kind+' · '+fmt(session().stock[p.key])+' in bag';
       const heading=gear(p)?slots[p.slot].kind+' · '+(p.inferred?'≈':'')+p.level:p.full;
-      tip.className='packTip g'+item.grade+(pin?' fixedPick':'');
-      tip.innerHTML='<div class="bagTitle">'+art(p)+'<div><b>'+esc(heading)+'</b><small>'+esc(kind)+'</small></div>'+
-        (pin?'<button data-bag="dismiss" aria-label="Close item">'+svg('cross')+'</button>':'')+'</div>'+
+      const facts=gear(p)&&ctx.dropFacts(slots[ids(p)[0]],p),drops=!ctx.presenting(),room=drops&&mode!=='salvage'?beside(r,box):null;
+      const tag=pin?'data-bag="drops"':'';
+      tip.className='packTip g'+item.grade+(pin?' fixedPick':'')+(room?' paired'+(room[1]?' toLeft':''):'');
+      // Picking for the tray needs only what to do with the piece.
+      const brief=!drops||room?'':mode==='salvage'?Drops.verdict(facts):facts?Drops.verdict(facts)+Drops.gearLine(facts,tag):Drops.materialLine(p,tag);
+      const main='<div class="bagTitle">'+art(p)+'<div><b>'+esc(heading)+'</b><small>'+esc(kind)+'</small></div>'+
+        (pin?'<button data-bag="dismiss" aria-label="Close item">'+svg('cross')+'</button>':'')+'</div>'+brief+
         (gear(p)?gearInfo(p,pin):supplyInfo(p))+
         (mode==='salvage'?'<small class="pickHint">Select to add or remove from the tray</small>':!pin?'<small class="pickHint">Click to inspect'+(gear(p)?' · Right-click to equip':'')+'</small>':'');
+      tip.innerHTML=room?'<div class="tipMain">'+main+'</div>'+(facts?Drops.card(facts):Drops.material(p)):main;
       tip.hidden=false;
       if(tip.showPopover)tip.showPopover();
-      const box=bag.getBoundingClientRect(),r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-      const x=box.left>w+12?box.left-w-7:r.left>w+8?r.left-w-6:r.right+6;
+      const w=tip.offsetWidth,h=tip.offsetHeight;
+      const x=room?room[0]:box.left>w+12?box.left-w-7:r.left>w+8?r.left-w-6:r.right+6;
       tip.style.left=compact.matches?'50%':Math.max(6,Math.min(innerWidth-w-6,x))+'px';
       tip.style.top=compact.matches?'50%':Math.max(6,Math.min(innerHeight-h-6,r.top-18))+'px';
       if(pin)tip.querySelector('button').focus({preventScroll:true});
@@ -348,15 +366,19 @@
       Moments.equip(slots[id].kind,bag.querySelector('[data-uid="'+p.uid+'"]'),document.querySelector('.slot[data-slot="'+id+'"]'));
     }
     function allBest(){
-      let amount=0;
-      const changed=[];
+      const changed=new Set();
       const before=G.mean(ctx.levels());
-      for(const p of session().bag.slice().sort((a,b)=>score(b)-score(a))){
-        if(better(p)){const id=destination(p);if(swap(p,id)){amount++;changed.push(id);}}
+      // After a free trial the player's own piece comes back to the bag, and it can
+      // be better than what took its place. So it looks again until nothing is.
+      for(let again=true;again;){
+        again=false;
+        for(const p of session().bag.slice().sort((a,b)=>score(b)-score(a))){
+          if(better(p)){const id=destination(p);if(swap(p,id)){again=true;changed.add(id);}}
+        }
       }
       filter='all';query='';
-      update('Equipped '+amount+' · '+G.format(before)+' → '+G.format(G.mean(ctx.levels())));
-      changed.forEach((id,i)=>{
+      update('Equipped '+changed.size+' · '+G.format(before)+' → '+G.format(G.mean(ctx.levels())));
+      [...changed].forEach((id,i)=>{
         const slot=document.querySelector('.slot[data-slot="'+id+'"]');
         if(i===0)Moments.equip(slots[id].kind,null,slot);
         else if(FX.enabled()){slot.classList.add('justEquipped');setTimeout(()=>slot.classList.remove('justEquipped'),420);}
@@ -377,7 +399,7 @@
     bag.addEventListener('pointerleave',()=>{if(!selected)hideItem();});
     bag.addEventListener('focusin',e=>{
       const b=e.target.closest('[data-cell-id]');
-      if(b&&b.matches(':focus-visible')&&!compact.matches)showItem(b,entry(b),false);
+      if(b&&!closing&&b.matches(':focus-visible')&&!compact.matches)showItem(b,entry(b),false);
     });
     bag.addEventListener('focusout',e=>{
       if(!selected&&e.target.matches('[data-cell-id]'))hideItem();
@@ -400,10 +422,12 @@
       if(next){b.tabIndex=-1;next.tabIndex=0;next.focus();}
     });
     document.addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&selected){e.preventDefault();e.stopPropagation();hideItem(true);}
+      if(e.key!=='Escape')return;
+      if(selected){e.preventDefault();e.stopPropagation();hideItem(true);}
+      else if(!tip.hidden)hideItem();
     },true);
     document.addEventListener('pointerdown',e=>{
-      if(selected&&!tip.contains(e.target)&&!e.target.closest('[data-cell-id]'))hideItem();
+      if(selected&&!tip.contains(e.target)&&!e.target.closest('[data-cell-id],#dropSheet'))hideItem();
     },true);
     bag.addEventListener('input',e=>{
       if(e.target.type==='search'){query=e.target.value;Dom.forget(e.target);pageGrid();}
@@ -445,6 +469,7 @@
       if(!act)return;
       const p=visibleRows.find(o=>keyOf(o)===selected);
       if(act==='dismiss'){hideItem(true);return;}
+      if(act==='drops'){Drops.open(gear(p)?Drops.card(ctx.dropFacts(slots[ids(p)[0]],p)):Drops.material(p),b);return;}
       if(act==='dismantle'||act==='salvageOne'){
         const slotId=target;hideItem();dismantler.open(act==='salvageOne'?p:null,slotId);return;
       }
@@ -485,7 +510,7 @@
     desktop.addEventListener('change',syncBag);
     wideVendor.addEventListener('change',()=>{if(modal.matches('[open].workshop'))vendor(target,station,material,needs);});
     addEventListener('resize',()=>{if(!selected)hideItem();});
-    return {hideItem,visible,dock(on){docked=on;},syncBag,redraw:draw,toggleBag,browse,mount,vendor,equip,note,newLoot,dismantle:dismantler.open};
+    return {better,best:allBest,hideItem,visible,dock(on){docked=on;},syncBag,redraw:draw,toggleBag,browse,mount,vendor,equip,note,newLoot,dismantle:dismantler.open};
   }
   global.Backpack={create};
 })(globalThis);

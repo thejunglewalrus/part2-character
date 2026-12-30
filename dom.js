@@ -17,7 +17,13 @@
       const old=was.get(key);
       now.set(key,old?.html===html?old:{html,el:parse(html)});
     }
-    for(const [key,old] of was)if(now.get(key)!==old)old.el.remove();
+    // A changed part takes its old place at once. A list that is shorter for a moment
+    // scrolls up when it is at its end, and then another button is under the finger.
+    for(const [key,old] of was){
+      const next=now.get(key);
+      if(next&&next!==old&&old.el.parentNode===parent)old.el.replaceWith(next.el);
+      else if(!next)old.el.remove();
+    }
     [...now.values()].forEach(({el},i)=>{if(parent.children[i]!==el)parent.insertBefore(el,parent.children[i]??null);});
     held.set(parent,now);
   }

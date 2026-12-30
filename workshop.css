@@ -1,8 +1,8 @@
 /* Character actions */
-.bagActions,.bagActions button,.breakpoints,.forgeTabs,.subForge,.vTitle,.vProgress,.vPreview,.feedRow,.forgeCost,.forgeBtns,.forgeFooter,.honeSetup,.materialRow,.material,.boost,.magicPhase,.infuseCost,.rerollKey,.lootTabs,.lootRow,.diffChoices,.bagBar,.pager,.bagTitle,.swapRow,.bagFoot,.vendorRow,.captureStats,.dropMini{display:flex;align-items:center}
+.bagActions,.bagActions button,.breakpoints,.forgeTabs,.subForge,.vTitle,.vProgress,.vPreview,.feedRow,.forgeCost,.forgeBtns,.forgeFooter,.honeSetup,.materialRow,.material,.boost,.magicPhase,.infuseCost,.rerollKey,.lootRow,.bagBar,.pager,.bagTitle,.swapRow,.bagFoot,.vendorRow,.captureStats,.dropMini{display:flex;align-items:center}
 .bagActions{gap:7px}
 .bagActions button{height:32px;color:#e8d2ae;font-size:14px;background:linear-gradient(#343038,#1e1b1d);border:1px solid #665746;box-shadow:inset 0 0 0 1px #111118;padding:0 8px}
-.bagActions button:hover,.breakpoints button:hover,.forgeTabs button:hover,.subForge button:hover,.vList button:hover,.lootTabs button:hover,.raidChoices button:hover,.diffChoices button:hover,.offer:hover{background-color:#463e35;color:#ffe3b8;filter:brightness(1.22)}
+.bagActions button:hover,.breakpoints button:hover,.forgeTabs button:hover,.subForge button:hover,.vList button:hover,.offer:hover{background-color:#463e35;color:#ffe3b8;filter:brightness(1.22)}
 .bagActions img{height:28px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 43%,transparent 77%)}
 .bagActions b{color:var(--teal)}
 #lootBtn{color:#f2dfb4;background:linear-gradient(#534331,#2b2118);padding-left:11px}
@@ -10,7 +10,7 @@
 .breakpointLabel{color:var(--dim)}
 .breakpoints{gap:3px}
 .breakpoints button{flex:1;font-size:13px;height:32px;border:1px solid #474750;background:#1e2028;color:#c5c9d1}
-.breakpoints button[aria-pressed=true],.diffChoices button[aria-pressed=true]{border-color:var(--brass);background:linear-gradient(#6a5136,#372a1f);color:#ffdfa8}
+.breakpoints button[aria-pressed=true]{border-color:var(--brass);background:linear-gradient(#6a5136,#372a1f);color:#ffdfa8}
 .scenarioInfo:has(.breakpoints) p{min-height:unset}
 .rail .slotText b{font-variant-numeric:tabular-nums}
 .workshop,.bagWindow{width:min(990px,calc(100% - 28px));background:#090c11}
@@ -19,9 +19,9 @@
 .growth{background:#09090f;--shine:#d6b476;--warm:#d8743c;color:var(--white)}
 .growth.magic{--shine:#d99cf1;--warm:#9d5bc8}
 .growth.hone{--shine:#f9cc80;--warm:#bb8a4c}
-.forgeTabs,.lootTabs{height:45px;border-bottom:1px solid #54473a;background:linear-gradient(#101116,#171518);padding:0 15px}
-.forgeTabs button,.lootTabs button,.subForge button{height:100%;padding:0 29px;color:#b6b7bc;font-weight:600;position:relative;border-bottom:2px solid transparent}
-.forgeTabs button[aria-pressed=true],.subForge button[aria-pressed=true],.lootTabs button[aria-pressed=true]{background:radial-gradient(ellipse at bottom,#b48856a6,#88654426 64%,transparent 84%);color:#fff1ce;border-bottom-color:#edc388;text-shadow:0 1px 6px #ffe9a445}
+.forgeTabs{height:45px;border-bottom:1px solid #54473a;background:linear-gradient(#101116,#171518);padding:0 15px}
+.forgeTabs button,.subForge button{height:100%;padding:0 29px;color:#b6b7bc;font-weight:600;position:relative;border-bottom:2px solid transparent}
+.forgeTabs button[aria-pressed=true],.subForge button[aria-pressed=true]{background:radial-gradient(ellipse at bottom,#b48856a6,#88654426 64%,transparent 84%);color:#fff1ce;border-bottom-color:#edc388;text-shadow:0 1px 6px #ffe9a445}
 .forgeTabs svg{width:19px;color:#c5ad86}
 .forgeLayout{display:grid;grid-template-columns:216px 1fr}
 .vList{display:grid;grid-template-rows:repeat(8,1fr);gap:4px;padding:13px 0 13px 15px;background:linear-gradient(90deg,#111018,#09090f);z-index:1}
@@ -117,8 +117,6 @@
 .bagLayout{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:612px}
 .lootSide,.bagSide{min-width:0;padding:18px;background:linear-gradient(143deg,#201e27,#0c0f14 46%)}
 .lootSide{border-right:1px solid #504739;max-height:min(730px,calc(100dvh - 84px));overflow:auto;scrollbar-width:thin;scrollbar-color:#715f49 #11151a}
-.lootTabs{margin:-18px -18px 14px;padding:0}
-.lootTabs button{font-size:13px;flex:1;padding:0 4px}
 .bagOutfit{display:grid;grid-template-columns:45px minmax(0,1fr) 45px;padding:12px;gap:4px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 3%,#60412e65,transparent 62%),#080b0e;border:1px solid #534638}
 .bagRail{display:grid;grid-template-rows:repeat(8,1fr);gap:6px;z-index:1;--size:43px}
 .bagRail button{position:relative}
@@ -131,29 +129,10 @@
 .lootSide h3{font:550 19px var(--serif);color:#f2ddbb;margin:10px 0 9px}
 .lootSide p,.lootSide>small{display:block;font-size:14px;margin:11px 0}
 .lootSide>small{font-size:13px}
-.lootRow,.raidChoices,.diffChoices{gap:6px;margin:10px 0}
+.lootRow{gap:6px;margin:10px 0}
 .lootRow button{flex:1;padding:7px}
-.raidChoices{display:grid;gap:6px}
-.raidChoices button{display:flex;flex-direction:column;justify-content:center;align-items:start;gap:1px;padding:7px 16px;height:61px;border:1px solid #42434b;background:linear-gradient(95deg,#10141dfc,#10172785),url(assets/ruins.webp) center 44% /cover;position:relative;text-shadow:1px 1px 4px #000;font:550 17px var(--serif)}
-.raidChoices button:nth-child(2){background-image:linear-gradient(90deg,#14111bfd,#160f21bb 44%,transparent),url(assets/serca.webp);background-position:50% 20%}
-.raidChoices button:nth-child(3){background-image:linear-gradient(90deg,#0b101bfd,#101426ae 50%,transparent),url(assets/belgardin.webp);background-position:50% 33%}
-.realGate{border-top:1px solid #454040;padding-top:8px}
-.raidChoices button[aria-pressed=true]{border-color:#d4ad70;box-shadow:inset 3px 0 #e6bf7a;filter:brightness(1.22)}
-.raidChoices button[aria-pressed=true]:after{content:"◆";font-size:14px;position:absolute;right:15px;color:var(--gold);text-shadow:0 0 10px #f2aa33}
-.raidChoices small{color:#dad7ce;font:500 13px var(--font)}
-.diffChoices button{flex:1;color:#cdd0da;background:#1a1c23;border:1px solid #46454b;min-height:34px;font-size:14px}
-.lootPlate{padding:13px;margin:12px 0;border:1px solid #4d4743;background:radial-gradient(ellipse at top,#47321e66,transparent 86%),#11131a}
-.lootPlate>b{font-size:17px;color:#f2d5a8}
-.lootPlate small,.offer small{display:block;margin:4px 0}
 .dropMini{flex-wrap:wrap;--size:35px;gap:6px;margin:10px 0}
 .vendorRow,.captureStats{justify-content:space-between;color:#d9c1a0;font-size:14px;gap:5px}
-.entryWarn{color:#ffbf80}
-.rates{display:flex;flex-wrap:wrap;gap:4px 13px;padding-top:6px}
-.rates span{color:var(--tone);font-size:14px}
-.lootField{display:flex;flex-direction:column;gap:6px;color:#d7bd94;margin:12px 0}
-.lootField select{width:100%;color:#eee}
-.captureItem{display:inline-block;padding:3px 5px;color:#d8dce4;font-size:13px}
-.compassOptions{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
 .offer{min-height:52px;display:block;border:1px solid #6c5839;background:#211b19;color:#ecd2aa}
 #runHistory{color:var(--teal);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:5px 0}
 .logLine{border-bottom:1px solid #32343a;padding-bottom:9px}
@@ -199,8 +178,6 @@
   .vList button{--size:40px;padding:4px 6px}
   .forgeInner{padding-inline:14px}
   .vCrest{margin-inline:-14px}
-  .raidChoices button{font-size:16px}
-  .lootTabs button{font-size:12px}
   .bagSide{padding:10px}
   .breakpoints button{font-size:11px}
   .bagActions button{font-size:13px;padding:0 6px}
@@ -265,32 +242,18 @@
   .ancientBox .material b{display:flex;gap:6px}
   .forgeCost,.forgeMessage,.vNote{text-shadow:0 1px 3px black;background-color:#0b090a96}
   .vArt{opacity:.45}
-  .raidChoices button:nth-child(n){background-position:84% center;background-image:linear-gradient(#10121b77,#0c0e17bf),var(--raid-image)}
-  .raidChoices button:nth-child(1){--raid-image:url(assets/ruins.webp)}
-  .raidChoices button:nth-child(2){--raid-image:url(assets/serca.webp)}
-  .raidChoices button:nth-child(3){--raid-image:url(assets/belgardin.webp)}
   .bagLayout{min-height:0}
   .lootSide{max-height:none;padding:10px;border:0}
-  .lootTabs{margin:-10px -10px 9px;height:45px}
-  .lootTabs button{font-size:12px}
   .bagOutfit{padding:8px 16px;grid-template-columns:35px minmax(0,1fr) 35px}
   .bagRail{--size:35px;gap:4px}
   .bagRail b{font-size:11px}
   .lootRow button{display:block;font-size:14px;padding-inline:0}
   .lootSide h3{font-size:17px;margin:6px 0 8px}
-  .raidChoices{grid-template-columns:repeat(3,1fr);gap:4px}
-  .raidChoices button{height:76px;font-size:14px;padding:5px 6px;line-height:1.08;text-align:left}
-  .raidChoices button[aria-pressed=true]:after{display:none}
-  .raidChoices small{font-size:11px;line-height:1.15}
-  .lootPlate{margin:8px 0;padding:7px 9px}
   .lootRow{margin:6px 0}
   .lootSide p,.lootSide>small{font-size:12px;margin:6px 0}
   .bagBar{gap:5px}
-  .diffChoices button{min-height:44px}
-  .lootSide .weekRow button{min-height:48px;font-size:14px}
-  .lootSide .weekRow .primary{padding-inline:0}
   #runHistory{min-height:44px}
-  .bagBar select,.lootField select{font-size:16px;min-height:44px}
+  .bagBar select{font-size:16px;min-height:44px}
   .bagBar button{font-size:14px;padding:6px 9px}
   .bagBar span{font-size:12px}
   .bagItem b{font-size:12px}
@@ -330,7 +293,6 @@
   .toolbar label{font-size:11px}
   .bagActions button{font-size:12px;padding:0 6px}
   .equippedTitle{font-size:12px}
-  .lootTabs button{font-size:11px;padding:0 2px}
   .vList button{padding:1px}
   .forgeFooter button{font-size:12px}
   .feedRow .icon{display:none}
@@ -341,9 +303,6 @@
 @media(max-width:340px){
   .hone .honeStats{flex-wrap:wrap;gap:0 10px;font-size:13px;white-space:nowrap}
   .infuseCost{gap:8px;white-space:nowrap}
-  .lootSide .weekRow{grid-template-columns:1fr auto}
-  .weekRow .primary{grid-area:2/1/3/3}
-  .weekRow .primary{text-wrap:balance}
 }
 @media(max-height:765px) and (min-width:761px){
   .vList{grid-template-rows:repeat(8,minmax(52px,1fr))}
@@ -361,21 +320,12 @@
   #bagInspect{min-height:104px}
   .emptyBag{min-height:77px}
   .lootSide{padding-block:12px}
-  .lootTabs{height:40px;margin-top:-12px}
   .lootSide h3{margin:9px 0 6px}
   .lootSide p{font-size:13px;margin:7px 0}
-  .raidChoices button{height:50px}
-  .lootPlate{margin:7px 0;padding:8px}
 }
 @media(min-width:761px){
   .lootSide{padding-bottom:9px}
   .lootSide p{margin:7px 0;font-size:13px}
-  .lootSide .realGate .lootRow{margin:6px 0}
-  .lootPlate{margin:9px 0}
-  .lootSide .realGate small{font-size:12px}
-  .lootSide:has(.realGate) .raidChoices button{height:56px}
-  .lootSide:has(.realGate) .lootPlate{padding:9px}
-  .lootSide:has(.realGate) .lootRow{margin:7px 0}
 }
 /* Costs, stats and practice */
 .shortage{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;margin:2px 0}
@@ -384,10 +334,6 @@
 .honeStats b{color:#f0dfba;margin-left:8px;font-variant-numeric:tabular-nums}
 .honeStats em{font-style:normal;color:#a9e471;margin-left:4px}
 .material small{color:#a59db0;font-size:12px}
-.weekRow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:10px 0}
-.weekRow small{display:block;color:#b8ab97}
-.weekRow button{padding:7px 10px}
-.lootSide h4.lootSub{font:550 15px var(--serif);color:#dcc8a4;margin:12px 0 -2px}
 /* A laptop window has the width for the drawn scene but not the height, so from
    1000 pixels wide the flowing layout has a shape of its own. --spare is the height
    left over what the longest screen needs, and the art and the gaps share it. */
@@ -468,8 +414,8 @@
 #presentBar button{min-height:30px;padding:3px 12px}
 #presentBar input{width:88px}
 #presentBar small{color:#a79f93}
-.presenting footer,.presenting #info,.presenting #reset,.presenting #saveStatus,.presenting .growth .vNote,.presenting .lootSide>p,.presenting .lootSide>small,.presenting .lookInfo{visibility:hidden}
-.presenting .growth .vNote,.presenting .lootSide>p,.presenting .lootSide>small{display:none!important}
+.presenting footer,.presenting #info,.presenting #reset,.presenting #saveStatus,.presenting .growth .vNote,.presenting :is(.lootNotes,.lootFoot),.presenting .lookInfo{visibility:hidden}
+.presenting .growth .vNote,.presenting :is(.lootNotes,.lootFoot){display:none!important}
 .presenting .titlebar:after{content:"Fan simulator · Korean launch data";margin-left:auto;padding:0 12px;font:500 13px var(--sans,inherit);color:#b9ad97a8}
 .presenting #modal .titlebar:after{order:1}.presenting #modal #close{order:2;margin-left:0}
 .fxAir,.fxLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

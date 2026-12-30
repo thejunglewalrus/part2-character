@@ -41,10 +41,14 @@
     delete s.worn[slot.id];
   }
   // Everything owned in this slot, handed over when bag gear takes its place.
-  function release(slot){
-    const s=workshopState(),held=s.parked?.[slot.id],own=ownPiece(slot);
-    if(s.parked)delete s.parked[slot.id];
+  function owned(slot){
+    const held=workshopState().parked?.[slot.id],own=ownPiece(slot);
     return held&&held!==own?[own,held]:[own];
+  }
+  function release(slot){
+    const s=workshopState(),all=owned(slot);
+    if(s.parked)delete s.parked[slot.id];
+    return all;
   }
   function replacePiece(slot,p){
     const id=slot.id;
@@ -154,6 +158,10 @@
       '<div class="bound">Bound to character · Untradable</div></div></section>';
   }
 
+  // What a drop card compares: the worn piece, the other of a pair and, from the bag,
+  // the piece it is about.
+  const dropFacts=(slot,piece)=>({slot,piece,worn:wornPiece(slot),twin:slot.pair==null?null:wornPiece(slots[slot.pair]),levels:equipped(),path:current});
+  const presenting=()=>document.body.classList.contains('presenting');
   // The tooltip is attached to the slot, independent of pointer speed.
   // `draft` holds what is typed in the transfer form until it is applied or closed.
   let anchor=null, returnTo=null, draft=null;
@@ -165,9 +173,13 @@
   function fitTip() {
     if (!anchor) return;
     const r=anchor.querySelector('.icon')?.getBoundingClientRect() || anchor.getBoundingClientRect();
-    const gap=8,w=tip.offsetWidth,h=tip.offsetHeight;
-    const right=innerWidth-r.right, left=r.left;
-    const x=right>=w+gap*2 || right>=left ? r.right+gap : r.left-w-gap;
+    const gap=8,right=innerWidth-r.right,left=r.left;
+    // Two cards share the wider side of the slot, down to where they stay readable.
+    tip.style.maxWidth=tip.querySelector('.dropCard')?Math.max(470,Math.max(left,right)-gap*2)+'px':'';
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    const onRight=right>=w+gap*2 || right>=left,x=onRight ? r.right+gap : r.left-w-gap;
+    // What belongs to the piece stays beside it, and where it drops goes outside.
+    tip.classList.toggle('toLeft',!onRight);
     tip.style.left=Math.max(gap, Math.min(x, innerWidth-w-gap))+'px';
     tip.style.top=Math.max(gap, Math.min(r.top,innerHeight-h-gap))+'px';
   }
@@ -193,6 +205,7 @@
   // the pointer. Nobody aimed at that. Keys have no position and always count.
   let pressed=null,turned=0;
   const turn=()=>{turned=performance.now();};
+  Drops.turned=turn;
   for(const type of ['mousedown','click'])addEventListener(type,e=>{
     if(!e.detail)return;
     const {clientX:x,clientY:y,timeStamp:time}=e;
@@ -200,7 +213,7 @@
     else if(type==='click')pressed={x,y,time,at:performance.now()};
   },true);
   function open(title,kind,html) {
-    turn();hideTip();
+    turn();hideTip();Drops.shut();
     shop.hideItem();
     draft=null;
     if(!modal.open) returnTo=document.activeElement;
@@ -214,10 +227,12 @@
     content.scrollTop=0;
   }
   function close(){
-    shop.hideItem();
+    shop.hideItem();Drops.shut();
     draft=null;
     if(!modal.open)return;
     FX.skip();
+    // A raid banner or a drop list ends with the window it belongs to.
+    Moments.stop();
     Moments.close(modal.matches('.packOnly')?'bag':'window');
     document.documentElement.classList.remove('covered');
     modal.close();turn();idle();
@@ -270,7 +285,12 @@
     el.dataset.slot=slot.id;
     el.setAttribute('aria-haspopup','dialog');
     $(slot.id<6?'#left':slot.id<8?'#weapons':slot.id<14?'#right':'#artifacts').append(el);
-    attachTip(el,()=>card(slot,equipped()[slot.id],'Equipped',null,true)+'<div class="cardHint">'+sourceText(slot)+'<br><b>Upgrade · '+(slot.id>=8?'Magick Infusion':'Honing')+' &amp; Refine</b></div>');
+    attachTip(el,()=>{
+      const main=card(slot,equipped()[slot.id],'Equipped',null,true)+'<div class="cardHint">'+sourceText(slot)+'<br><b>Upgrade · '+(slot.id>=8?'Magick Infusion':'Honing')+' &amp; Refine</b></div>';
+      // A recording keeps the tooltip the video plans measured, and a phone has no room beside it.
+      const drops=presenting()||innerWidth<=760?'':Drops.card(dropFacts(slot));
+      return drops?'<div class="tipMain">'+main+'</div>'+drops:main;
+    });
     el.onclick=e=>e.shiftKey?inspect(slot):shop.upgrade(slot.id);
     el.onkeydown=e=>{
       let next=slot.id;
@@ -773,7 +793,7 @@
     '<h3>What you’re seeing</h3><p>A fan preview using the December 23 Korean update. Tracer, the sample name, badges and wardrobe are illustrative. Builds and bags save in this browser when local storage is available.</p>'+
     '<h3>Base &amp; Ark Booster</h3><p>The tutorial shows 50.00. Another Tracer reaches 212.50 with mixed gear. A chapter 1 capture shows 275.00. Every 275 slot now has a recorded item tooltip across the tutorial captures. No Western Powerpass rewards are assumed. The Korean guide lists 1725 at completion. Booster Plus is separate.</p>'+
     '<h3>Transfer &amp; gear trials</h3><p>Amazon’s table sets rarity, item level and the new Refine. Honing carries over to the slot. A value marked ≈ is our estimate from the item level. Enter six regular piece levels, 51–1800. Teal diamonds mark changes. Purple diamonds mark saved infusions. Trying a piece on never costs you gear. Restore brings your own piece back. Every set of six levels keeps its own build.</p>'+
-    '<h3>Inventory &amp; upgrades</h3><p>Get loot offers weekly raids, simulated Korean View Reward chests and real drops from the Korean server. New characters also get the Ark Booster story steps. Raid odds are Korea’s View Reward odds from December 23. Slot draws are modeled. A replay marked ≈ uses a grade-based level where the footage hid it. Requests show generated offers. The Compass uses current averages in place of last week’s records.</p>'+
+    '<h3>Inventory &amp; upgrades</h3><p>Get loot plays a whole week at one press. Below that button is everything it holds, by how often it comes: requests every day, then the raids with simulated Korean View Reward chests, the Golden Compass and Guardian Frontier every week. Real drops from the Korean server follow. New characters also get the Ark Booster story steps. Raid odds are Korea’s View Reward odds from '+P.oddsDate+'. Slot draws are modeled. A replay marked ≈ uses a grade-based level where the footage hid it. Requests show generated offers. The Compass uses current averages in place of last week’s records. For Guardian Frontier, stages 2 to 15 come from a Korean fan site, and which stage you clear is our guess.</p>'+
     '<p>Each new bag starts with 32 example spares and 13 stacks of upgrade materials. The amounts are examples. New drops go to the front. Refine consumes a matching unrefined duplicate. Press I to toggle Inventory or Shift-click an equipped item to compare.</p>'+
     '<h3>Costs &amp; Gold</h3><p>Upgrades spend Gold, Silver and materials from your bag at Korean launch prices. Bound Gold is spent first. Clear raids for Korea’s weekly Gold, restock the example materials, or switch on Free practice. A price marked estimate has not been seen on screen.</p>'+
     '<h3>Animations &amp; sound</h3><p>The vendor scenes, upgrade effects and sounds were recovered from Korean player footage of December 23 and follow its timing. No footage shows an Ancient Refine opening a line, so that moment borrows the line reroll glow. Some armor pieces share one equip sound. Sound and animations have their own switches in every title bar.</p>'+
@@ -829,7 +849,7 @@
     // An effect that ends in a tab left behind must not save the older character. A
     // tab that only looked around since both were the same has nothing to lose.
     const last=known,other=newer(),ahead=other&&whole(other);
-    if(other&&ahead!==whole(live())&&!(last&&ahead===whole(JSON.parse(last)))){take(other);return;}
+    if(other&&ahead!==whole(live())&&!(last&&ahead===whole(read(last)))){take(other);return;}
     blank=false;
     const state=live(),text=JSON.stringify(state);
     $('.identity').classList.toggle('sample',untouched(state));
@@ -853,6 +873,9 @@
     transfer(data.inputs);
     return true;
   }
+  // Korea's odds page said +7% by mistake until December 30, 2026. It is +6%, so
+  // the special pieces in older saves change with it.
+  const read=text=>JSON.parse(text.replaceAll('"special":7','"special":6'));
   function load(data){
     current=data.current;stage=data.stage;inputs=data.inputs;home=data.home;profiles=data.profiles||{};
     for(const [dest,source] of [[sessions,data.sessions],[trials,data.trials],[pinned,data.pinned],[refinements,data.refinements],[maxSnapshots,data.maxSnapshots],[avatar,data.avatar]]) dest.splice(0,3,...source);
@@ -869,7 +892,7 @@
     try{
       const text=localStorage.getItem(saveKey);
       if(text===known)return null;
-      const data=JSON.parse(text);
+      const data=read(text);
       if(!valid(data))return null;
       known=text;
       return data;
@@ -898,9 +921,9 @@
   }
   const bagVisible=restore();
   const shop=Workshop.create({
-    open,close,render,icon,svg,report,inspect,session:workshopState,levels:equipped,persist,bagVisible,
+    open,close,render,icon,svg,report,inspect,session:workshopState,levels:equipped,persist,bagVisible,dropFacts,presenting,
     saved:()=>storageStatus,
-    get:wornPiece,set:replacePiece,release,readPin:slotRoll,writePin,
+    get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,
     role:()=>$('#maxRole').value==='support',
     context:()=>({current,stage,inputs})
   });

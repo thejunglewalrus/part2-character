@@ -121,13 +121,12 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
 .packOnly{width:min(520px,calc(100% - 14px))}
 .packOnly #content{padding:0}
 .packOnly .titlebar h2:before{content:"";width:44px;height:38px;display:block;background:url(assets/bag.webp) center/contain no-repeat;mix-blend-mode:screen;margin-right:4px}
-.bagWindow{width:min(966px,calc(100% - 22px))}
+.bagWindow{width:min(1290px,calc(100% - 22px))}
 .bagWindow .bagLayout{min-height:0;grid-template-columns:minmax(0,1fr) minmax(360px,clamp(385px,calc(100dvh - 330px),512px))}
 .bagWindow #playerBag,.workshop #playerBag{border-left:1px solid #524b43}
-.bagWindow .lootSide{max-height:min(745px,calc(100dvh - 82px))}
+.bagWindow .lootSide{max-height:calc(100dvh - 88px)}
 /* An upright tablet shows a longer bag, so the rewards beside it run as far. */
 @media(min-width:761px) and (max-width:999px){.bagWindow .bagLayout .lootSide{max-height:calc(100dvh - 82px - var(--strip,0px))}}
-.bagWindow .lootTabs button{font-size:14px}
 .workshop .growth{min-width:0}
 @media(min-width:1110px){
   .workshop{width:min(1480px,calc(100vw - 24px))}
@@ -178,7 +177,6 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
   .bagWindow .bagLayout{display:flex;flex-direction:column}
   .bagWindow #playerBag{border-left:none}
   .bagWindow .lootSide{max-height:none}
-  .bagWindow .lootTabs button{font-size:13px}
   #playerBag{padding:0 7px 7px;--cols:7}
   #playerBag #bagGrid{height:auto;max-height:none;overflow:visible;mask-image:none;gap:16px 13px;padding-top:12px}
   .packSection h3 button:before{content:"";position:absolute;inset:-16px 0 -6px}

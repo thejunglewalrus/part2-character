@@ -4,7 +4,7 @@
   'use strict';
   const {slots}=Gear,P=Progression,S=Supply;
   const text=value=>JSON.stringify(value)??'';
-  const score=p=>p.level*1000+P.stats(p).grade*100+(p.special||0);
+  const {score}=P;
   // What goals look at, copied small and flat out of the live state so two
   // points in time can be compared.
   function read({current,stage,inputs,levels,session:s,worn,pins}){
@@ -13,7 +13,7 @@
     return {
       profile:[current,current===1?stage:'',current===2?inputs:''].join(),
       inputs:[...inputs],levels:[...levels],best,refine:worn.map(p=>p.refine),lines:worn.map(p=>text(p.lines)),own,
-      bag:text(s.bag),count:s.bag.length,runs:s.runs,clears:s.week?.clears.length??0,offers:s.offers.length,
+      bag:text(s.bag),count:s.bag.length,runs:s.runs,clears:s.week?.clears.length??0,offers:s.offers.length,told:s.told?.length??0,
       stones:['Weapon','Armor','Artifact','Accessory'].reduce((sum,g)=>sum+S.owned(s,S.stone(g).name),0),
       better:s.bag.filter(p=>score(p)>Math.min(best[p.slot],best[slots[p.slot].pair??p.slot])).length,
       hone:slots.map(({id})=>({level:s.hone[id]?.level??0,tries:s.hone[id]?.tries??0})),
@@ -37,7 +37,7 @@
     reworked:now=>now.drafts.some(d=>d?.left<3),
     saved:(now,last)=>last.drafts.some((d,i)=>d&&!now.drafts[i]&&now.pins[i]===d.lines),
     cleared:(now,last)=>now.clears>last.clears,
-    collected:(now,last)=>now.runs>last.runs&&now.count>last.count,
+    collected:(now,last)=>now.told>last.told,
     upgraded:(now,last)=>now.bag!==last.bag&&now.count>=last.count&&now.best.some((n,i)=>n>last.best[i]),
     returned:(now,last,first)=>now.bag!==last.bag&&now.best.some((n,i)=>n===first.best[i]&&n<last.best[i]),
     revealed:now=>now.offers>0,
@@ -96,14 +96,12 @@
       // pieces from Belgardin Master do.
       start(app){
         app.breakpoint(1770);
-        Object.assign(app.state().session,{activity:1,raid:2,difficulty:2});
         app.shop.inventory(true);
-      },show:'[data-bag=clear]',
-      goals:[goal('Clear a raid',checks.cleared),goal('Equip an upgrade',checks.upgraded)]},
+      },show:'[data-loot="2-2"]',
+      goals:[goal('Run a raid',checks.cleared),goal('Equip an upgrade',checks.upgraded)]},
     {id:'golden-compass',name:'Golden Compass · Korea',next:'dismantle',uses:'bag loot',
       start(app){
         app.breakpoint(1770);
-        app.state().session.activity=2;
         app.shop.inventory(true);
       },show:'[data-bag=compass]',
       goals:[goal('Reveal your six choices',checks.revealed),goal('Keep one',checks.kept)]},
@@ -112,7 +110,7 @@
       goals:[goal('Dismantle an Ancient spare',checks.dismantled)]},
     {id:'new-character',name:'New character · 50',next:'raid-loot',uses:'bag loot',
       start(app){app.scenario(0);app.shop.inventory(true);},show:'[data-bag=story]',
-      goals:[goal('Collect the first chest',checks.collected),goal('Equip best',checks.bestWorn)]},
+      goals:[goal('Collect the first step',checks.collected),goal('Equip best',checks.bestWorn)]},
     {id:'max',name:'Max build',next:'transfer-1725',uses:'max',
       start(app){app.breakpoint(1800);app.maxBuild();},show:'#rollTotals',
       goals:[goal('Open Roll totals',checks.totals)]}

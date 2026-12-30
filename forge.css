@@ -77,7 +77,27 @@
 .fgLabel{color:#e6e0d4}
 .fgSum{font-variant-numeric:tabular-nums;color:#f4efe6}
 .fgPart{color:#8fa6b8;font-size:16px}
-.fgQ{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:4px;border-radius:50%;background:#1c211d;border:1px solid #3f463f;font:600 13px var(--font);color:#9adf69}
+.fgStage .fgQ{position:relative;display:inline-grid;place-items:center;width:19px;height:19px;min-height:0;margin:0 4px 0 0;padding:0;border-radius:50%;background:#1c211d;border:1px solid #3f463f;font:600 13px var(--font);color:#9adf69;text-shadow:inherit;cursor:help}
+.fgQ:after{content:"";position:absolute;inset:-11px}
+.fgQ:is(:hover,[aria-expanded=true]){border-color:#9adf69;color:#d3ffb4}
+/* What a question mark explains. Nothing opens under a passing pointer in a recording. */
+.fgHelp{display:none;position:absolute;z-index:9;box-sizing:border-box;padding:.75em .95em;background:#0b090df7;border:1px solid #8a7550;border-radius:3px;box-shadow:0 8px 24px #000c;color:#e9e1d3;font:500 max(15px,calc(12.5px/var(--k,1)))/1.35 var(--font);text-align:left;white-space:normal}
+.fgT:has(>.fgQ[aria-expanded=true])+.fgHelp{display:block}
+@media(hover:hover){body:not(.presenting) .fgT:has(>.fgQ:hover)+.fgHelp{display:block}}
+#help-lines{left:480px;top:347px;width:39em;max-width:690px}
+#help-reroll{right:28px;top:414px;width:23em}
+#help-material{left:480px;bottom:273px;width:27em}
+#help-rework{right:28px;top:447px;width:23em}
+.fgHelp p{margin:0}
+.fgHelp p+p{margin-top:.55em}
+.fgHelp b{color:#f0cf8c}
+.fgHelp .pools{display:flex;gap:1.6em;margin:.6em 0}
+.fgHelp table{flex:1;border-collapse:collapse;font-size:.93em}
+.fgHelp caption{padding-bottom:.2em;color:#f0cf8c;text-align:left}
+.fgHelp :is(th,td){padding:.1em 0;font-weight:500;text-align:right;white-space:nowrap}
+.fgHelp th{color:#a9a196}
+.fgHelp :is(th,td):first-child{text-align:left}
+.fgHelp :is(th,td)+:is(th,td){padding-left:.7em}
 .fgDim{color:#a9a196;font-size:14px}
 .fgTiny{font-size:13px}
 .fgGold{color:#f0cf8c}

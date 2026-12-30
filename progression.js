@@ -1,5 +1,6 @@
 // Korean launch snapshot. Drop tables apply to EXTRA reward chests, per gate.
-// Each raid row: minimum item level, minimum Combat Power, two chest prices,
+// Each raid row: minimum item level (0: none asked, as in Korea since December 30),
+// minimum Combat Power, two chest prices,
 // then categorical weights for Rare / Epic / Legendary / Relic / Ancient / specials.
 (function(global){
   'use strict';
@@ -8,23 +9,26 @@
   const R=node?require('./rolls.js'):global.Rolls;
   if(node)require('./honing-data.js');
   const {slots,items,mean}=G;
+  // The day Korea's page showed these odds and chest prices. Players read it on the
+  // Get loot screen, on the drop cards and in the notes.
+  const oddsDate='Dec 30';
   const raids=[
     {name:'Horizon Cathedral',pool:'All 16 slots',ids:[0,16],rows:[
-      [1700,1000,4320,5280,[100]],
-      [1715,2350,5120,7680,[80,20]],
-      [1740,3900,6400,9600,[0,80,20]]
+      [0,1000,4320,5280,[60,40]],
+      [0,2350,5120,7680,[0,60,40]],
+      [0,3900,6400,9600,[0,40,60]]
     ]},
     {name:'Serca',pool:'Accessories & artifacts',ids:[8,16],rows:[
-      [1700,1250,4320,5280,[90,10]],
-      [1715,2650,5280,8160,[0,90,10]],
-      [1740,4400,6400,9600,[0,0,70,30]],
-      [1765,6900,8190,12290,[0,0,0,70,27,2.4,0.5,0.1]]
+      [0,1250,4320,5280,[60,40]],
+      [0,2650,5280,8160,[0,60,40]],
+      [0,4400,6400,9600,[0,0,70,30]],
+      [0,6900,8190,12290,[0,0,0,70,27,2.4,0.5,0.1]]
     ]},
     {name:'Belgardin',pool:'Weapons & armor',ids:[0,8],rows:[
-      [1715,2000,5120,7680,[90,10]],
-      [1740,3400,6400,9600,[0,90,10]],
-      [1765,5700,7940,11900,[0,0,60,25,15]],
-      [1790,8800,9600,14400,[0,0,0,70,27,2.4,0.5,0.1]]
+      [0,2000,5120,7680,[60,40]],
+      [0,3400,6400,9600,[0,60,40]],
+      [0,5700,7940,11900,[0,0,60,25,15]],
+      [0,8800,9600,14400,[0,0,0,70,27,2.4,0.5,0.1]]
     ]}
   ];
   // Gold for clearing every gate, KR notice 13623, by difficulty. A character
@@ -32,6 +36,11 @@
   const clearGold=[[30000,40000,50000],[30000,42000,50000,64000],[40000,50000,62000,75000]];
   const clearBound=[[30000,40000,50000],[30000,31500,25000,16000],[40000,25000,15500,0]];
   const weeklyClears=2;
+  // The item level at which a difficulty suits a character, for the one-week
+  // button. These are Korea's entry levels of December 23, kept apart from `raids`
+  // on purpose: entry stopped asking for an item level on December 30, and this still has to know.
+  const suits=[[1700,1715,1740],[1700,1715,1740,1765],[1715,1740,1765,1790]];
+  const suited=(raid,difficulty,average)=>average>=suits[raid][difficulty];
   // Every price takes bound Gold first, so one number keeps count: how much
   // the character will have spent in all when the bound Gold is gone.
   function earnBound(s,gold){
@@ -52,7 +61,7 @@
     return s.week;
   }
   const modes=['Normal','Hard','Master','Nightmare'];
-  const qualities=['Rare','Epic','Legendary','Relic','Ancient','Ancient +3%','Ancient +7%','Ancient +10%'];
+  const qualities=['Rare','Epic','Legendary','Relic','Ancient','Ancient +3%','Ancient +6%','Ancient +10%'];
   const resources=['Weapon tuning stone','Armor tuning stone','Artifact tuning stone','Accessory tuning stone','Astrogem','Bound gold','Card pack','Artifact cores','Accessory cores','Destruction stones','Guardian stones','Engraving slot recipes'];
   const session=()=>({bag:[],worn:{},hone:{},magic:{},newIds:[],history:[],next:1,spend:0,silver:0,runs:0,activity:null,difficulty:null,offers:[]});
   function pick(weights,rng){
@@ -65,6 +74,8 @@
     const meta=items[piece.base]??items[piece.level];
     return {...meta,level:piece.level,refine:piece.refine,special:piece.special||0};
   }
+  // What counts as better: item level, then rarity, then a special bonus.
+  const score=p=>p.level*1000+stats(p).grade*100+(p.special||0);
   function matches(a,b){
     if(!a||!b||b.refine!==0||a.refine>5)return false;
     const x=stats(a),y=stats(b);
@@ -83,7 +94,7 @@
     return Array.from({length:difficulty===3?3:2},()=>{
       const index=pick(row[4],rng);
       const slot=start+Math.floor(rng()*(end-start));
-      return fresh(slot,1700+Math.min(index,4)*25,r.name+' · '+modes[difficulty]+' View Reward',[0,0,0,0,0,3,7,10][index]);
+      return fresh(slot,1700+Math.min(index,4)*25,r.name+' · '+modes[difficulty]+' View Reward',[0,0,0,0,0,3,6,10][index]);
     });
   }
   // For previews without a previous week, use current left and right averages
@@ -111,6 +122,11 @@
       return {special,drops};
     });
   }
+  // Guardian Frontier, by stage: first, last, and the item level of the piece you
+  // pick. Stage 1 was seen in Korea's game, the others are a fan site's. Which stage
+  // a character clears is not known, so our guess is the band of that side.
+  const frontierStages=[[1,3,1700],[4,5,1725],[6,8,1750],[9,10,1775],[11,15,1800]];
+  const frontier=(levels,id)=>fresh(id,band(levels,id),'Guardian Frontier');
   function honeInfo(s,id){
     const sub=id===6?'weapon':id===7?'vambraces':'armor';
     const slot=s.hone[id]??={level:0,energy:0,boost:false,tries:0};
@@ -190,7 +206,7 @@
     }
     return false;
   }
-  const api={raids,clearGold,clearBound,weeklyClears,earnBound,clearRaid,nextWeek,modes,qualities,session,fresh,stats,matches,add,gate,request,compass,band,honeInfo,hone,energyText,refineCost,refineSilver,priceEstimated,startLine,startLines,makeLine,refine,infusionXP};
+  const api={raids,oddsDate,clearGold,clearBound,weeklyClears,suited,earnBound,clearRaid,nextWeek,modes,qualities,session,fresh,stats,score,matches,add,gate,request,compass,band,frontierStages,frontier,honeInfo,hone,energyText,refineCost,refineSilver,priceEstimated,startLine,startLines,makeLine,refine,infusionXP};
   if(node)module.exports=api;
   else global.Progression=api;
 })(globalThis);

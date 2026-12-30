@@ -56,7 +56,7 @@
     const face=(slot,item)=>mode==='refine'?icon(slot,item):'<i class="icon">'+ForgeView.slotArt(slot.id)+'</i>';
     function top(s,slot,p){
       const item=P.stats(p);
-      return '<div class="vCrest"><div class="itemNest">'+face(slot,item)+'</div>'+ForgeView.stays(mode)+'</div>'+
+      return '<div class="vCrest"><div class="itemNest">'+face(slot,item)+'</div>'+ForgeView.stays(mode)+Drops.gearLine(ctx.dropFacts(slot),'data-forge="drops"')+'</div>'+
         '<div class="vTitle '+(mode==='refine'?'g'+item.grade:'')+'" data-ui="title"><b>'+slot.name+(mode==='refine'?' · '+item.rarity:' slot')+'</b>'+
         '<small>Item Lv. '+item.level+(mode==='refine'&&p.special?' · +'+p.special+'% special':'')+'</small></div>';
     }
@@ -134,7 +134,7 @@
             '<b class="'+(l?'grade-'+l.grade:'muted')+'">'+(l?'+'+R.amount(m,l.effect,l.grade)+' · '+R.grades[l.grade]:'—')+'</b>'+wheel('grade',i)+'</div>';
         }).join('')+'</div>'+mat('controller','Reworks',(trial?trial.remaining+' left':'—')+'<br><small title="'+spare+'s in your bag">'+n(Supply.owned(s,spare))+' owned</small>')+'</div>'+
         '<div class="rerollKey">↻ Effect <span>↻ Grade</span></div>'+
-        '<div class="forgeAct"><div class="infuseCost">'+mat(m.artifact?'artifact-core':'accessory-core',m.artifact?'Artifact cores':'Accessory cores',ratio(s,m.artifact?'Artifact cores':'Accessory cores',10))+'<div>Cost in Korea <b class="'+(missing.includes('Gold')?'down':'')+'">'+n(m.artifact?3000:1000)+' Gold</b></div></div>'+
+        '<div class="forgeAct"><div class="infuseCost">'+mat(m.artifact?'artifact-core':'accessory-core','Magick Cores',ratio(s,m.artifact?'Artifact cores':'Accessory cores',10))+'<div>Cost in Korea <b class="'+(missing.includes('Gold')?'down':'')+'">'+n(m.artifact?3000:1000)+' Gold</b></div></div>'+
         shortage(missing)+'<div class="forgeBtns">'+act('save','Save to slot','secondary',!trial)+btn('roll','Magick Infusion',blocked)+'</div></div>'+
         '<p class="vNote">'+(trial&&saved?'Saved · '+saved.lines.map(l=>value(l,saved)).join(' · '):'Roll three effects, then rework a type or grade up to three times. Saving ends reworks. A new roll replaces the unsaved set.')+'</p>';
     }
@@ -163,7 +163,7 @@
     function model(s,slot,p,footer){
       const item=P.stats(p),free=Supply.free,armor=slot.id<6;
       const ids=sequence.filter(i=>mode==='hone'?i<8:mode==='magic'?i>=8:active<8?i<8:i>=8);
-      const v={mode,active,footer,free,feedback,success,name:slot.name,kind:slot.kind,group:slot.group,piece:p,art:icon(slot,item),
+      const v={mode,active,footer,free,drops:Drops.gearLine(ctx.dropFacts(slot),'data-forge="drops"'),feedback,success,name:slot.name,kind:slot.kind,group:slot.group,piece:p,art:icon(slot,item),
         grade:item.grade,rarity:item.rarity,gold:Supply.gold(s),silver:Supply.silver(s),average:G.format(G.mean(ctx.levels())),
         rail:ids.map(id=>{
           const it=P.stats(get(slots[id])),worn=get(slots[id]),level=s.hone[id]?.level??0;
@@ -177,7 +177,7 @@
         const bonusOnly=p.refine===5&&!!selected,cap=p.refine>=5&&!bonusOnly,ancient=item.tier===4&&item.grade===6;
         const {stone,owned,gold,reason}=Dismantle.price(s,slot);
         Object.assign(v,{cost,estimated:!!cost&&P.priceEstimated(p),coins:P.refineSilver(p),selected,matches:choices.length,missing,blocked,bonusOnly,cap,ancient,stone,owned,fee:gold,
-          lines:Array.from({length:5},(_,i)=>lineInfo(s,slot,p,i)),capText:'This piece has reached Refine 5.',
+          lines:Array.from({length:5},(_,i)=>lineInfo(s,slot,p,i)),pools:[1,3].map(line=>R.refine(slot,line,p.lines?.support??ctx.role())),capText:'This piece has reached Refine 5.',
           note:!selected&&!cap?'Get loot to find another unrefined '+item.rarity+' '+slot.kind+'.':'Consumes one unrefined matching piece. Refine always succeeds.',
           help:p.refine===0?'Refine once to open your first line.':reason?reason+'. '+(!owned?'Dismantle Tier 4 Ancient '+slot.group.toLowerCase()+' gear.':''):''});
       }else if(mode==='hone'){
@@ -258,6 +258,8 @@
         const b=e.target.closest('button');
         if(!b||b.disabled)return;
         const d=b.dataset,cmd=d.forge;
+        if(d.help){const open=b.getAttribute('aria-expanded')!=='true';unhelp();b.setAttribute('aria-expanded',open);return;}
+        if(cmd==='drops'){Drops.open(Drops.card(ctx.dropFacts(slot)),b);return;}
         let selector=cmd?'[data-forge="'+cmd+'"]':null;
         feedback='';success=false;
         let scene=null;
@@ -372,6 +374,14 @@
       const held=playing||$('.growth').contains(document.activeElement);
       FX.skip();draw(held&&last);
     }
+    // Escape or a press anywhere else closes a question mark's explanation.
+    function unhelp(){
+      const open=document.querySelectorAll('.fgQ[aria-expanded=true]');
+      for(const b of open)b.setAttribute('aria-expanded',false);
+      return open.length>0;
+    }
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&unhelp()){e.preventDefault();e.stopPropagation();}},true);
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fgQ,.fgHelp'))unhelp();},true);
     wide.addEventListener('change',relayout);
     tall.addEventListener('change',relayout);
     addEventListener('resize',relayout);

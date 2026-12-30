@@ -1,0 +1,207 @@
+/* Get loot: a week at one press, then every reward by how often it comes. */
+.lootSide{container-type:inline-size;padding:10px 16px 12px}
+/* The browser must not shift the list by itself when a part of it changes height. */
+.bagWindow #content,.lootSide{overflow-anchor:none}
+.lootSide>*+*{margin-top:8px}
+.lootSide>[hidden]{display:none}
+.lootSide h3{margin:0;font:550 19px/1.2 var(--serif)}
+.lootSide h3 small{font:500 13px var(--font);color:#b8ab97;margin-left:6px}
+.lootSide h4{margin:0;font:550 17px/1.15 var(--serif);color:#f2ddbb}
+
+/* The one big button. Its glow and its light move slowly, and only by opacity and
+   turning, which costs a browser no new painting. */
+.lootSide>.weekGo{position:relative;display:block;width:calc(100% - 12px);margin:5px 6px 12px;padding:15px 14px;text-align:center;color:#fff6dd;text-shadow:0 1px 3px #4a2600,0 0 14px #ffdf8f;border:1px solid #ffe2a0;background:radial-gradient(ellipse 60% 130% at 50% 0,#ffd87a,#c4791b 55%,#6d3705);box-shadow:0 0 0 3px #1a120a,0 0 0 4px #b98a3f,0 0 26px 5px #ffae3a88,inset 0 0 22px #fff0b566}
+.lootSide>*+.weekGo{margin-top:16px}
+.lootSide>.weekGo+*{margin-top:0}
+.weekGo:before{content:"";position:absolute;inset:-4px;pointer-events:none;box-shadow:0 0 30px 8px #ffb84a8c,0 0 70px 14px #ff8a1e66;animation:weekGlow 4.5s ease-in-out infinite alternate}
+.weekGo i{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.weekGo u{position:absolute;left:50%;top:50%;width:130%;aspect-ratio:1;margin:-65% 0 0 -65%;background:conic-gradient(from 20deg at 50% 50%,#fff0 0 8deg,#fff3c84d 14deg,#fff0 22deg 70deg,#fff3c838 78deg,#fff0 88deg 160deg,#fff3c84d 170deg,#fff0 180deg 250deg,#fff3c838 258deg,#fff0 268deg);animation:weekTurn 48s linear infinite}
+.weekGo b,.weekGo small{position:relative;display:block}
+.weekGo b{font:600 33px/1.1 var(--serif)}
+.weekGo small{margin-top:4px;font:500 14px/1.25 var(--font);color:#fff1cd}
+.weekGo small span{white-space:nowrap}
+.weekGo:hover{filter:brightness(1.08)}
+.weekGo:active{filter:brightness(.88)}
+@keyframes weekGlow{from{opacity:.45}}
+@keyframes weekTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.weekGo:before,.weekGo u,.weekGot.fresh{animation:none}}
+
+/* What the week brought. One height, whatever is in it. */
+.weekGot{display:grid;grid-template-columns:repeat(4,max-content) minmax(0,1fr) auto;align-items:center;gap:0 18px;height:60px;padding:0 8px 0 14px;border:1px solid #6f8f4c;background:linear-gradient(90deg,#1d2a17,#12161a);white-space:nowrap}
+.weekGot:focus{outline:0}
+.weekGot small{display:block;font-size:12px;line-height:15px;color:#b9c4ad}
+.weekGot b{display:block;font-size:19px;line-height:23px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.weekGot i{font-style:normal;color:#a9e471}
+.weekGot .up{color:#a9e471}
+.weekGot .shut small{color:#ffbf80}
+#content .weekGot p{margin:0;font-size:12px;line-height:1.25;color:#ffcf9d;white-space:normal}
+/* Two ways on, each with the level it leads to. */
+.weekGot .ways{grid-column:6;display:flex;gap:4px}
+.weekGot .ways button{display:block;min-width:0;min-height:48px;padding:0;text-align:center;line-height:1.15}
+.weekGot .ways span{display:block;font-size:14px;font-weight:600}
+.weekGot .ways small{display:block;font-size:13px;line-height:15px;color:#c4f08e;font-variant-numeric:tabular-nums}
+.weekGot .ways button:disabled small{color:inherit}
+.weekGot.wait{grid-template-columns:max-content minmax(0,1fr);border-color:#4d4743;background:linear-gradient(90deg,#1b1d22,#111419)}
+#content .weekGot.wait p{font-size:15px;color:#d9d2c5}
+.weekGot.fresh{animation:weekIn .5s ease-out}
+@keyframes weekIn{from{filter:brightness(1.9)}}
+
+.band{display:flex;align-items:center;gap:6px 12px}
+.band>i{flex:1;height:1px;background:linear-gradient(90deg,#8c6d43,transparent)}
+.weekLine{font-size:13px;color:#b8ab97}
+.weekLine b{font-weight:500}
+.lootTimes{display:flex}
+.lootTimes button{padding:0 9px;height:24px;border:1px solid #474750;background:#1a1c23;color:#cdd0da;font-size:13px}
+.lootTimes button+button{border-left:0}
+.lootTimes button[aria-pressed=true]{background:linear-gradient(#6a5136,#372a1f);color:#ffdfa8;box-shadow:inset 0 0 0 1px var(--brass)}
+
+.raidBoard{display:grid;gap:8px;margin-top:8px}
+.raidCard{min-width:0;padding:9px 12px 11px;border:1px solid #4d4743;background:linear-gradient(#0c0f16b0,#0c0f1600 40px),linear-gradient(90deg,#0c0f16 53%,#0c0f16a0 68%,#0c0f1620),var(--raid) right var(--spot)/47% auto no-repeat,#0c0f16;text-shadow:0 1px 3px #000}
+.raidCard[data-raid="0"]{--raid:url(assets/ruins.webp);--spot:44%}
+.raidCard[data-raid="1"]{--raid:url(assets/serca.webp);--spot:32%}
+.raidCard[data-raid="2"]{--raid:url(assets/belgardin.webp);--spot:60%}
+.raidCard>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.raidCard>header small{font-size:13px;color:#dad7ce}
+.raidCard em{margin-left:auto;font:500 13px/16px var(--font);color:#ffdf9a}
+.raidCard em.ok{color:#a9e471}
+.raidCard em.spent{color:#e6dfd2}
+.raidNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:7px}
+.raidNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;height:54px;padding:0 4px;border:1px solid #5b5148;background:#171a22e8;color:#f1ece3}
+.raidNav button:hover:enabled,.storySteps button:hover,.realDrops button:hover{background:linear-gradient(#4a4152,#2a2632);color:#fff1d2}
+.raidNav button:active:enabled,.storySteps button:active,.realDrops button:active{background:#5c4a34}
+.raidNav .mode{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 7px}
+.raidNav b{font-size:15px;font-weight:600}
+.raidNav .price{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#d8c7a4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.raidNav .goldCoin{width:11px;height:11px;border-radius:50%;font:700 8px/11px var(--font);text-align:center;text-shadow:none;background:radial-gradient(ellipse at 34% 22%,#fff7af,#eec457 32%,#ac6400 95%);color:#865106}
+.raidNav .rates{display:flex;gap:7px;align-items:baseline;font-size:13px;font-weight:600;white-space:nowrap}
+.raidNav .rates>span{color:var(--tone)}
+.raidNav small{font-size:12px;font-weight:500;color:#ffbf80}
+/* Below Korea's entry level a raid still opens here. */
+.raidNav .low>*{opacity:.68}
+.raidNav button:disabled{opacity:1;color:#9d978d;background:#14161ce0}
+.raidNav button:disabled .rates>span{opacity:.6}
+.raidNav button:disabled .price{color:#ff9481}
+
+.lootCard{padding:8px 12px;border:1px solid #4d4743;background:radial-gradient(ellipse at top left,#47321e66,transparent 80%),#11131a}
+.tile{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:66px}
+.tile>div:nth-child(2){flex:1;min-width:0}
+.tile .ic svg{display:block;width:42px;height:42px;filter:drop-shadow(0 2px 4px #000)}
+#content .tile p{margin:2px 0 0;font-size:13px;line-height:17px;color:#cfc8bc}
+.tile>.primary{min-width:92px;min-height:38px;padding:0 4px;font-size:15px;font-weight:600}
+.lootDaily .tile{margin-top:8px}
+.lootMore{display:grid;gap:9px;align-items:stretch}
+.offer small{display:block;margin:3px 0 0}
+.dealt{display:grid;gap:6px}
+.compassOptions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.frontierPicks{grid-template-columns:repeat(8,minmax(0,1fr))}
+.lootSide .frontierPicks p{grid-column:1/-1;margin:0;font-size:13px;line-height:17px}
+.frontierPicks button{--size:38px;position:relative;display:grid;justify-items:center;min-width:0;padding:4px 2px 3px;border:1px solid #46454b;background:linear-gradient(#262a35,#171a22);color:#f1ece3}
+.frontierPicks button:hover{border-color:var(--brass);background:linear-gradient(#4a4152,#2a2632)}
+.frontierPicks b{margin-top:-19px;z-index:1;font-size:13px;line-height:17px;font-weight:600;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.frontierPicks small{max-width:100%;font-size:12px;line-height:15px;color:#cfc8bc}
+.frontierPicks .upgradeMark{top:2px;right:4px}
+.compassGot b{display:block;font-weight:600;font-size:14px;line-height:17px;color:#ffe3b0}
+.compassGot small{display:block;color:#c6bda9;font-size:12px;line-height:15px}
+.tile>.onPhone{flex:1 0 100%;margin-top:8px}
+.weekRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;color:#b8ab97}
+.goldLine{color:#e1baf7;font-variant-numeric:tabular-nums}
+.weekRow .lootSub{margin-left:auto}
+.weekRow button{min-height:26px;padding:0 11px;font-size:13px}
+@container (min-width:560px){
+  .lootMore{grid-template-columns:1fr 1fr;grid-auto-flow:dense}
+  .lootMore .dealt{grid-column:1/-1}
+  /* A long name takes a second line, and has its room from the start. */
+  .lootMore .tile{min-height:75px}
+  .compassOptions{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .compassOptions button{padding-inline:2px;font-size:14px}
+}
+/* A narrow list: two difficulties beside each other, and the picture behind the name. */
+@container (max-width:559px){
+  .weekGo b{font-size:27px}
+  .weekGo small{font-size:13px;min-height:32px}
+  .weekGot{grid-template-columns:max-content minmax(max-content,1fr) auto;grid-template-rows:38px 38px 48px;gap:8px 12px;align-content:center;height:160px;padding:0 12px}
+  .weekGot b{font-size:17px}
+  /* Gold stands beside the level, the two counts below them. */
+  .weekGot>div:nth-child(1){order:1}
+  .weekGot>div:nth-child(4){order:2}
+  .weekGot>div{order:4}
+  .weekGot .ways{order:5;grid-column:1/-1;gap:8px}
+  .weekGot .ways button{flex:1}
+  .weekGot.wait{grid-template:1fr/max-content minmax(0,1fr)}
+  .weekGot.wait>p{display:block;order:5;white-space:normal}
+  .raidCard{padding-bottom:10px;background:linear-gradient(90deg,#0c0f16 53%,#0c0f1690 74%,#0c0f1610),linear-gradient(transparent 44px,#0c0f16 74px),var(--raid) right top/auto 74px no-repeat,#0c0f16}
+  .raidCard>header{height:39px;align-content:start}
+  .raidCard em{flex:1 0 100%;margin:0}
+  .raidNav{grid-template-columns:1fr 1fr}
+  .band{flex-wrap:wrap}
+  .lootRaids .lootTimes{flex:1 0 100%}
+  .lootTimes button{flex:1}
+  .lootSide .tile h4{font-size:16px}
+  .tile{min-height:72px}
+  /* Two lines of room before and after a week. */
+  .requests .wide{display:none}
+  #content .requests p{min-height:34px}
+  .weekRow .lootSub{order:1;flex:1 0 100%;margin:0}
+  .weekRow button{margin-left:auto}
+  .frontierPicks{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container (max-width:460px){.compassOptions{grid-template-columns:1fr 1fr}}
+@media(pointer:coarse){
+  /* As tall as a finger, and drawn smaller. */
+  .lootRaids .lootTimes{margin-block:-5px}
+  .lootTimes button,.lootTimes button+button{height:44px;padding-block:8px;border:0;margin-right:1px;background-clip:content-box}
+  .lootTimes button[aria-pressed=true]{background-clip:content-box;box-shadow:none}
+}
+@media(pointer:coarse){.weekRow button,.tile>.primary{height:auto;min-height:44px}}
+.storySteps,.realDrops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.storySteps button,.realDrops button{display:block;min-width:0;min-height:48px;padding:6px 10px;text-align:left;border:1px solid #46454b;background:linear-gradient(#262a35,#171a22);color:#f1ece3}
+.storySteps b,.realDrops b{display:block;font-weight:600;font-size:15px}
+.storySteps small,.realDrops small{display:block;font-size:12px;color:#bfb7a9}
+.storySteps .next{border-color:var(--brass);background:linear-gradient(#6a5136,#372a1f)}
+.storySteps .next small{color:#f0ddb8}
+.storySteps .done b:after{content:" ✓";color:#a9e471}
+.realDrops .dropMini{--size:30px;justify-content:flex-start;gap:4px;margin:0 0 4px;flex-wrap:nowrap}
+@container (min-width:630px){
+  .storySteps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .realDrops{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+.lootSide .lootNotes:empty{display:none}
+.lootSide .lootNotes p{font-size:13px;margin:0 0 9px;line-height:1.4}
+.lootFoot{display:flex;justify-content:space-between;gap:12px}
+.lootFoot button{color:var(--teal);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+.lootGot{display:none}
+@media(max-width:760px){
+  .bagWindow .lootSide{overflow:visible;padding:10px}
+  .lootSide>*+*{margin-top:12px}
+  .lootSide>.weekGo{margin-bottom:14px}
+  .weekGot{grid-template-columns:minmax(max-content,1.35fr) minmax(max-content,1fr)}
+  .weekGot b{font-size:18px}
+  .raidNav button{height:56px}
+  .weekRow button,.lootFoot button{min-height:44px}
+  .bagWindow #content{scroll-padding-bottom:70px}
+  /* What just dropped, in reach of the thumb while the list stays where it is. */
+  .lootGot{position:sticky;bottom:0;z-index:7;display:flex;align-items:center;gap:8px;margin-inline:-10px;padding:8px 10px;background:#12151cf7;border-top:1px solid #8c6d43;box-shadow:0 -8px 18px #000a}
+  .lootGot [data-bag=where]{min-width:48px}
+  .lootGot>b{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.15;color:#ffe3b0}
+  .lootGot button{min-height:44px;padding-inline:2px;font-size:14px;white-space:nowrap}
+  .lootGot .dropMini{--size:34px;margin:0;gap:3px;flex-wrap:nowrap}
+  .lootGot .dropMini>small{font-size:12px;color:#cfc6b6}
+  .lootGot .dropMini>span{position:relative}
+  .lootGot .dropMini b{position:absolute;inset:auto 0 0;font-size:11px;line-height:14px;text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+  .lootGot .up:after{content:"▲";position:absolute;right:1px;top:-3px;font-size:10px;color:#a9e471;text-shadow:0 0 3px #000}
+}
+/* Equip best needs the room of the third piece. */
+@media(max-width:430px){.lootGot:has([data-bag=wear]) .dropMini>:is(span:nth-child(3),small){display:none}}
+@media(max-width:380px){.lootGot .dropMini>:is(span:nth-child(3),small){display:none}}
+@media(max-width:360px){
+  .raidCard{padding-inline:8px}
+  .raidNav button{height:66px;padding:0 1px}
+  .raidNav .rates{font-size:12px;gap:5px}
+  .raidNav small{font-size:11px}
+  .weekGot{padding-inline:10px;column-gap:8px}
+  .weekGot b{font-size:17px}
+  .lootCard{padding-inline:5px}
+  .tile{column-gap:9px}
+  .compassOptions{gap:4px}
+  .lootGot [data-bag=wear]+[data-bag=where]{display:none}
+}

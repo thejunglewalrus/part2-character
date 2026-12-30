@@ -1,0 +1,83 @@
+/* Where a thing comes from, attached to the side of its tooltip. */
+#tip:has(>.dropCard){display:flex;align-items:flex-start;width:min(672px,calc(100vw - 16px));background:none;box-shadow:none;overflow:visible}
+#tip.toLeft:has(>.dropCard){flex-direction:row-reverse}
+#tip>.tipMain{flex:0 1 309px;min-width:0;max-height:calc(100dvh - 16px);overflow:hidden;background:#0a0c10fa;box-shadow:0 8px 22px #0009,0 0 0 1px #030508}
+.dropCard{flex:0 1 363px;min-width:0;border:1px solid #8c6d43;background:#0b0e13fa;box-shadow:0 8px 22px #0009,0 0 0 1px #030508;color:#e9e3d8;font-size:14px;line-height:1.3}
+.dropCard h3 small{font:500 12px/20px var(--font);color:#fff3d6;text-shadow:0 0 8px #ffcf70}
+.dropCard h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin:0;padding:7px 12px;font:550 17px/1.2 var(--serif);color:#f2d8a7;background:linear-gradient(#2b2520,#1a1716)}
+.dropRaid{position:relative;padding:6px 12px 7px;border-top:1px solid #4d4743;background:linear-gradient(90deg,#0c0f16f2 38%,#0c0f16c9 72%,#0c0f1666),var(--raid) right 22%/210px auto no-repeat}
+.dropRaid[data-drop="2"]{background-position:0 0,right 20%}
+.dropRaid h4{margin:0 0 2px;font:550 15px/1.2 var(--serif);color:#f2ddbb;text-shadow:0 1px 3px #000}
+.dropRaid div{display:grid;grid-template-columns:76px 1fr;font-size:14px;line-height:1.38;text-shadow:0 1px 2px #000,0 0 5px #000}
+.dropRaid div>span{display:flex;flex-wrap:wrap;gap:0 9px}
+.dropRaid em{font-style:normal;color:#d9d2c5}
+.dropCard .g2,.dropCard .g3,.dropCard .g4,.dropCard .g5,.dropCard .g6{color:var(--tone);opacity:.46;white-space:nowrap}
+.dropCard .same{opacity:.8}
+.dropCard .up{opacity:1;font-weight:700;text-shadow:0 0 9px color-mix(in srgb,var(--tone),transparent 45%),0 1px 2px #000}
+.dropNote{display:block;padding:5px 12px 7px;font-size:12px;color:#b9b1a3;border-top:1px solid #4d4743}
+.dropOther{padding:6px 12px;border-top:1px solid #4d4743}
+.dropOther div+div{margin-top:4px}
+.dropOther b{font-weight:600}
+.dropOther small{margin-left:6px;font-size:12px;color:#b9b1a3}
+.dropOther div>span{display:block;color:#cfc8bc;font-size:13px}
+.dropDo{padding:7px 12px 8px;border-top:1px solid #8c6d43;background:linear-gradient(90deg,#3a2c1b,#1c1713);color:#e9e3d8}
+.dropDo p{margin:0;font-size:15px;line-height:1.36}
+.dropDo b{color:#ffdfa8;font-weight:600}
+.dropDo small{display:block;font-size:12px;color:#b9b1a3}
+.dropDo.wear b{color:#8ff0e6}
+.dropDo.scrap b{color:#d9d2c5}
+/* Materials: how much is what people look for, so it is the bright part. */
+.goods .dropOther div>span{color:#ffe2a8;font-size:14px}
+.goods .dropOther div+div{margin-top:7px}
+.goods .dropOther p{margin:8px 0 1px;font-size:13px;color:#cfc8bc}
+.dropOther i{margin-left:4px;padding:0 5px;border:1px solid #5d5a57;border-radius:3px;font:500 11px/15px var(--font);color:#b9b1a3;white-space:nowrap}
+/* In the bag. */
+#bagInspect.paired{display:flex;align-items:flex-start;width:672px;max-height:none;background:none;border:0;box-shadow:none;overflow:visible}
+#bagInspect.toLeft{flex-direction:row-reverse}
+#bagInspect>.tipMain{flex:0 0 309px;max-height:calc(100dvh - 16px);overflow:auto;border:1px solid #625544;background:#090c10f8;box-shadow:0 8px 32px #000c,0 0 0 1px #020305}
+#bagInspect.fixedPick>.tipMain{border-color:#bc9b62}
+#bagInspect>.dropCard{flex:0 0 363px;max-height:calc(100dvh - 16px);overflow:hidden auto}
+#bagInspect :is(.dropCard,.dropDo) small{font-size:12px;color:#b9b1a3}
+#bagInspect .dropCard h3 small{color:#fff3d6}
+/* One line that opens the card, for a finger or where both don't fit. */
+.dropLine{display:none;align-items:center;justify-content:flex-start;-webkit-tap-highlight-color:transparent;text-align:left;background:linear-gradient(90deg,#241c14f2,#14110ff2);border:1px solid #8c6d43;color:#ffe2a8;text-shadow:0 1px 2px #000}
+.dropLine small{color:#cfc8bc}
+.dropLine b{font-weight:600}
+.dropLine i{font-style:normal}
+button.dropLine:after{content:"";flex:none;width:7px;height:7px;margin:0 3px 0 auto;border:solid #e0b266;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#bagInspect .dropLine{display:flex;flex-wrap:wrap;gap:0 6px;width:100%;min-height:44px;padding:5px 11px;border-width:1px 0;font-size:14px;line-height:1.25}
+#bagInspect .dropLine small{flex:1 0 100%;font-size:12px;color:#cfc8bc}
+#bagInspect button.dropLine{padding-right:30px;position:relative}
+#bagInspect button.dropLine:after{position:absolute;right:12px;top:50%;margin-top:-4px}
+@media(hover:none),(max-width:760px){
+  /* Across from the tag that says what stays. It takes no height of its own. */
+  .growth{--line:40px}
+  .growth.hone{--line:46px}
+  body:not(.presenting) .growth .dropLine{display:flex;flex-wrap:wrap;gap:0;align-content:center;position:absolute;left:calc(50% + var(--line));top:50%;transform:translateY(-50%);max-width:min(230px,calc(50% - var(--line) - 5px));min-height:46px;padding:2px 18px 3px 8px;border-radius:3px;font:600 13px/1.12 var(--font)}
+  .growth .dropLine small{flex:1 0 100%;font:500 12px/1.15 var(--font)}
+  body:not(.presenting) .growth .dropLine:active{background:#5c4a34}
+  .growth .dropLine:after{position:absolute;right:6px;top:50%;margin:-4px 0 0}
+}
+@media(max-width:760px) and (max-height:760px){.growth.hone{--line:38px}body:not(.presenting) .growth .dropLine{top:auto;bottom:5px;transform:none;padding-block:1px;line-height:1.08;min-height:44px}}
+@media(max-width:350px){
+  .growth,.growth.hone{--line:32px}
+  body:not(.presenting) .growth .dropLine{max-width:calc(50% - 35px);min-height:44px;padding:1px 15px 2px 6px;font-size:12px}
+  .growth .dropLine small{display:block;text-align:left}
+  .growth .dropLine i{display:none}
+  .growth .dropLine small:first-letter{text-transform:uppercase}
+  .growth .dropLine:after{right:4px}
+}
+#dropSheet{position:fixed;inset:0;margin:0;padding:8px;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;display:grid;place-items:center;background:#02050acc;z-index:60;-webkit-tap-highlight-color:transparent}
+#dropSheet>div{position:relative;display:flex;width:min(420px,100%);max-height:100%}
+#dropSheet .dropCard{flex:1;max-height:calc(100dvh - 16px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6b5a43 transparent}
+#dropSheet h3{padding-right:52px;min-height:44px;align-items:center;position:sticky;top:0;z-index:1}
+#dropSheet>div>button{position:absolute;top:1px;right:1px;width:46px;height:44px;color:#ddc6a3;z-index:2}
+#dropSheet button svg{width:20px;height:20px}
+@media(hover:none) and (min-width:1000px){
+  /* The name stands to the right of the picture here, so the line goes left of the tag. */
+  body:not(.presenting) .growth .dropLine{left:auto;right:calc(50% + 152px);max-width:190px}
+  /* In the drawn scene the name is below, and saved infusions take the right side. */
+  body:not(.presenting) .growth.fg .dropLine{--px:calc(1px/var(--k,1));right:auto;left:790px;top:203px;transform:none;max-width:330px;min-height:calc(46*var(--px));padding-right:calc(22*var(--px));font-size:max(17px,calc(13*var(--px)))}
+  .growth.fg .dropLine small{font-size:max(15px,calc(12*var(--px)))}
+  body:not(.presenting) .growth.fg.magic .dropLine{left:388px;top:202px;max-width:186px}
+}

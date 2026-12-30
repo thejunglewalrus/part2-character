@@ -37,7 +37,7 @@ html:has(.trying){scroll-padding-bottom:calc(var(--strip,0px) + 8px)}
 /* At the bottom of a phone, this would lie on the button it names. Undo hangs between the gear, see app.js. */
 @media(max-width:760px),(max-height:430px){.tryEnd{top:14px;bottom:auto}.undo{padding-inline:8px}.undo button{margin-left:8px}}
 .trying #modal{outline:0;bottom:var(--strip,0px);max-height:calc(100dvh - 24px - var(--strip,0px))}
-.trying .lootSide{max-height:min(745px,calc(100dvh - 82px - var(--strip,0px)))}
+.trying .lootSide{max-height:calc(100dvh - 88px - var(--strip,0px))}
 .trying .tableWrap{max-height:calc(100dvh - 232px - var(--strip,0px))}
 @media(min-width:761px){
   .trying #playerBag #bagGrid{height:clamp(230px,calc(100dvh - 318px - var(--strip,0px)),640px)}

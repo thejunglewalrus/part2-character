@@ -20,6 +20,25 @@
   // The one rule about swapping gear, beside the icon in both layouts.
   const stays=mode=>'<div class="stays">Stays with <b>this '+(mode==='refine'?'piece':'slot')+'</b></div>';
   const holds=(have,need,free)=>'<span class="'+(free||have>=need?'ok':'short')+'">'+n(have)+' / '+n(need)+'</span>';
+  // A question mark from the game with what it explains. The explanation follows its
+  // label, so forge.css can show it under the pointer. A click or tap keeps it open.
+  const mark=(id,label,x,y,css,help)=>T(x,y,'<button class="fgQ" data-help="'+id+'" aria-label="About '+label+'" aria-expanded="false" aria-controls="help-'+id+'">?</button> '+label,css)+
+    '<div class="fgHelp" id="help-'+id+'" role="note">'+help+'</div>';
+  const pool=(title,rows)=>'<table><caption>'+title+'</caption><tr><th>Effect</th><th>Chance</th><th>✦ Flash</th></tr>'+
+    rows.map(r=>'<tr><td>'+r.name+'</td><td>'+r.odds+'%</td><td>+'+r.flash+'</td></tr>').join('')+'</table>';
+  const about={
+    lines:v=>'<p>Each Refine opens one line, five in all. The effect and its value are random.</p><div class="pools">'+
+      pool('Lines 1, 2 and 4',v.pools[0])+pool('Lines 3 and 5',v.pools[1])+'</div>'+
+      '<p><b>✦ Flash</b> is the highest value an effect can have, a 5% chance on every roll. Odds are Korea’s.</p>',
+    reroll:v=>'<p>The <b>↻</b> beside a line rolls it again: a new effect and a new value. The other lines stay.</p>'+
+      '<p>Each reroll takes 1 '+v.group.toLowerCase()+' stone and '+n(v.fee)+' Gold. Stones come from dismantling Tier 4 Ancient '+v.group.toLowerCase()+' gear.</p>'+
+      '<p>A <b>✦ Flash</b> line stays Flash and only changes its effect.</p>',
+    material:v=>'<p>Refine uses up a second <b>'+v.rarity+' '+v.kind+'</b> of the same tier that was never refined. Your own piece stays and always goes up.</p>'+
+      '<p>Raids and other content drop them. <b>Get loot</b> shows where.</p>',
+    rework:v=>'<p>Change up to three things in this roll before you save it.</p>'+
+      '<p><b>Left ↻</b> rolls a new effect and keeps the grade. <b>Right ↻</b> rolls a new grade and keeps the effect.</p>'+
+      '<p>Each one takes 1 '+(v.artifact?'artifact':'accessory')+' controller. Saving ends the reworks.</p>'
+  };
   const stations=[['refine','Refine',100],['hone','Honing',306],['magic','Magick Infusion',512]];
   const elsewhere=[['Ark Grid',733],['Engravings',939]];
   function money(label,y,parts){
@@ -48,7 +67,7 @@
       T(730,306,'<span class="was">Refine '+p.refine+' ('+p.level+')</span>'+(v.cap?'':chev+'<span class="now">'+(v.bonusOnly?'Special +'+v.selected.special+'%':'Refine '+(p.refine+1)+' ('+(p.level+5)+')')+'</span>'),'fgStep','progress');
     let middle;
     if(v.ancient){
-      middle=T(480,331,'<i class="fgQ">?</i> Refine effects','l fgPart')+
+      middle=mark('lines','Refine effects',480,331,'l fgPart',about.lines(v))+
         v.lines.map((l,i)=>{
           const [y,h]=slab[i],tall=h>60;
           if(!l.open)return '<div class="fgLine locked '+(tall?'tall':'')+'" data-ui="locked" title="Opens at Refine '+(i+1)+'" '+box(495,y,470,h)+'></div>';
@@ -58,7 +77,7 @@
             '<button class="lineReroll" data-convert="'+i+'" aria-label="'+l.hint+'" title="'+l.hint+'" '+(l.off?'disabled':'')+'></button></div>';
         }).join('')+
         '<div class="fgSide" '+box(970,346,180,302)+'></div>'+
-        T(1060,398,'<i class="fgQ">?</i> Effect change','fgGold')+
+        mark('reroll','Effect change',1060,398,'fgGold',about.reroll(v))+
         '<img class="fgStone" src="assets/'+v.stone.file+'.webp" alt="" style="left:1037px;top:431px">'+
         T(1060,492,v.group+' stone','fgDim')+
         T(1060,514,'<span data-stones="'+v.group+'" class="'+(v.owned||v.free?'ok':'short')+'">'+n(v.owned)+' / 1</span>')+
@@ -69,7 +88,7 @@
         T(730,459,v.cap?'Fully refined':'After Refine','fgGreen')+T(730,486,'Stage '+(v.cap?5:p.refine+1),'fgGreen fgBig')+T(730,523,'('+(v.cap?p.level:p.level+5)+')','fgGreen');
     }
     const feed=v.cap?T(730,720,v.capText,'fgDim'):
-      T(480,671,'<i class="fgQ">?</i> Material gear','l fgPart')+
+      mark('material','Material gear',480,671,'l fgPart',about.material(v))+
       '<div class="feedRow fgFeed" '+box(495,694,520,54)+'><span class="fgFeedArt '+(v.selected?'':'none')+'">'+v.art+'</span>'+
       '<span class="fgFeedName g'+v.grade+'">'+(v.selected?v.rarity+' '+v.kind:'No matching spare')+(v.selected?.special?' · +'+v.selected.special+'% special':'')+'<small>Unrefined · '+v.matches+' in bag</small></span>'+
       '<b class="'+(v.selected?'ok':'short')+'">'+(v.selected?1:0)+' / 1</b>'+
@@ -117,7 +136,7 @@
       T(570,322,'Phase '+v.phase,'r fgPhase')+'<div class="fgXp" role="progressbar" aria-label="Phase experience" aria-valuemin="0" aria-valuemax="'+v.need+'" aria-valuenow="'+(v.max?v.need:v.xp)+'"><i style="width:'+(v.max?100:v.xp/v.need*100)+'%"></i><small>'+(v.max?'Max':n(v.xp)+' / '+n(v.need))+'</small></div>'+
       (v.saved?'<div class="fgSaved"><b>Current saved effects</b>'+v.saved.map(l=>'<span>'+l.name+' <em class="grade-'+l.grade+'">+'+l.value+' ('+l.gradeName+')</em></span>').join('')+'</div>':'')+
       '<div class="fgDrum '+(trial?'rolled':'')+'">'+(trial?'<i class="fgFace"></i>':'')+'</div>'+[0,1,2].map(line).join('')+
-      (trial?'<div class="fgRework">'+T(1056,431,'<i class="fgQ">?</i> Rework','fgGold')+'<img class="fgCtrl" src="assets/forge/ctrl-a.webp" alt="">'+
+      (trial?'<div class="fgRework">'+mark('rework','Rework',1056,431,'fgGold',about.rework(v))+'<img class="fgCtrl" src="assets/forge/ctrl-a.webp" alt="">'+
         T(1056,516,(v.artifact?'Artifact':'Accessory')+' controller','fgTiny')+T(1056,533,holds(v.spares,1,v.free),'fgTiny')+T(1056,564,v.remaining+' left','fgGold')+'</div>':'')+
       '<span class="fgMat" title="'+v.coreName+'" style="left:698px;top:645px"><img src="assets/forge/m-'+(v.artifact?'artifact':'accessory')+'-core.webp" alt="'+v.coreName+'"></span>'+T(730,720,holds(v.cores,10,v.free),'fgCount')+
       money('Cost in Korea',788,[['gold',978,v.fee,v.free?'waived':v.missing.includes('Gold')?'short':'']])+money('Gold held',819,[['gold',978,v.gold]])+
@@ -128,7 +147,7 @@
     return '<div class="growth fg '+v.mode+(bagged?'':' alone')+'" data-view="'+v.mode+'"><div class="fgFit"><section class="forgeScene fgStage">'+
       '<div class="fgTabs" role="group" aria-label="Growth">'+stations.map(([k,label,x])=>'<button data-station="'+k+'" class="s-'+k+'" style="left:'+x+'px" aria-pressed="'+(v.mode===k)+'"><span>'+label+'</span></button>').join('')+
       elsewhere.map(([label,x])=>'<span class="fgElse" style="left:'+x+'px" title="Not part of this simulator">'+label+'</span>').join('')+'</div>'+
-      rail(v)+stays(v.mode)+({refine,hone,magic})[v.mode](v)+
+      rail(v)+stays(v.mode)+v.drops+({refine,hone,magic})[v.mode](v)+
       '<div role="status" class="forgeMessage '+(v.success?'up':'')+'" data-ui="help">'+(v.feedback||(v.mode!=='refine'?'':v.ancient&&v.help?v.help:!v.selected&&!v.cap?v.note:''))+'</div></section></div>'+v.footer+'</div>';
   }
   // Fit the scene to the free space and leave room for the live bag, if it is open.
