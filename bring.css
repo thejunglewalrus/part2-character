@@ -1,0 +1,80 @@
+/* Bring your character: the owner's pick of December 30, the line-up. */
+#modal.bring{width:min(1180px,calc(100% - 24px));max-width:none}
+#modal.bring #content{display:flex;flex-direction:column;padding:0;max-height:calc(100dvh - 82px);overflow:hidden;background:linear-gradient(#17111f,#0d0a14)}
+.brBody{flex:1;min-height:0;padding:16px 18px 6px;overflow:auto;scrollbar-width:thin;scrollbar-color:#6b5485 transparent}
+.brBody h3{margin:14px 0 8px;font:550 17px/1.2 var(--serif);color:#f2ddbb}
+.brBody button{user-select:none;-webkit-tap-highlight-color:transparent}
+.brCards{display:grid;grid-template-columns:1.25fr repeat(4,minmax(0,1fr));gap:10px}
+.brCards.n1{grid-template-columns:minmax(0,320px)}
+.brCards.n2{grid-template-columns:320px 260px}
+.brCards.n3{grid-template-columns:320px repeat(2,260px)}
+.brCards.n4{grid-template-columns:1.25fr repeat(3,minmax(0,1fr))}
+.brCard{position:relative;display:block;height:clamp(236px,calc(100dvh - 500px),372px);min-width:0;padding:0;overflow:hidden;text-align:left;border:1px solid #6b5485;background:linear-gradient(transparent 42%,#0d0a14ee 76%,#0d0a14),var(--art,linear-gradient(#2c2140,#15101e)) 50% 0/cover no-repeat,#15101e;color:#f1ece3}
+.brCard.first{outline:2px solid #ffd98a;outline-offset:-2px;border-color:#ffd98a;box-shadow:0 0 26px #ffb84a77}
+.brCard:is(:hover,:focus-visible){border-color:#ffd98a;filter:brightness(1.14)}
+.brSign{display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 3px #000)}
+.brCard>.brSign:not(.big){position:absolute;left:12px;top:12px}
+.brCard>.big{position:absolute;left:14%;top:8%;width:72%;height:52%;opacity:.92}
+.brCard>span{position:absolute;inset:auto 14px 12px;text-shadow:0 1px 3px #000,0 0 8px #000}
+.brCard b,.brChip b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+.brCard b{font-size:19px;line-height:1.25}
+.brCard small{display:block;font-size:13.5px;color:#cfc6da}
+.brCard em{display:block;margin-top:2px;font:800 38px/1 var(--big);color:#f4ce62;text-shadow:0 2px 0 #100d18}
+.brChips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.brChip{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;min-height:48px;padding:5px 9px;text-align:left;border:1px solid #4d4260;background:#1d1729;color:#f1ece3}
+.brChip:is(:hover,:focus-visible){border-color:#a58cc4;background:#30273f}
+.brChip .brSign{flex:none;width:28px;height:28px}
+.brChip span{min-width:0}
+.brChip b{font-size:14px;line-height:1.25}
+.brChip small{display:block;font-size:13px;line-height:1.25;color:#e2bd6d;font-variant-numeric:tabular-nums}
+/* It shows at once which one is on its way. */
+.brBody:has(.going) button:not(.going){opacity:.45}
+.going{outline:2px solid #83dcc1;outline-offset:-2px}
+#content .brNote{min-height:22px;margin:0;padding:1px 18px;font-size:14px;line-height:20px;color:#83dcc1}
+.brFoot,.brNote{flex:none}
+.brFoot{display:flex;align-items:center;gap:14px;padding:8px 18px;border-top:1px solid #3b3530;font-size:13px;line-height:1.35;color:#a99fb5}
+.brFoot span{flex:1}
+.brFoot a{color:#e2bd6d}
+.brFoot button{flex:none;min-height:32px;padding:4px 12px;border:1px solid #5a486f;background:#241d30;color:#e9e2f3;font-size:13px}
+#content .brWait{display:grid;justify-items:center;gap:16px;margin:0;padding:90px 10px;font:550 21px/1.3 var(--serif);color:#f2ddbb;text-align:center}
+.brWait i{width:44px;height:44px;border:4px solid #5a486f;border-top-color:#f4ce62;border-radius:50%;animation:brTurn 1s linear infinite}
+@keyframes brTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.brWait i{animation-duration:4s}}
+.brStop{display:grid;justify-items:center;gap:18px;padding:70px 10px;text-align:center}
+#content .brStop p{max-width:520px;margin:0;font:550 21px/1.35 var(--serif);color:#f2ddbb}
+#content .brStop a{color:#f4ce62}
+.brStop div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.brStop button{min-height:44px;padding:8px 20px}
+/* The way in: on the sheet beside the levels, and on top of the form for them. */
+.mine{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mine button{min-width:0;padding-inline:4px;white-space:nowrap}
+#bringMine{border:1px solid #ffe2a0;background:radial-gradient(ellipse 70% 130% at 50% 20%,#e0a03c,#a8650f 70%,#7f4708);color:#fff6dd;font-weight:600;text-shadow:0 1px 2px #4a2600}
+#bringMine:hover{filter:brightness(1.1)}
+.bringGo{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:9px 16px;text-align:left;border:1px solid #ffe2a0;background:linear-gradient(90deg,#a8650f,#d69534 55%,#a8650f);color:#fff6dd;text-shadow:0 1px 3px #4a2600}
+.bringGo:hover{filter:brightness(1.1)}
+.bringGo b{display:block;font:600 19px/1.2 var(--serif)}
+.bringGo small{display:block;font-size:13.5px;line-height:1.3;color:#fff1cd}
+.bringGo i{margin-left:auto;font:600 22px/1 var(--font);font-style:normal}
+@media(max-height:560px){.bringGo small{display:none}.bringGo{padding-block:6px;margin-bottom:6px}}
+@media(max-height:380px){.bringGo{display:none}}
+@media(max-width:999px){.brChips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* A phone: the main as a wide banner, the next four in twos, everybody else below. */
+@media(max-width:760px){
+  #modal.bring{width:100%}
+  .bring .titlebar{padding:0 4px 0 14px}
+  .bring .titlebar .plain{min-width:44px;height:44px}
+  .brBody{padding:10px 10px 4px}
+  .brCards,.brCards[class*=" n"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .brCard{height:178px;background-position:50% 8%}
+  .brCard.first{grid-column:1/-1;height:172px;background:linear-gradient(90deg,#0d0a14f2 26%,#0d0a1466 58%,transparent),var(--art,linear-gradient(#2c2140,#15101e)) 100% 16%/62% auto no-repeat,#15101e}
+  .brCard.first>.big{left:auto;right:6%;top:9%;width:44%;height:82%}
+  .brCard>span{inset:auto 10px 9px}
+  .brCard b{font-size:16px}
+  .brCard em{font-size:30px}
+  .brCard.first b{font-size:20px}
+  .brCard.first em{font-size:40px}
+  .brChips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brFoot{padding:7px 10px;font-size:12px}
+  .brFoot button{min-height:44px}
+  #content .brNote{padding-inline:10px}
+}

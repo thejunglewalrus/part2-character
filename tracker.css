@@ -1,0 +1,166 @@
+/* The tracker to the next raid. tracker.js writes it, marker.js draws its strokes. */
+/* The way in: a line in the marker's hand on the Combat Power plate. The number moves up
+   for it and the plate keeps its size, so nothing else on the sheet moves. */
+#powerPlate{position:relative;width:100%}
+#nextRaid{font:400 17px/20px var(--hand);color:#F4CE62;white-space:nowrap;gap:3px;text-shadow:0 0 3px #100D18,0 0 3px #100D18,1px 2px 2px #100D18}
+#nextRaid svg{width:13px;height:13px;stroke-width:3.2;transition:transform .12s}
+#nextRaid:hover{color:#ffe59a}
+@media(min-width:701px){
+  .tracks .power strong{transform:translateY(-10px) scale(.8)}
+  #nextRaid{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);padding:0 10px}
+  #nextRaid:hover svg{transform:translateX(3px)}
+  @media(pointer:coarse){#nextRaid:before{content:"";position:absolute;inset:-4px 0 -12px}}
+}
+@media(max-width:700px){
+  #powerPlate{grid-area:power}
+  #nextRaid{display:flex;width:100%;height:44px;font-size:20px;border:1px solid #512f29;border-top:0;background:linear-gradient(90deg,#180f15,#50192097 50%,#180f15)}
+}
+/* It covers the bag, which stays under it and holds the place. */
+#packDock.tracking #playerBag{visibility:hidden}
+#packDock #tracker{position:absolute;inset:0;z-index:2;container:track/size;overflow:hidden;border:1px solid #5a486f;box-shadow:0 0 0 2px #060709,0 15px 60px #000b,0 3px 12px #0009}
+#tracker{container:track/inline-size;display:flex;flex-direction:column;background:linear-gradient(#17111f,#0d0a14);color:#f1ece3;font-variant-numeric:tabular-nums;--dark:0 0 3px #100D18,0 0 3px #100D18,1px 2px 3px #100D18}
+#tracker:focus{outline:0}
+#tracker :is(.tkWeeks,.tkDo,.tkBag b,h3){font-family:var(--hand);font-weight:400;text-shadow:var(--dark)}
+#tracker :is(.tkBig,.tkBar b,.tkMiss,.tkBag strong){font-family:var(--big);font-weight:800;text-shadow:0 0 3px #100D18,2px 2px 0 #100D18,-2px -1px 0 #100D18,2px -1px 0 #100D18,-2px 2px 0 #100D18,0 3px 5px #000}
+/* The raid */
+.tkHead{position:relative;flex:none;padding:13px 20px 10px;isolation:isolate;--art:url(assets/ruins.webp);--size:auto 128%;--at:100% 40%}
+#tracker [data-raid="1"]{--art:url(assets/serca.webp);--size:auto 100%;--at:100% 0;--face:-441px -36px}
+#tracker [data-raid="2"]{--art:url(assets/belgardin.webp);--size:auto 111%;--at:right 0 top -8px;--face:-403px -28px}
+.tkHead:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d0a14f5,#0d0a14c8 38%,#0d0a1400 68%),linear-gradient(#0000 55%,#17111f),var(--art) var(--at)/var(--size) no-repeat #0d0a14}
+#tracker h2{margin:0;font:550 24px/1.2 var(--serif);color:#f2ddbb;text-shadow:0 2px 4px #000;padding-right:44px}
+.tkBig{width:max-content;max-width:100%;font-size:61px;line-height:1.02;text-transform:uppercase;letter-spacing:-.2px;color:#F4CE62;transform:rotate(-3deg);transform-origin:0 60%;white-space:nowrap}
+.tkWeeks{width:max-content;max-width:100%;margin-top:5px;font-size:28px;line-height:1.05;color:#F5F1E8;transform:rotate(-1.6deg);transform-origin:0 50%}
+.tkWhy{margin-top:3px;max-width:36ch;font:500 14px/1.3 var(--font);color:#e6ddf0;text-shadow:var(--dark)}
+.tkBar{position:relative;height:40px;margin:11px -2px 0}
+.tkInk{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tracker svg path{vector-effect:non-scaling-stroke}
+.tkBar b{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:#F5F1E8}
+.tkBar .tkHave{color:#83DCC1;padding-left:7px}
+.tkBar .tkHave.back{transform:translate(-100%,-50%);padding:0 7px 0 0;color:#eafff8}
+.tkBar .tkGoal{right:13px}
+.tkFrom{margin-top:6px;font:500 13px/20px var(--font);color:#cfc5da;text-shadow:var(--dark)}
+.tkFrom button{color:#F4CE62;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tkFrom button:hover{color:#ffe59a}
+.tkClose{position:absolute;top:4px;right:4px;width:42px;height:42px;color:#e9e1d2;filter:drop-shadow(0 1px 2px #000)}
+.tkClose svg{width:22px;height:22px}
+.tkClose:hover{color:#ffe8b5}
+.trackView .tkClose{display:none}
+/* What the bag already holds */
+.tkBag{flex:none;display:flex;align-items:center;gap:11px;margin:9px 16px 0;padding:8px 12px;background:#241d30;border:1px solid #6d578b}
+.tkBag>span{display:flex;gap:5px;--size:40px}
+.tkBag>div{flex:1;min-width:0}
+.tkBag b{display:block;font-size:21px;line-height:1.1;color:#fff}
+.tkBag small{display:block;margin-top:2px;font:500 13px/1.25 var(--font);color:#cbbfa6}
+.tkBag em{font-style:normal;color:#83DCC1}
+.tkBag strong{font-size:33px;line-height:1;color:#83DCC1;text-align:right;white-space:nowrap}
+.tkBag strong i{display:block;font:500 12px/1.2 var(--font);text-shadow:none;color:#cbbfa6}
+/* The raids after it */
+.tkList{flex:1 1 auto;min-height:0;padding:0 16px 8px}
+#tracker h3{margin:11px 0 5px;font-size:23px;line-height:1.1;color:#F5F1E8;transform:rotate(-1.2deg);transform-origin:0 50%}
+.tkList ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.tkList li{display:grid;grid-template:"art name miss" auto "art need when" auto/54px minmax(0,1fr) auto;position:relative;align-content:center;gap:1px 11px;min-height:50px;padding:4px 12px 4px 0;background:#241d30;border:1px solid #4a3c5e}
+.tkArt{position:absolute;inset:0 auto 0 0;width:54px;border-right:1px solid #4a3c5e;background:linear-gradient(#17111f22,#17111f55),var(--art,url(assets/ruins.webp)) var(--face,-54px -18px)/auto 156px no-repeat}
+.tkList li:not([data-raid="1"],[data-raid="2"]) .tkArt{background-size:auto,auto 110px}
+.tkList li b{grid-area:name;align-self:end;font:600 16px/1.15 var(--font);color:#fff}
+.tkNeed{grid-area:need;font:500 13px/1.25 var(--font);color:#cbbfa6}
+.tkNeed i{font-style:normal}
+.tkMiss{grid-area:miss;align-self:end;text-align:right;font-size:20px;line-height:1;color:#F4CE62;white-space:nowrap}
+.tkWhen{grid-area:when;text-align:right;font:400 16px/1.05 var(--hand);color:#F5F1E8;white-space:nowrap}
+.tkOpen{display:flex;flex-wrap:wrap;gap:3px 14px;font:500 14px/1.35 var(--font);color:#d8efe6}
+.tkOpen span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tkTick{width:17px;height:14px;stroke-width:1;overflow:visible}
+/* Who says so */
+.tkFoot{flex:none;display:flex;align-items:flex-end;gap:12px;padding:7px 14px 10px 18px;border-top:1px solid #3a2f4a}
+.tkFoot>div{flex:1;min-width:0;align-self:center}
+.tkDo{margin-bottom:5px;font-size:20px;line-height:1.05;color:#F5F1E8;transform:rotate(-1deg);transform-origin:0 50%}
+.tkFoot small{display:block;font:500 12px/1.35 var(--font);color:#a99fb5}
+.tkFoot small b{color:#d9cfe4}
+.tkFoot img{flex:none;height:78px;filter:drop-shadow(0 2px 3px #000a)}
+/* Beside the sheet it is as tall as the bag, and only the list scrolls. */
+#packDock .tkList{overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#5a486f transparent;overscroll-behavior:contain;mask-image:linear-gradient(#000 calc(100% - 9px),#0003)}
+/* The easiest raids first makes a long list. One line for each, or it has to scroll. */
+@media(min-width:1240px){
+  #packDock .many ul{gap:0}
+  #packDock .many li{grid-template:"name need miss when" 1fr/minmax(0,1fr) 40px minmax(76px,auto) minmax(86px,auto);align-items:center;gap:0 9px;height:30px;min-height:0;padding:0;background:none;border:0;border-top:1px solid #33283f}
+  #packDock .many li:first-child{border:0}
+  #packDock .many .tkArt,#packDock .many .tkNeed i{display:none}
+  #packDock .many li>*{align-self:center!important}
+  #packDock .many li b{font-size:15px;white-space:nowrap}
+  #packDock .many .tkNeed{text-align:right}
+  #packDock .many .tkMiss{font-size:17px}
+  #packDock .bare li{grid-template:"name need" 1fr/1fr auto}
+  #packDock .bare .tkNeed i{display:inline}
+  .bare :is(.tkMiss,.tkWhen){display:none}
+}
+@container track (max-height:790px){
+  .tkHead{padding-block:10px 7px}
+  .tkBig{font-size:54px}
+  .tkWeeks{font-size:26px;margin-top:3px}
+  .tkBar{margin-top:8px;height:36px}
+  .tkFrom{margin-top:4px}
+  .tkDo{display:none}
+  .tkFoot{padding-block:6px 7px}
+  .tkFoot img{height:58px}
+  /* One line for each raid. */
+  .tkList ul{gap:0}
+  .tkList li{grid-template:"name need miss when" 1fr/minmax(0,1fr) 40px minmax(76px,auto) minmax(86px,auto);align-items:center;gap:0 9px;height:30px;min-height:0;padding:0;background:none;border:0;border-top:1px solid #33283f}
+  .tkList li:first-child{border:0}
+  .tkArt,.tkNeed i{display:none}
+  .tkList li>*{align-self:center!important}
+  .tkList li b{font-size:15px;white-space:nowrap}
+  .tkNeed{text-align:right}
+  .tkMiss{font-size:17px}
+}
+@container track (max-height:660px){
+  #tracker h2{font-size:21px}
+  .tkBig{font-size:43px}
+  .tkWeeks{font-size:22px}
+  .tkWhy{font-size:13px;max-width:none}
+  .tkBar{margin-top:5px;height:32px}
+  .tkBar b{font-size:19px}
+  .tkBag{margin-top:6px;padding-block:4px;--size:30px}
+  .tkBag>span{--size:32px}
+  .tkBag b{font-size:19px}
+  .tkBag small{font-size:12px;margin-top:0}
+  .tkBag strong{font-size:27px}
+  #tracker h3{margin:6px 0 2px;font-size:19px}
+  .tkList li{height:26px!important}
+  .tkList li b{font-size:14px}
+  .tkOpen{font-size:13px;gap:1px 12px}
+  /* Its name stands on the first line of what it lists. */
+  .tkDone{margin-top:7px}
+  #tracker .tkDone h3{float:left;margin:0 12px 0 0;line-height:17px}
+  .tkOpen{display:block}
+  .tkOpen span{margin-right:10px}
+  .tkFoot img{height:46px}
+}
+@container track (max-width:419px){
+  .tkList li b{font-size:14px}
+  .tkBag{margin-inline:12px;padding-inline:9px}
+  .tkList{padding-inline:12px}
+}
+/* A window of its own, on phones and tablets */
+.trackView{width:min(540px,calc(100% - 24px))}
+.trackView #content{padding:0}
+.trackView #tracker{min-height:100%}
+@media(max-width:700px){
+  .trackView{width:calc(100% - 16px)}
+  .tkFrom{display:flex;align-items:center;gap:10px;margin:2px 0 -6px}
+  .tkFrom button{min-height:44px;min-width:44px}
+}
+/* The faces stand clear of the words. */
+@container track (max-width:399px){
+  #tracker .tkHead[data-raid="1"]{--at:right -34px top 0}
+  #tracker .tkHead[data-raid="2"]{--at:right -76px top -8px}
+}
+@container track (max-width:359px){
+  .tkHead{padding-inline:14px}
+  .tkBig{font-size:51px}
+  .tkWeeks{font-size:25px}
+  .tkList li{grid-template-columns:44px minmax(0,1fr) auto;gap:1px 8px;padding-right:8px}
+  .tkArt{width:44px}
+  .tkBag b{font-size:19px}
+  .tkList li b{font-size:15px;line-height:1.05}
+  .tkMiss{font-size:18px}
+  .tkBag>span i+i{display:none}
+}

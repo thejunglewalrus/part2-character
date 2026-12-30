@@ -95,12 +95,14 @@
   }
   // Another tab learned it.
   addEventListener('storage',e=>{if(e.key===KEY&&!wanted())document.querySelectorAll('[data-mark=save],.mkFar').forEach(el=>el.remove());});
-  const said=reworks=>'<p class="mkPlain" data-mark="save">That’s an upgrade! Save it, or the next roll wipes it.'+(reworks?' Use your reworks first. Saving ends them.':'')+'</p>';
+  // Controllers are rare, so a rework is something to consider on a great roll, not on every
+  // upgrade: the owner on December 30.
+  const said=reworks=>'<p class="mkPlain" data-mark="save">That’s an upgrade! Save it, or the next roll wipes it.'+(reworks?' Great roll? Consider a rework before you save.':'')+'</p>';
   // The drawn scene. Its Save button is 230 × 45 at 497, 872.
   function save(reworks){
     return M.sheet(1180,930,ink(M.ring(612,895,122,27,yellow,5.8,7,1.6)+M.arrow([[424,744],[402,800],[424,860],[474,890]],yellow,5.8,17)+
       M.say(398,662,'That’s an upgrade!',40,{ink:yellow,big:true,rot:-4})+M.say(402,696,'Save it, or the next',33,{rot:-2})+M.say(404,727,'roll wipes it.',33,{rot:-2})+
-      (reworks?M.say(806,664,'Use your reworks first.',33,{ink:mint,rot:-2})+M.say(822,697,'Saving ends them.',33,{ink:mint,rot:-2})+M.arrow([[1082,656],[1102,638],[1106,610]],mint,5.8,16):'')),'mkStage mkSave','save')+said(reworks);
+      (reworks?M.say(806,664,'Great roll? Consider',33,{ink:mint,rot:-2})+M.say(812,697,'a rework before you save.',33,{ink:mint,rot:-2})+M.arrow([[1082,656],[1102,638],[1106,610]],mint,5.8,16):'')),'mkStage mkSave','save')+said(reworks);
   }
   const contents=matchMedia('(min-width:761px) and (max-width:999px)');
   function saveFlow(box,reworks){
@@ -114,7 +116,7 @@
       const size=phone?20:23,big=phone?24:28,x=phone?b.x+46:b.x-250;
       const lines=[M.say(x,y+big*.86,'That’s an upgrade!',big,{ink:yellow,big:true,rot:-1.5}),
         M.say(x+2,y+big*.86+size*1.02,'Save it, or the next roll wipes it.',size,{rot:-1})];
-      if(reworks)lines.push(M.say(x+4,y+big*.86+size*1.98,'Use your reworks first. Saving ends them.',size*.94,{ink:mint,rot:-.7}));
+      if(reworks)lines.push(M.say(x+4,y+big*.86+size*1.98,'Great roll? Consider a rework first.',size*.94,{ink:mint,rot:-.7}));
       const from=phone?[x-8,y+34]:[x+206,y+13],to=phone?[b.x+22,b.b+10]:[b.x+18,b.b+9];
       return ink(M.ring(b.cx,b.cy,b.w/2+5,b.h/2+3,yellow,phone?3.4:4,7,1.6)+M.arrow(phone?[from,[x-28,y+28],to]:[from,[(from[0]+to[0])/2+6,y+9],to],yellow,phone?3.4:4,10)+lines.join(''));
     });

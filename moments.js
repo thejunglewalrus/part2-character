@@ -83,7 +83,7 @@
   }
   // Another character is on screen. A clear or a drop of the last one ends here.
   function stop(){
-    run++;
+    run++;Haul.close();
     if(!layer)return;
     layer.querySelector('.raidClear')?.remove();layer.querySelector('.pickups').textContent='';
   }

@@ -294,15 +294,16 @@
       if(moved&&top&&scrolled)bag.querySelector('#bagGrid').scrollTop=top;
     }
     function syncBag(){
-      const open=docked&&desktop.matches;
-      dock.hidden=!open;
+      // The tracker lies over the bag, which keeps its size and its place in the list.
+      const track=ctx.tracker.draw(dock,desktop.matches),there=docked&&desktop.matches||track,open=there&&!track;
+      dock.hidden=!there;dock.classList.toggle('tracking',track);
       $('#inventoryBtn').setAttribute('aria-expanded',open);
       $('#inventoryBtn span').textContent=open?'Hide bag':'Inventory';
       if(modal.open){
         if(bag.isConnected)drawSoon();
         return;
       }
-      if(open)mount(dock,'sheet');
+      if(there)mount(dock,'sheet');
       else {hideItem();bag.remove();}
     }
     // Practice puts the bag away where a moment has no use for it. Asking for it
@@ -327,7 +328,7 @@
         close();return;
       }
       if(!desktop.matches){browse();return;}
-      docked=!docked;if(docked)bringBag();Moments[docked?'open':'close']('bag');filter='all';query='';syncBag();persist();
+      docked=ctx.tracker.leave()||!docked;if(docked)bringBag();Moments[docked?'open':'close']('bag');filter='all';query='';syncBag();persist();
     }
     function vendor(slot,kind,uid,uses={}){
       needs=uses;

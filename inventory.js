@@ -67,11 +67,12 @@
     function collect(chests,msg,cleared=null){
       const s=session();
       s.newSupply=[];
-      const count=Week.pack(s,chests).length;Week.pocket(s,chests);
+      const batch=Week.pack(s,chests),count=batch.length;Week.pocket(s,chests);
       s.runs++;
       aside(s,chests);
       tell(s,msg+jackpots(chests),count);
-      if(cleared)Moments.clear(cleared.raid,cleared.mode,[goldArt(cleared.gold),...listed(chests)]);
+      if(!taped()&&chests.every(c=>['clear','chest'].includes(c.kind)))raidPicture(chests,batch,cleared);
+      else if(cleared)Moments.clear(cleared.raid,cleared.mode,[goldArt(cleared.gold),...listed(chests)]);
       else Moments.loot(listed(chests));
     }
     const picture=file=>'<img src="assets/'+file+'.webp" alt="">';
@@ -107,6 +108,77 @@
       const some=taped()||!chests.some(c=>['clear','chest'].includes(c.kind))?[]:others(chests);
       if(some.length)s.history.unshift('Also dropped, not kept: '+some.map(inWords).join(', '));
     }
+    // ---------- the picture of what fell, drawn by haul.js ----------
+    const pictures={gold:'assets/bag/6_180.webp',core:'assets/loot/grid-core.webp'};
+    const shown=(x,first)=>({grade:x.grade,first:x===first,...(x.piece?{slot:x.piece.slot,level:x.piece.level,special:x.piece.special,up:pack.better(x.piece)}:
+      {img:x.name==='Ancient Ark Grid core'?pictures.core:'assets/'+Supply.art(x.art).file+'.webp',name:x.name,short:(t=>t[0].toUpperCase()+t.slice(1))(x.name.replace(/^\S+ /,'')),aside:true})});
+    // Gear and jackpots fly. The rest is summed up: Gold, stones and Magick Cores.
+    const flies=x=>x.piece||x.jackpot;
+    function heap(items,gold){
+      const sum=(...ends)=>items.filter(x=>!x.piece&&ends.some(e=>x.name.endsWith(e))).reduce((n,x)=>n+x.count,0),file=name=>'assets/'+Supply.art(name).file+'.webp';
+      return [{...gold,img:pictures.gold,plain:true},{img:file('Destruction stones'),n:sum('Destruction stones')},{img:file('Guardian stones'),n:sum('Guardian stones')},
+        {img:file('Weapon tuning stone'),n:sum('tuning stone'),plain:true},{img:file('Accessory cores'),n:sum('Artifact cores','Accessory cores')}].filter(m=>m.n);
+    }
+    const things=chests=>chests.flatMap(c=>c.items),goldIn=items=>items.reduce((n,x)=>n+(x.name==='Bound gold'?x.count:0),0);
+    // One panel per raid, with the difficulty that was run.
+    const panel=(from,chests,first)=>{
+      const raid=P.raids.findIndex(r=>from.startsWith(r.name+' ')),name=P.raids[raid].name;
+      return {raid,name,mode:from.slice(name.length+1),items:things(chests).filter(flies).map(x=>shown(x,first))};
+    };
+    const counted=(pieces,ups)=>(pieces||'No')+(pieces===1?' piece':' pieces')+' · '+(ups||'no')+(ups===1?' upgrade':' upgrades');
+    // The walrus has something to say about a great haul and an awful one, and about no other.
+    function mood(items,ups,first,week){
+      const gear=items.filter(x=>x.piece),fine=gear.filter(x=>x.grade===6).length;
+      if(first)return ['OH.','That’s a good one.'];
+      if(fine>=(week?6:4))return ['NICE.','Look at all that light.'];
+      return !ups&&gear.length>5&&gear.every(x=>x.grade===gear[0].grade)?['WELL.',week?'There’s always next week.':'We don’t talk about this one.']:null;
+    }
+    function raidPicture(chests,batch,cleared){
+      const items=things(chests),first=items.filter(x=>x.jackpot).sort(Week.rarest)[0],ups=Week.best(worn(),batch).count,one=panel(chests[0].from,chests,first);
+      reveal({week:false,title:one.name,mode:one.mode,note:counted(batch.length,ups),good:ups>0,panels:[one],plots:[],mats:heap(items,{n:cleared?cleared.gold:0,sign:true}),mood:mood(items,ups,first,false)},cleared?'raid-clear':'loot');
+    }
+    function weekPicture(chests,batch,r){
+      const items=things(chests),first=items.filter(x=>x.jackpot).sort(Week.rarest)[0],from=[...new Set(chests.filter(c=>['clear','chest'].includes(c.kind)).map(c=>c.from))];
+      const plot=(kind,name,short,when,none)=>{
+        const got=things(chests.filter(c=>c.kind===kind));
+        // The Compass pays one thing, so it says what.
+        const one=kind==='compass'&&got.length===1&&!flies(got[0])&&got[0];
+        return {kind,name,short,when,none,label:one&&title(one.name).replace(/ cores$/,' Magick Cores'),items:got.filter(flies).sort(Week.rarest).map(x=>shown(x,first)),mats:heap(got,{n:goldIn(got)})};
+      };
+      reveal({week:true,title:'Week '+r.n,note:'No raid fits yet',good:r.ups>0,
+        panels:from.map(f=>panel(f,chests.filter(c=>c.from===f),first)).sort((a,b)=>a.raid-b.raid),
+        plots:[plot('request','Adventurer Requests','Requests','7 days','Nothing for your gear'),plot('compass','Golden Compass','Compass','1 a week',things(chests.filter(c=>c.kind==='compass'))[0]?.name??'Kept earlier'),plot('frontier','Guardian Frontier','Frontier','1 a week','Picked earlier')],
+        mats:heap(items,{n:r.gold,sign:true}),mood:mood(items,r.ups,first,true)},'loot');
+    }
+    // Where there is room for it. Over the week button for a raid and over the raids for a
+    // week, so that what is pressed next stays free. A phone has it above or below the button.
+    function room(week,key){
+      const side=$('.lootSide'),at=side?.getBoundingClientRect(),box=q=>$(q)?.getBoundingClientRect();
+      if(!at)return null;
+      const page=inside().getBoundingClientRect(),got=box('.lootGot'),wide=side.clientWidth>=560&&innerWidth>=1000;
+      const top=Math.max(at.top,page.top,0)+(wide?6:4),end=Math.min(at.bottom,page.bottom,innerHeight,got?.height?got.top:Infinity)-(wide?6:4);
+      const raids=box('.lootRaids'),result=box('.weekGot'),make=(a,b)=>({x:wide?10:4,w:side.clientWidth-(wide?20:8),y:Math.round(a-at.top+side.scrollTop-side.clientTop),h:Math.round(b-a)});
+      if(week){
+        const below=[wide&&raids.top,result.bottom+6,box('.weekGo').bottom+6].filter(Boolean).map(y=>Math.max(top,y)),need=wide?380:420;
+        const from=below.find(y=>end-y>=need)??Math.min(...below);
+        return make(from,Math.min(end,from+(wide?540:520)));
+      }
+      if(wide&&raids.top-6-top>=240)return make(Math.max(top,raids.top-6-360),raids.top-6);
+      const card=$('[data-loot="'+key+'"]').parentNode.getBoundingClientRect(),most=wide?340:360,above=card.top-6-top,under=end-card.bottom-6;
+      return above>=under?make(card.top-6-Math.min(most,above),card.top-6):make(card.bottom+6,card.bottom+6+Math.min(most,under));
+    }
+    let pictured=null;
+    function reveal(haul,sound){
+      Moments.stop();
+      pictured=[haul.week,pressedLoot];
+      const box=room(...pictured),layout=$('.bagLayout');
+      if(!box||box.h<150)return;
+      Sound.play(sound,{gain:sound==='loot'?.55:.8});
+      layout.classList.add('opening');
+      Haul.open($('.lootSide'),box,{...haul,seed:Math.floor(Math.random()*1e9)},()=>layout.classList.remove('opening'),()=>$(haul.week?'[data-bag=fullweek]':'[data-loot="'+pressedLoot+'"]'));
+    }
+    let pressedLoot=null;
+    addEventListener('resize',()=>{if(Haul.shown&&$('.lootSide'))Haul.resize(room(...pictured));});
     const signed=x=>(x<0?'−':'+')+n(Math.abs(x));
     const raidNames=ids=>ids.map(i=>P.raids[i].name+'’s').join(' and ');
     const worn=()=>slots.map(get),owned=()=>slots.map(ctx.owned);
@@ -117,7 +189,8 @@
       last={count:batch.length};fresh=true;aside(s,chests);
       tell(s,'Week '+r.n+' · '+r.gear+' gear, '+r.ups+(r.ups===1?' upgrade':' upgrades')+' · '+signed(r.gold)+' Gold'+(r.shut.length?' · Not enough Gold for '+raidNames(r.shut)+' chests':'')+(Supply.free?' · Free practice':'')+jackpots(chests),batch.length);
       fresh=false;
-      const some=taped()?[]:lucky(chests),special=some.flatMap(x=>x.piece??[]);
+      if(!taped()){weekPicture(chests,batch,r);return;}
+      const some=[],special=[];
       Moments.loot([...(r.gold>0?[goldArt(r.gold)]:[]),...some.map(x=>row(x)),...batch.filter(p=>!special.includes(p)).sort((a,b)=>P.score(b)-P.score(a)).map(pieceArt)],6);
     }
     // Wear the best, then Refine it with what was looted.
@@ -140,6 +213,7 @@
     function inventory(loot=false,slotId=null){
       if(!loot){pack.browse(slotId);return;}
       const s=session(),avg=mean(levels());
+      Haul.close();
       log=notes=picking=false;times='1';got=last=null;
       // A new character starts with the story. It stays in place while they level.
       storyFirst=!endgame()&&avg<1700;
@@ -290,6 +364,7 @@
       if(!$('.bagLayout'))inside().innerHTML='<div class="bagLayout"><section class="lootSide"></section></div>';
       const root=$('.lootSide');
       board();
+      if(!taped())Haul.ready([pictures.gold,pictures.core,...['Destruction stones','Guardian stones','Weapon tuning stone','Accessory cores','Relic engraving recipe','Legendary card','Card pack'].map(name=>'assets/'+Supply.art(name).file+'.webp')]);
       pack.mount($('.bagLayout'),'loot');
       root.onchange=e=>{
         if(e.target.id!=='practice')return;
@@ -311,8 +386,11 @@
         }
         // The offers and the pieces open under the finger. A double tap must not keep one unread.
         if(/^(compass|claim|pick|take)/.test(act)){if(performance.now()-dealt<350)return;dealt=performance.now();}
-        // The second half of a double click is not a second run. Pressing again and again is.
-        const name=b.dataset.loot??b.dataset.story??(/^(daily|fullweek|actual)/.test(act)?act:null),now=performance.now();
+        // The picture stays for another run. For anything else the page below it is wanted.
+        if(!loot&&!often&&act!=='fullweek')Haul.close();
+        // The second half of a double click is not a second run. Pressing again and again is. The
+        // times are the finger's, not those of a page that was busy drawing.
+        const name=b.dataset.loot??b.dataset.story??(/^(daily|fullweek|actual)/.test(act)?act:null),now=e.timeStamp;
         if(name==null)pressed=null;
         else if(e.detail){
           if(pressed?.name===name&&now-pressed.at<(act==='fullweek'?420:250))return;
@@ -323,12 +401,14 @@
         // The keyboard stays off the buttons: a second Enter must not play a week.
         if(act==='wearweek'){pack.best();$('.weekGot').focus({preventScroll:true});return;}
         // While rewards still come in, a press only brings in the rest.
+        if(act==='fullweek'&&Haul.playing){Haul.finish();return;}
         if(act==='fullweek'&&Moments.hurry())return;
         // Guardian Frontier's pieces open where its button was. A quick second press hasn't
         // seen them yet.
         if(act?.startsWith('take')&&performance.now()-opened<600&&!taped())return;
         if(!['notes','history'].includes(act)&&often==null){got=null;if(act!=='pick')picking=false;}
         if(loot){
+          pressedLoot=loot;
           const [i,d]=loot.split('-').map(Number),r=P.raids[i],p=plan(s,i,d),name=r.name+' '+P.modes[d];
           if(p.broke)return;
           // The first run of a week is the clear. After that only the chests open.
@@ -345,8 +425,9 @@
           s.told=[...new Set([...told(s),+step])];
           collect([Week.chest(b.title,'story',drops.map(Week.gear))],b.title+' · '+added(drops));
         }else if(act==='notes'){notes=!notes;board();}
-        else if(act==='history'){log=!log;board();root.scrollTop=inside().scrollTop=0;}
+        else if(act==='history'){Haul.close();log=!log;board();root.scrollTop=inside().scrollTop=0;}
         else if(act==='week'){
+          Haul.close();
           const msg='Week '+P.nextWeek(s).n+' · Gold clears reset';
           last=null;s.history.unshift(msg);s.history.length=Math.min(s.history.length,100);
           pack.note(msg);render();paint();report(msg);

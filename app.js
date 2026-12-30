@@ -87,13 +87,13 @@
   // a save from before this loads unchanged, and no save holds a worked-out number.
   const powerKey='ark-sheet:power:1:'+(location.protocol==='file:'?location.pathname:location.pathname.replace(/index\.html$/,''));
   const plain=slots.map(slot=>({piece:P.fresh(slot.id,1725),lines:[],hone:0,phase:1}));
-  function powerBuild(id,trial){
+  function powerBuild(id,trial,worn){
     const s=workshopState();
     return slots.map(slot=>{
-      const {level,base,refine,special,lines}=wornPiece(slot),piece={level,base,refine,special},support=!!lines?.support;
+      const {level,base,refine,special,lines,known=5}=worn?.[slot.id]??wornPiece(slot),piece={level,base,refine,special},support=!!lines?.support;
       const pin=slotRoll(slot),magic=id===slot.id?trial:{lines:pin?.lines,phase:pin?.phase??s.magic[slot.id]?.phase??1,support:pin?.support};
       return {piece,support,hone:s.hone[slot.id]?.level??0,phase:magic.phase,infusion:magic.lines,infusionSupport:!!magic.support,
-        lines:Array.from({length:Rolls.openLines(P.stats(piece))},(_,i)=>lines?.lines[i]??P.startLine(slot,i,support))};
+        lines:Array.from({length:Math.min(known,Rolls.openLines(P.stats(piece)))},(_,i)=>lines?.lines[i]??P.startLine(slot,i,support))};
     });
   }
   // A tap asks several times for the same builds. Walking all 16 slots takes longer
@@ -125,15 +125,38 @@
     try{text?localStorage.setItem(powerKey,text):localStorage.removeItem(powerKey);typedText=text;}catch{}
   }
   readPower();
-  // Null below Tier 4, where nothing has been read.
-  function weigh(id,trial){
-    const build=powerBuild(id,trial);
+  // Null below Tier 4, where nothing has been read. `worn` asks about 16 other pieces.
+  function weigh(id,trial,worn){
+    const build=powerBuild(id,trial,worn);
     if(build.some(b=>P.stats(b.piece).tier!==4))return null;
     const n=strength(build)*(ownPower?ownPower.value/strength(ownPower.build):Power.EXAMPLE/strength(plain));
     return Number.isFinite(n)&&n>0?n:null;
   }
   // The number to show. A recording has it only when its switch is on.
   const power=(id,trial)=>Studio.shows('power')?weigh(id,trial):null;
+  // What the bag would add with Equip best and then every Refine it has a spare for, as far
+  // as the Gold goes. Null when that is nothing.
+  function bagPower(){
+    const now=weigh();
+    if(now===null)return null;
+    const s=workshopState(),worn=slots.map(wornPiece),owns=slots.map(owned),example=new Set(s.bag.filter(p=>p.starter).map(p=>p.uid));
+    // The example spares go in like any other when somebody presses Refine.
+    const bag=s.bag.map(p=>({...p,starter:false})),purse=Supply.free?{gold:Infinity,silver:Infinity}:{gold:Supply.gold(s),silver:Supply.silver(s)};
+    const {used,count}=Week.best(worn,bag,owns),{steps,set,gold}=Week.feed(worn,bag,purse,owns);
+    // A Refine on Ancient gear also opens a line. Nobody knows which, so it counts as nothing.
+    let sure=true,about=false;
+    const after=set.map((p,id)=>{
+      const n=steps.filter(x=>x.id===id).length,blind=n>0&&P.stats(p).grade===6;
+      if(blind)sure=false;
+      if(n&&P.priceEstimated({...p,refine:p.refine-1}))about=true;
+      return blind?{...p,known:p.refine-n}:p;
+    });
+    const gain=weigh(undefined,undefined,after)-now;
+    if(!(gain>=1))return null;
+    const ids=[...new Set([...steps.map(x=>x.id),...after.flatMap((p,id)=>p===worn[id]?[]:id)])].slice(0,2);
+    return {gain,sure,count,steps:steps.length,gold:Supply.free?0:gold,about,example:[...used,...steps].some(x=>example.has(x.uid)),
+      art:ids.map(id=>icon(slots[id],P.stats(after[id]))).join('')};
+  }
   function setPower(value){
     ownPower=value===null?null:{value,build:powerBuild()};
     // A practice copy keeps nothing.
@@ -416,7 +439,8 @@
   // The way back after a button replaced what the player sees. It goes with the
   // next change to that character, see persist(). Presets and Reset pressed one
   // after another all lead back to before the first.
-  function offerUndo(text,path,done,focus){
+  // `more` takes back what else came with the change.
+  function offerUndo(text,path,done,focus,more){
     const shelves=[sessions,trials,pinned,refinements,maxSnapshots,avatar],last=$('.undo');
     const gear=()=>made(live(),[path]);
     const was=last?.path===path?last.was:{...structuredClone({inputs,home,stage,profiles,savedStages,build:shelves.map(s=>s[path])}),applied,gear:gear()};
@@ -427,7 +451,8 @@
       if(was.gear===after&&(path!==2||was.inputs.join()===six&&''+was.home===''+home))return;
       undo.className='undo';undo.was=was;undo.path=path;
       undo.stale=()=>gear()!==after||path===2&&inputs.join()!==six;
-      undo.innerHTML=text+' <button>Undo</button>';
+      // The text can hold a name from elsewhere, so it is text and nothing more.
+      undo.append(text+' ',Object.assign(document.createElement('button'),{textContent:'Undo'}));
       document.body.append(undo);hang();
       const timer=setTimeout(()=>undo.remove(),25000);
       undo.querySelector('button').onclick=()=>{
@@ -435,11 +460,14 @@
         if(path===2)({inputs,home,profiles,applied}=was);
         if(path===1){stage=was.stage;Object.keys(savedStages).forEach(k=>delete savedStages[k]);Object.assign(savedStages,was.savedStages);}
         shelves.forEach((s,i)=>{s[path]=was.build[i];});
-        current=path;render();
+        more?.();current=path;render();
         $(focus).focus({preventScroll:true});report(done);
       };
     };
   }
+  // Characters come from Lost Ark Bible on a page with an address, and never into a recording.
+  let bring=null;
+  const brings=()=>!!bring&&Bible.possible()&&!presenter?.recording();
   function render(){
     hideTip();
     if(held)$('.undo')?.remove();
@@ -475,7 +503,8 @@
       const away=home&&home.join()!==inputs.join()&&profiles[home.join()]&&!presenter?.recording();
       // The address of the page itself opens the sample. Their own gear is shared from here.
       const link=away?'<button id="goHome">Back to my gear</button>':home?.join()===inputs.join()&&!held?'<button id="shareGear">Share</button>':'';
-      Dom.set(info,'<h2>Transfer breakpoints</h2><p>Part 1 <b>'+format(mean(inputs))+'</b> → Part 2 <b>'+format(mean(baseline()))+'</b></p>'+(link?'<div class="infoLinks">'+what+link+'</div>':what)+'<div class="breakpoints">'+[1700,1725,1750,1770,1775,1790,1800].map(v=>'<button data-break="'+v+'" title="Transfer '+v+' to '+convert(v)+'" aria-pressed="'+(same&&inputs[0]===v)+'">'+v+'</button>').join('')+'</div><button class="primary" id="configure">'+svg('edit')+'Edit transfer levels</button>');
+      Dom.set(info,'<h2>Transfer breakpoints</h2><p>Part 1 <b>'+format(mean(inputs))+'</b> → Part 2 <b>'+format(mean(baseline()))+'</b></p>'+(link?'<div class="infoLinks">'+what+link+'</div>':what)+'<div class="breakpoints">'+[1700,1725,1750,1770,1775,1790,1800].map(v=>'<button data-break="'+v+'" title="Transfer '+v+' to '+convert(v)+'" aria-pressed="'+(same&&inputs[0]===v)+'">'+v+'</button>').join('')+'</div>'+(brings()?'<div class="mine"><button id="bringMine">Import character</button><button class="primary" id="configure">'+svg('edit')+'Edit levels</button></div>':'<button class="primary" id="configure">'+svg('edit')+'Edit transfer levels</button>'));
+      if($('#bringMine'))$('#bringMine').onclick=()=>bring.enter();
       $$('[data-break]').forEach(b=>b.onclick=()=>breakpoint(+b.dataset.break));
       $('#configure').onclick=()=>configure();
       $('#whatChanged').onclick=showTransfer;
@@ -656,7 +685,23 @@
     render();showTransfer();returnTo=$('#configure');
     report('Transfer applied. Item level '+format(mean(equipped())));
   }
-  const every=[0,1,2,3,4,5];
+  // Somebody's character from Lost Ark Bible, name, role and all. The one that was here stays
+  // under its own six levels, and Undo brings it back whole.
+  function bringIn(who,gear){
+    const was={name:$('#rename span').textContent,role:$('#maxRole').value,power:ownPower,current};
+    if(current!==2)switchTo(2);
+    // Every character is a step of its own to go back.
+    $('.undo')?.remove();
+    const offer=offerUndo(who.name+' is here',2,'Your character from before is back','#configure',()=>{rename(was.name);$('#maxRole').value=was.role;ownPower=was.power;writePower();});
+    rename(who.name.slice(0,18));$('#maxRole').value=gear.support?'support':'damage';
+    // A number typed for somebody else says nothing about this one.
+    if(who.name!==was.name&&ownPower){ownPower=null;writePower();}
+    home=[...gear.six];
+    transferTo([...gear.six],TransferView.honing(gear.six,gear.honing),false,undefined,every.filter(i=>!gear.guessed.includes(i)));
+    offer();
+    if(gear.guessed.length)say(gear.guessed.length>5?'Lost Ark Bible has no levels for these pieces, so all six show the average.':names[gear.guessed[0]]+' item level is worked out from the average.');
+  }
+  const every=[0,1,2,3,4,5],names=sources;
   // `again` names the boxes typed in when the form comes back as it was.
   function configure(six=inputs,typed,again){
     const here=applied&&(again||applied.six.join()===six.join())?applied:null,own=home?.join()===six.join();
@@ -665,6 +710,7 @@
     // Somebody with a character comes back to a practice link. Their numbers are one tap away.
     const saved=held&&!presenter?.recording()&&!presenter?.lesson()&&savedLevels();
     open('Endgame transfer','transfer',
+      (brings()?'<button type="button" class="bringGo" id="bringGo"><span><b>Import your character</b><small>Log in with Lost Ark Bible. Your gear and honing fill themselves in.</small></span><i aria-hidden="true">›</i></button>':'')+
       '<p>Enter the highest item level you own in each Part 1 slot. <br>Sidereal Weapons are not included.<span>≈ is our guess. Type in your Vambraces honing.</span></p>'+
       '<div class="bulk"><label>Set all six <input type="number" inputmode="numeric" min="51" max="1800" step="1" placeholder="Mixed" enterkeyhint="done" id="bulkLevel" aria-describedby="bulkWhy"></label><button type="button" id="fill" class="secondary">Fill all</button>'+(saved&&saved.six.join()!==six.join()?'<button type="button" id="useSaved" class="secondary">Use my saved levels</button>':'')+'<small id="bulkWhy" role="status"></small></div><form id="transferForm">'+
       '<div class="transferRows"><div class="trHead"><span>Part 1</span><span>Item level</span><span>Honing</span><span>Part 2</span><span>Also sets</span></div>'+
@@ -740,6 +786,7 @@
       if(refused()||!all.value)all.focus();
       else fill();
     };
+    if($('#bringGo'))$('#bringGo').onclick=()=>bring.enter();
     if($('#useSaved'))$('#useSaved').onclick=()=>{configure(saved.six,saved.typed,every);$('#close').focus({preventScroll:true});};
     TransferView.typing(modal);
     $('#transferForm').onchange=recompute;
@@ -828,6 +875,11 @@
     render();offer();
     report(scenarios[path].name+' reset');
   };
+  function rename(name){
+    $('#rename span').textContent=name;
+    $('#rename').classList.toggle('longName',name.length>8);
+    $('#rename').setAttribute('aria-label','Edit character name, '+name);
+  }
   $('#rename').onclick=()=>{
     open('Character name','simple','<form id="nameForm"><label>Preview name<input id="name" required maxlength="18" autocomplete="off"></label><div class="dialogActions"><button class="primary">Save name</button></div></form>');
     $('#name').value=$('#rename span').textContent;
@@ -835,9 +887,7 @@
     $('#nameForm').onsubmit=e=>{
       e.preventDefault();
       const name=$('#name').value.trim()||'Asteria';
-      $('#rename span').textContent=name;
-      $('#rename').classList.toggle('longName',name.length>8);
-      $('#rename').setAttribute('aria-label','Edit character name, '+name);
+      rename(name);
       persist();close();
     };
   };
@@ -858,7 +908,8 @@
       '<p>It goes by gear, Refine, infusion and <b>slot honing</b>, which item level leaves out. Yours averages +'+format(mean(slots.slice(0,8).map(slot=>workshopState().hone[slot.id]?.level??0)))+'.</p>'+
       '<small>'+Power.VERSION.label+'</small>';
   }
-  function powerDialog(){
+  // `then` is where a new number leads, the sheet unless somebody came from elsewhere.
+  function powerDialog(then=close){
     const now=power();
     open('Combat Power','simple powerView',powerNote()+(now===null?'':
       '<form id="powerForm" class="powerForm"><label for="powerValue">Your Part 2 Combat Power, with the gear on this sheet</label><div><input id="powerValue" inputmode="decimal" autocomplete="off" placeholder="Optional" aria-describedby="powerWhy"><button class="secondary">Use mine</button></div><p id="powerError" role="alert"></p>'+
@@ -870,12 +921,12 @@
     $('#powerForm').onsubmit=e=>{
       e.preventDefault();
       const text=$('#powerValue').value,value=Power.parse(text);
-      if(!text.trim()){if(ownPower){$('#powerError').textContent='Type a new number, or press Back to the example.';$('#powerValue').focus();}else close();return;}
+      if(!text.trim()){if(ownPower){$('#powerError').textContent='Type a new number, or press Back to the example.';$('#powerValue').focus();}else then();return;}
       if(!value){$('#powerError').textContent='Enter a number from 100 to 100,000.';$('#powerValue').focus();return;}
-      setPower(value);close();report('Part 2 Combat Power set to '+Power.format(value));
+      setPower(value);then();report('Part 2 Combat Power set to '+Power.format(value));
     };
     $('#powerValue').oninput=()=>{$('#powerError').textContent='';};
-    if($('#powerExample'))$('#powerExample').onclick=()=>{setPower(null);close();report('Combat Power is the example again');};
+    if($('#powerExample'))$('#powerExample').onclick=()=>{setPower(null);then();report('Combat Power is the example again');};
   }
   for (const [id,fn,title] of [['level',levelNote,'Item levels'],['power',powerNote,'Combat Power']]) {
     attachTip($('#'+id),()=>'<div class="helpTip">'+fn()+'</div>');
@@ -951,9 +1002,10 @@
     if($('.undo')?.stale?.())$('.undo').remove();
     if(now!==seen)$('.tryEnd')?.remove();
     seen=now;
+    setAside();
     try{
       localStorage.setItem(saveKey,text);known=text;
-      storageStatus='Saved locally';
+      storageStatus=lost?'Last save would not open · copy kept':'Saved locally';
     }catch{storageStatus='Session only · local save unavailable';}
     const status=$('#saveStatus');
     if(status)status.textContent=storageStatus;
@@ -976,9 +1028,7 @@
     Object.assign(savedStages,data.savedStages);
     $('#maxRole').value=data.role==='support'?'support':'damage';
     Supply.free=!!data.practice;
-    $('#rename span').textContent=data.character;
-    $('#rename').classList.toggle('longName',data.character.length>8);
-    $('#rename').setAttribute('aria-label','Edit character name, '+data.character);
+    rename(data.character);
   }
   // A save this tab has not seen yet, at the start or because another tab wrote it.
   function newer(){
@@ -990,6 +1040,31 @@
       known=text;
       return data;
     }catch{return null;}
+  }
+  // A save that can't be read, cut short or from a newer build, is somebody's character all
+  // the same. It moves to a place of its own before the page writes over it. The first one
+  // stays there until a build can read it again.
+  const asideKey=saveKey.replace(':inventory:',':unread:');
+  let lost=false;
+  function readable(text){
+    try{return valid(read(text));}catch{return false;}
+  }
+  function setAside(){
+    try{
+      const text=localStorage.getItem(saveKey);
+      if(!text||text===known||localStorage.getItem(asideKey)||readable(text))return;
+      localStorage.setItem(asideKey,text);
+      lost=true;setTimeout(()=>report('Your last save could not be opened. A copy of it stays in this browser.'),600);
+    }catch{}
+  }
+  // Back it comes as soon as it can be read, as long as only the sample is in its place.
+  function setBack(data){
+    try{
+      const text=localStorage.getItem(asideKey);
+      if(!text||data&&!untouched(data)||!readable(text))return data;
+      localStorage.setItem(saveKey,text);localStorage.removeItem(asideKey);known=text;
+      return read(text);
+    }catch{return data;}
   }
   // Looking around the sample saves it as well, presets and all. Nobody has made it
   // theirs until they entered levels, changed a piece or gave it a name.
@@ -1006,20 +1081,27 @@
   }
   function restore(){
     try{
-      const data=newer();
+      const data=setBack(newer());
       if(!data)return;
       load(data);
       return data.bagVisible;
     }catch{return undefined;}
   }
   const bagVisible=restore();
+  const tracker=Tracker.create({
+    facts:()=>({power:power(),typed:!!ownPower,support:$('#maxRole').value==='support',level:mean(equipped())}),
+    bag:bagPower,shows:()=>Studio.shows('power'),sync:()=>shop.syncBag(),open,close,turn,type:powerDialog
+  });
   const shop=Workshop.create({
+    tracker,
     open,close,render,icon,svg,report,inspect,session:workshopState,levels:equipped,persist,bagVisible,dropFacts,presenting,
     saved:()=>storageStatus,
     get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,power,weigh,ownPower:()=>!!ownPower,
     role:()=>$('#maxRole').value==='support',setRole(support){$('#maxRole').value=support?'support':'damage';},
     context:()=>({current,stage,inputs})
   });
+  // Before anything is drawn or a link opens its window: both have a button for it.
+  bring=Bring.create({open,close,say,apply:bringIn,typeIn:()=>{if(!modal.matches('.transfer'))configure();},away:()=>held});
   // Sound and animation switches sit in the title bar of every window.
   $$('.fxToggles').forEach(box=>{
     box.innerHTML='<button class="plain" data-switch="sound"></button><input type="range" min="0" max="100" step="5" aria-label="Volume" title="Volume"><button class="plain" data-switch="effects"></button>';
@@ -1048,7 +1130,7 @@
   $('#inventoryBtn').onclick=()=>shop.toggleBag();
   $('#orb').onclick=()=>open('Orb','simple','<p>The orb has its own slot beside the artifacts. It does not count towards the average of the 16 equipment slots, so it is shown for the layout only.</p>');
   $('#lootBtn').onclick=()=>shop.inventory(true);
-  $('#maxRole').onchange=persist;
+  $('#maxRole').onchange=()=>{shop.syncBag();persist();};
   $('#skinView').addEventListener('click',persist);
   $('#gearView').addEventListener('click',persist);
   render();
@@ -1148,4 +1230,6 @@
     // A link opens while its tool is still being made. Then the address knows.
     lesson(){const to=strips[1]?strips[1].moment():Scenes.link();return !!to&&!to.own;}};
   for(const tool of [Presenter,TryMode])strips.push(tool.create(tools));
+  // Last, because it can open a window over all of this.
+  if(brings())bring.arrive();
 })();
