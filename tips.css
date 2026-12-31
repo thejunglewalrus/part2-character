@@ -1,0 +1,27 @@
+/* The lessons as tips, in the look of the game's tooltip. The owner's pick of December 31. */
+#tips{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;overflow:visible;background:none;pointer-events:none;z-index:60}
+#tips::backdrop{display:none}
+#tips>i{position:fixed;border:2px solid #ffd98a;box-shadow:0 0 22px #ffb84a,inset 0 0 14px #ffb84a77;animation:tipIn .18s ease-out}
+#tips>section{position:fixed;left:0;top:0;width:min(350px,calc(100vw - 24px));padding:16px 18px 12px;border:1px solid #c9a263;background:linear-gradient(#241d2e,#120e18);box-shadow:0 0 0 1px #0b090f,0 14px 40px #000c;color:#efe7d8;font:500 16px/1.42 var(--font);text-align:left;pointer-events:auto;animation:tipIn .18s ease-out}
+#tips>section::before{content:"";position:absolute;width:16px;height:16px;border:solid #c9a263;border-width:1px 0 0 1px;background:#1b1623}
+#tips [data-side=right]::before{left:-9px;top:var(--at);margin-top:-8px;transform:rotate(-45deg)}
+#tips [data-side=left]::before{right:-9px;top:var(--at);margin-top:-8px;transform:rotate(135deg)}
+#tips [data-side=below]::before{top:-9px;left:var(--at);margin-left:-8px;transform:rotate(45deg);background:#241d2e}
+#tips [data-side=above]::before{bottom:-9px;left:var(--at);margin-left:-8px;transform:rotate(225deg);background:#120e18}
+#tips h4{margin:0 0 6px;font:550 22px/1.2 var(--serif);color:#ffe3b0}
+#tips p{margin:0 0 12px;color:inherit;font:inherit}
+#tips div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+#tips button{min-width:0;min-height:44px;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tips .tipGot{padding:4px 24px;border:1px solid #ffe2a0;background:radial-gradient(ellipse 70% 130% at 50% 20%,#e0a03c,#a8650f 70%,#7f4708);color:#fff6dd;font:600 18px/1.2 var(--serif);text-shadow:0 1px 3px #4a2600}
+#tips .tipNone{padding:4px 0;border:0;background:none;box-shadow:none;color:#e2bd6d;font:500 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px}
+#tips button:hover{filter:brightness(1.12)}
+#tips button:active{filter:brightness(.85)}
+#tips button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#tips.bye>i{display:none}
+#tips.bye p{margin-bottom:4px}
+@keyframes tipIn{from{opacity:0}}
+.still #tips *{animation:none}
+@media(prefers-reduced-motion:reduce){#tips *{animation:none}}
+/* In the window with the sources. */
+.tipsBack{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 16px;padding:10px 14px;border:1px solid #6b5636;background:#1d1820}
+#content .tipsBack span{color:#e6dcc9}

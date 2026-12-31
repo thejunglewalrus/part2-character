@@ -1,0 +1,100 @@
+/* Behind somebody's Combat Power: gems, engravings and Ark Grid cores. The owner's pick of December 31. */
+#modal.behind{width:min(1380px,calc(100% - 24px));max-width:none}
+#modal.behind #content{display:flex;flex-direction:column;padding:0;height:min(800px,calc(100dvh - 82px));overflow:hidden;background:linear-gradient(#17111f,#0d0a14);color:#f1ece3}
+.bh{flex:1;min-height:0;display:grid;grid-template-columns:minmax(230px,330px) minmax(0,1fr) minmax(0,1.05fr);gap:16px;padding:12px 18px;overflow:auto;scrollbar-width:thin;scrollbar-color:#6b5485 transparent}
+.bh button{user-select:none;-webkit-tap-highlight-color:transparent}
+.bh em,.bh i{font-style:normal}
+.bh .up{color:#83dcc1}.bh .down{color:#ff9d8a}
+.bhMid{display:grid;grid-template-rows:1.45fr 1fr;gap:14px;min-width:0;min-height:0}
+.bh section:not(.bhHero){display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:12px 16px;border:1px solid #4d4260;background:#15101ecc}
+#content .bh h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;font:550 22px/1.2 var(--serif);color:#f2ddbb}
+.bh h3 em{font:800 27px/1 var(--big);color:#f4ce62}
+.bhHero{position:relative;min-height:0;overflow:hidden;border:1px solid #6b5a43;background:linear-gradient(transparent 40%,#0d0a14 78%),var(--art,linear-gradient(#2c2140,#15101e)) 50% 0/cover no-repeat,#15101e}
+.bhHero>.big{position:absolute;left:20%;top:8%;width:60%;height:40%}
+.bhHero>div{position:absolute;left:16px;right:16px;bottom:10px}
+.bhName{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:550 30px/1.2 var(--serif);text-shadow:0 1px 4px #000}
+.bhHero small{display:block;font-size:15px;color:#cfc6da}
+.bhHero strong{display:block;font:800 82px/1 var(--big);color:#f4ce62;text-shadow:0 2px 0 #100d18;font-variant-numeric:tabular-nums}
+#content .bhHero p{display:flex;align-items:baseline;gap:8px;min-height:34px;margin:0 0 10px;font-size:15px;line-height:1.2;color:#cfc6da}
+.bhHero p em{font:800 34px/1 var(--big)}.bhHero p b{font-weight:600}
+.bh .brGo{display:block;width:100%;min-width:0;min-height:52px;padding:6px 12px;font-size:19px;white-space:normal;overflow-wrap:anywhere}
+.bh .brGo:disabled{border-color:#6b5a43;background:#2a2119;box-shadow:none;color:#a49580;text-shadow:none;filter:none}
+.bh .brFresh{display:block;width:100%;min-height:32px}.bh .brFresh:disabled{visibility:hidden}
+/* The gems in a ring. */
+.bhRing{position:relative;flex:1;min-height:250px}
+.bhRing .brGem{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%}
+.bhRing .brGem b{right:0;bottom:-3px;font-size:17px}
+.bhRing .new{border-color:#83dcc1;box-shadow:0 0 12px #83dcc1aa}
+.bhRing .none{background:#120d1a;border-style:dashed}
+.bhRing>div{position:absolute;inset:24% 19%;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center}
+.bhRing strong{font:550 18px/1.2 var(--serif);color:#ffe9c4}
+.bhRing small{max-width:150px;font-size:14px;line-height:1.3;color:#cfc6da}
+.bhPull{display:block;max-width:190px;text-align:center;padding:7px 14px 8px;border:1px solid #ffe2a0;background:radial-gradient(ellipse 70% 130% at 50% 20%,#e0a03c,#a8650f 70%,#7f4708);box-shadow:0 0 16px #ffb84a66;color:#fff6dd;font:600 16px/1.2 var(--serif);text-shadow:0 1px 3px #4a2600}
+.bhPull em{display:block;margin-top:2px;font:800 23px/1 var(--big);color:#d8ffe9}
+.bhPull.back{min-height:40px;border-color:#6b5485;background:#2b2040;box-shadow:none;color:#ffe3b0;font:600 14px/1.2 var(--font);text-shadow:none}
+#content .bhNote{margin:0;font-size:13px;line-height:1.35;color:#b8ab97}
+/* Ark Grid cores. */
+.bhCores{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:center;justify-items:center;gap:6px 2px}
+.bhCore{position:relative;display:grid;place-items:center;width:100%;max-width:74px;min-height:68px;padding:4px 0 12px;border:1px solid transparent;background:none}
+.bhCore i{display:block;width:54px;height:54px;background:url(assets/loot/grid-core.webp) 50%/contain no-repeat}
+.bhCore.b1 i{filter:hue-rotate(200deg)}.bhCore.b2 i{filter:hue-rotate(60deg)}
+.bhCore b{position:absolute;bottom:4px;font:800 20px/1 var(--big);color:#ffd98a;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 2px #000}
+.bhCore[aria-pressed=true]{border-color:#ffd98a;background:#ffb84a22;box-shadow:0 0 14px #ffb84a55}
+.bhPick{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;font-size:14px;color:#b8ab97}
+.bhPick span>b{color:#ffe3b0;font-weight:600}
+.bhStep{display:inline-flex;flex:none;align-items:stretch;border:1px solid #6b5485;background:#120d1a}
+.bhStep button{width:36px;min-height:34px;padding:0;border:0;background:#2b2040;color:#ffe3b0;font:600 20px/1 var(--font)}
+.bhStep button:disabled{color:#6f6480;background:#1b1527}
+.bhStep b{display:grid;place-items:center;min-width:52px;padding:0 6px;font:600 16px/1 var(--font);color:#fff;font-variant-numeric:tabular-nums}
+.bh button:is(:hover,:focus-visible):enabled{filter:brightness(1.2)}
+/* Engravings. */
+.bhBooks{overflow:hidden}
+.bhEng{flex:1;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:58px}
+.bhPic{display:block;width:52px;height:52px;border:2px solid #b98f4e;border-radius:50%;background:url(assets/engravings.webp) -999px -999px/800% 500% no-repeat #120d1a}
+.bhEng>span:not(.bhStep)>b{display:block;font:600 16px/1.25 var(--font)}
+.bhEng small{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:13px;color:#b8ab97}
+.bhEng small>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.bhPips{display:inline-flex;gap:2px}
+.bhPips u{width:12px;height:12px;transform:rotate(45deg) scale(.7);border:1px solid #6b5485;background:#2b2433}
+.bhPips .on{border-color:#c9fff0;background:#83dcc1}.bhPips.slot .on{border-color:#ffd98a;background:#f4a13c}
+@media(max-height:760px){
+  .bh{gap:12px;padding-block:8px}.bh section:not(.bhHero){padding-block:8px;gap:4px}
+  .bhHero strong{font-size:62px}.bhName{font-size:25px}
+  .bhRing{min-height:216px}.bhRing .brGem{width:46px;height:46px;margin:-23px}.bhRing>div{gap:4px}
+  .bhCore{min-height:60px}.bhCore i{width:46px;height:46px}
+}
+@media(max-width:1150px) and (min-width:761px){
+  .bh{grid-template-columns:220px minmax(0,1fr) minmax(0,1fr);gap:10px;padding-inline:10px}
+  .bhHero strong{font-size:64px}.bh .brGo{font-size:17px}.bhRing .brGem{width:44px;height:44px;margin:-22px}
+  .bhEng{grid-template-columns:42px minmax(0,1fr) auto;gap:8px}.bhPic{width:42px;height:42px}
+  .bhCore i{width:44px;height:44px}
+  .bhPull{max-width:136px;padding-inline:8px;font-size:15px}.bhRing small{max-width:130px}
+}
+/* A phone: the number stays on top while everything else goes by. */
+@media(max-width:760px){
+  #modal.behind{width:100%}
+  #modal.behind #content{height:calc(100dvh - 60px)}
+  .behind .titlebar{padding:0 4px 0 14px}.behind .titlebar .plain{min-width:44px;height:44px}
+  .bh{display:block;padding:0 10px 10px}
+  .bhHero{position:sticky;top:0;z-index:3;margin:0 -10px 10px;padding:8px 12px 4px;border-width:0 0 1px;background:linear-gradient(90deg,#15101e 45%,#15101ecc 70%,#15101e66),var(--art,linear-gradient(#2c2140,#15101e)) 100% 12%/46% auto no-repeat,#15101e}
+  .bhHero>.big{left:auto;right:6%;top:6%;width:24%;height:56%}
+  .bhHero>div{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 12px}
+  .bhName,.bhHero small{display:none}
+  .bhHero strong{font-size:50px}
+  #content .bhHero p{flex-wrap:wrap;gap:0 7px;min-height:44px;align-content:center;margin:0;font-size:14px;text-shadow:0 1px 3px #000}
+  .bhHero p em{font-size:26px}
+  .bh .brGo,.bh .brFresh{grid-column:1/-1;min-height:44px}
+  .bhMid{display:block}
+  .bh section:not(.bhHero){margin-bottom:10px;padding:10px 12px}
+  .bhRing{flex:none;height:320px}
+  .bhPull,.bhPull.back{min-height:44px}.bhRing small{max-width:134px}
+  .bhStep button{width:44px;min-height:44px}
+  .bhStep b{min-width:46px}
+  .bhEng{padding-block:5px}
+  .bhBooks{overflow:visible}
+}
+@media(max-width:350px){
+  .bhRing{height:280px}.bhRing .brGem{width:42px;height:42px;margin:-21px}
+  .bhPull{max-width:122px;padding-inline:4px;font-size:14px}.bhRing small{max-width:118px;font-size:13px}.bhRing strong{font-size:16px}
+  .bhEng{grid-template-columns:46px minmax(0,1fr);gap:6px 10px}.bhPic{width:46px;height:46px}.bhEng .bhStep{grid-column:2;justify-self:start}
+}

@@ -50,6 +50,7 @@ nav button[aria-pressed=true] .count{box-shadow:0 0 0 1px #ac9475;color:#f2cd92;
 .identity:before,.identity:after{content:"";position:absolute;inset:5px;pointer-events:none;background:linear-gradient(135deg,#907957 0 4px,transparent 4px) left top,linear-gradient(225deg,#907957 0 4px,transparent 4px) right top;background-size:16px 16px;background-repeat:no-repeat}
 .identity:after{transform:rotate(180deg)}
 .crest{position:absolute;inset:1px 0 55px;z-index:-1;background:url(assets/crest.webp) center/auto 100% no-repeat;mask-image:linear-gradient(transparent,#000 12% 86%,transparent),linear-gradient(90deg,transparent 3%,#000 28% 72%,transparent 97%);mask-composite:intersect;filter:brightness(1.18)}
+.crest.own{background-size:auto 78%}
 .className{color:#b0c4d6;font-size:14px}
 /* Nobody's character yet. See persist() in app.js. */
 .sample .className:before{content:"Sample · "}

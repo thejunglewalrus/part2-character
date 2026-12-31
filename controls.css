@@ -12,6 +12,7 @@ dialog .titlebar{flex:none;height:48px;padding:0 9px 0 20px}
 #content>h3{margin:18px 0 5px;font:550 17px var(--serif);color:var(--gold)}
 #content>h3:first-child{margin-top:0}
 #content>p b{color:var(--gold);float:right}
+#modal.powerView #content>p b{float:none}
 #content .fine .up{float:none;color:var(--teal)}
 #content .card .infusion{color:#d199f0}
 #content li{padding-bottom:6px}
@@ -81,6 +82,7 @@ dialog .titlebar{flex:none;height:48px;padding:0 9px 0 20px}
 .transfer .fine,.compare .fine{margin-top:10px}
 .keep{margin-top:14px;color:#b4e6dc}
 .keep input{accent-color:var(--teal)}
+.novice #compare{display:none}
 .stagePicker{display:flex;gap:4px}
 .stagePicker button{flex:1;flex-direction:column;gap:0;font-size:13px;color:#bbbfc8;background:#151921;border:1px solid #43454e;padding:5px 0}
 .stagePicker button b{font-size:15px;color:#efe2cb}
@@ -350,7 +352,7 @@ dialog .titlebar .fxToggles+#close{margin-left:0}
 @media(max-width:760px){
   .onPhone{display:inline}
   button{position:relative}
-  .scenarioInfo :is(#whatChanged,#goHome,#shareGear){min-height:44px;margin-block:-8px -4px}
+  .scenarioInfo :is(#whatChanged,#goHome,#shareGear,[data-played]){min-height:44px;margin-block:-8px -4px}
   .primary,.secondary{min-height:44px}
   .undo button{min-width:44px}
   /* These stay small to look at. An invisible edge gives a finger 44 pixels. */

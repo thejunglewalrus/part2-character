@@ -72,29 +72,29 @@
     {id:'transfer-1775',name:'Transfer · 1775 becomes 1785',next:'swap-weapon',
       start(app){app.breakpoint(1775);},open:form,show:'#p0',
       goals:[goal('Set one piece back to 1770',checks.reached(1770))]},
-    {id:'swap-weapon',name:'Swap your weapon · 1770',next:'refine-first-ancient',
+    {id:'swap-weapon',name:'Swap your weapon · 1770',learned:'Refine goes with the piece. Honing stays on the slot.',next:'refine-first-ancient',
       // The better Weapon is one a raid chest can hold.
       start(app){app.breakpoint(1770);app.swap(P.fresh(6,1800,'Starting inventory · example'));},show:'[data-bag=equip6]',
       goals:[goal('Equip the better weapon',checks.upgraded),goal('Swap back and check the +19',checks.returned)]},
-    {id:'refine-first-ancient',name:'First Ancient Refine · 1800',next:'refine-reroll',uses:'bag',
+    {id:'refine-first-ancient',name:'First Ancient Refine · 1800',learned:'On Ancient gear, every Refine opens a line.',next:'refine-reroll',uses:'bag',
       start(app){app.breakpoint(1790);app.shop.upgrade(6,'refine');},show:'[data-forge=refine]',
       goals:[goal('Refine the Weapon',checks.refined)]},
-    {id:'refine-reroll',name:'Line rerolls · 1815',next:'honing-belt',uses:'bag',
+    {id:'refine-reroll',name:'Line rerolls · 1815',learned:'A Flash line keeps its top value when you roll it again.',next:'honing-belt',uses:'bag',
       start(app){app.breakpoint(1800);app.shop.upgrade(6,'refine');},show:'[data-convert]',
       goals:[goal('Reroll an open line',checks.rerolled),goal('Refine once more',checks.refined)]},
-    {id:'honing-belt',name:'Honing · fresh Belt slot',next:'honing-weapon-24',
+    {id:'honing-belt',name:'Honing · fresh Belt slot',learned:'Honing raises Combat Power, not item level.',next:'honing-weapon-24',
       start(app){app.breakpoint(1750);app.shop.upgrade(3,'hone');},show:'[data-forge=hone]',
       goals:[goal('Hone the Belt slot to +1',checks.honed)]},
-    {id:'honing-weapon-24',name:'Honing · Weapon +24',next:'infusion-ring',
+    {id:'honing-weapon-24',name:'Honing · Weapon +24',learned:'Every miss fills Artisan’s Energy. When it’s full, the next try can’t fail.',next:'infusion-ring',
       start(app){app.breakpoint(1800);app.setHoning(6,24);app.shop.upgrade(6,'hone');},show:'[data-forge=hone]',
       goals:[goal('Try for +25',checks.tried)]},
-    {id:'infusion-ring',name:'Magick Infusion · Phase 1 ring',next:'infusion-artifact',
+    {id:'infusion-ring',name:'Magick Infusion · Phase 1 ring',learned:'Saved effects stay on the slot when you change the ring.',next:'infusion-artifact',
       start(app){app.breakpoint(1750);app.shop.upgrade(11,'magic');},show:'[data-forge=roll]',
       goals:infusing()},
-    {id:'infusion-artifact',name:'Magick Infusion · Phase 1 Halidom',next:'raid-loot',
+    {id:'infusion-artifact',name:'Magick Infusion · Phase 1 Halidom',learned:'Saved effects stay on the slot when you change the Halidom.',next:'raid-loot',
       start(app){app.breakpoint(1750);app.shop.upgrade(15,'magic');},show:'[data-forge=roll]',
       goals:infusing()},
-    {id:'raid-loot',name:'Raid chests',next:'golden-compass',uses:'bag loot',
+    {id:'raid-loot',name:'Raid chests',learned:'Raids open by Combat Power, not item level.',next:'golden-compass',uses:'bag loot',
       // Only a rare Special piece beats 1800 gear. From 1770, about 4 in 10
       // pieces from Belgardin Master do.
       start(app){
@@ -108,7 +108,7 @@
         app.shop.inventory(true);
       },show:'[data-bag=compass]',
       goals:[goal('Reveal your six choices',checks.revealed),goal('Keep one',checks.kept)]},
-    {id:'dismantle',name:'Dismantle Ancient spares',next:'max',uses:'bag',
+    {id:'dismantle',name:'Dismantle Ancient spares',learned:'Ancient gear gives Tuning Stones. Lower rarities give Silver.',next:'max',uses:'bag',
       start(app){app.breakpoint(1800);app.shop.dismantle();},show:'#bagGrid [data-uid]',
       goals:[goal('Dismantle an Ancient spare',checks.dismantled)]},
     {id:'new-character',name:'New character · 50',next:'raid-loot',uses:'bag loot',
@@ -118,16 +118,16 @@
       start(app){app.breakpoint(1800);app.maxBuild();},show:'#rollTotals',
       goals:[goal('Open Roll totals',checks.totals)]},
     // For the long guides. No other moment leads here, so the lessons keep their order.
-    {id:'guide-gear',name:'Gear guide · Belt',next:'transfer-1725',uses:'bag',
+    {id:'guide-gear',name:'Gear guide · Belt',learned:'Refine goes with the piece. Honing stays on the slot.',next:'transfer-1725',uses:'bag',
       // One slot, both systems: the Belt can Refine once, its honing is new, and a better
       // one waits in the bag.
       start(app){app.breakpoint(1770);app.give(P.fresh(3,1800,'Starting inventory · example'));app.shop.upgrade(3,'refine');},show:'[data-forge=refine]',
       goals:[goal('Refine the Belt',checks.refined),goal('Hone its slot to +1',checks.honed),goal('Equip the better Belt',checks.upgraded)]},
-    {id:'guide-accessories',name:'Accessory guide · Ring',next:'transfer-1725',uses:'bag',
+    {id:'guide-accessories',name:'Accessory guide · Ring',learned:'Saved effects stay on the slot when you change the ring.',next:'transfer-1725',uses:'bag',
       start(app){app.breakpoint(1770);app.give(P.fresh(11,1800,'Starting inventory · example'));app.shop.upgrade(11,'refine');},show:'[data-forge=refine]',
       goals:[goal('Refine the Ring',checks.refined),goal('Save three effects',checks.saved),goal('Equip the better Ring',checks.upgraded)]},
     // The panel is below the slot on a phone, so it starts there.
-    {id:'scroll-ring',name:'Scroll on a Ring · Phase 1',next:'infusion-ring',
+    {id:'scroll-ring',name:'Scroll on a Ring · Phase 1',learned:'A scroll sets the slot’s Phase and its effects.',next:'infusion-ring',
       start(app){app.breakpoint(1750);app.shop.upgrade(11,'magic');},show:'#scrollPick',top:true,
       goals:[goal('Use a scroll on the Ring',checks.scrolled),goal('Undo it, or roll once yourself',(now,last)=>checks.unscrolled(now,last)||checks.rolled(now))]}
   ];

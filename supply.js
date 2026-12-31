@@ -31,6 +31,7 @@
   const byTier=(low,mid,high)=>[low,low,low,mid,mid,mid,high,high,high];
   const requestPays={'Destruction stones':[216,236,280,344,450,516,580,644,750],'Guardian stones':[648,708,840,1032,1350,1548,1740,1932,2250],
     'Artifact cores':[2,2,2,3,4,4,4,5,5],'Accessory cores':[6,6,6,9,12,12,12,15,15],'Bound gold':[1400,1500,1700,1800,1900,2100,2200,2400,2500],
+    'Engraving slot recipes':[5,5,5,5,6,6,6,6,7],'Card pack':[1,1,2,2,2,2,3,2,2],
     'Weapon tuning stone':byTier(1,2,3),'Armor tuning stone':byTier(3,6,9),'Artifact tuning stone':byTier(1,2,3),'Accessory tuning stone':byTier(3,6,9)};
   // A Special offer pays twice as much.
   const compassPays={'Artifact cores':[6,7,8,10,13,14,16,18,21],'Accessory cores':[18,21,24,30,39,42,48,54,63],'Bound gold':[15000,16500,19500,24000,31500,36000,40500,45000,52500]};

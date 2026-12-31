@@ -1,17 +1,14 @@
 /* Character actions */
-.bagActions,.bagActions button,.breakpoints,.forgeTabs,.subForge,.vTitle,.vProgress,.vPreview,.feedRow,.forgeCost,.forgeBtns,.forgeFooter,.honeSetup,.materialRow,.material,.boost,.magicPhase,.infuseCost,.rerollKey,.lootRow,.bagBar,.pager,.bagTitle,.swapRow,.bagFoot,.vendorRow,.captureStats,.dropMini{display:flex;align-items:center}
+.bagActions,.bagActions button,.forgeTabs,.subForge,.vTitle,.vProgress,.vPreview,.feedRow,.forgeCost,.forgeBtns,.forgeFooter,.honeSetup,.materialRow,.material,.boost,.magicPhase,.infuseCost,.rerollKey,.lootRow,.bagBar,.pager,.bagTitle,.swapRow,.bagFoot,.vendorRow,.captureStats,.dropMini{display:flex;align-items:center}
 .bagActions{gap:7px}
 .bagActions button{height:32px;color:#e8d2ae;font-size:14px;background:linear-gradient(#343038,#1e1b1d);border:1px solid #665746;box-shadow:inset 0 0 0 1px #111118;padding:0 8px}
-.bagActions button:hover,.breakpoints button:hover,.forgeTabs button:hover,.subForge button:hover,.vList button:hover,.offer:hover{background-color:#463e35;color:#ffe3b8;filter:brightness(1.22)}
+.bagActions button:hover,.forgeTabs button:hover,.subForge button:hover,.vList button:hover,.offer:hover{background-color:#463e35;color:#ffe3b8;filter:brightness(1.22)}
 .bagActions img{height:28px;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 43%,transparent 77%)}
 .bagActions b{color:var(--teal)}
 #lootBtn{color:#f2dfb4;background:linear-gradient(#534331,#2b2118);padding-left:11px}
 #lootBtn svg{width:13px}
 .breakpointLabel{color:var(--dim)}
-.breakpoints{gap:3px}
-.breakpoints button{flex:1;font-size:13px;height:32px;border:1px solid #474750;background:#1e2028;color:#c5c9d1}
-.breakpoints button[aria-pressed=true]{border-color:var(--brass);background:linear-gradient(#6a5136,#372a1f);color:#ffdfa8}
-.scenarioInfo:has(.breakpoints) p{min-height:unset}
+.scenarioInfo:has(.startFrom) p{min-height:unset}
 .rail .slotText b{font-variant-numeric:tabular-nums}
 .workshop,.bagWindow{width:min(990px,calc(100% - 28px));background:#090c11}
 .workshop #content,.bagWindow #content{padding:0}
@@ -68,6 +65,26 @@
 .forgeBtns button{min-width:136px}
 .forgeAction{min-height:39px;padding:8px 20px;background:linear-gradient(#b6904b,#88632b 51%,#6c471e 52%,#986b30);border:1px solid #c69b54;color:#fff2cd;text-shadow:0 1px 4px #2c1908;font-weight:600;box-shadow:inset 0 0 0 2px #432810,0 2px 5px #000}
 .forgeAction:hover:not(:disabled){filter:brightness(1.28)}
+/* What the drawn vendor's question marks say, on every smaller screen. */
+.vTell{margin:8px 0 2px;border:1px solid #57493a;background:#0b090ad9;color:#e9e1d3;font-size:14px;line-height:1.4}
+.vTell summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;color:#f0cf8c;font-weight:600;cursor:pointer;list-style:none}
+.vTell summary::-webkit-details-marker{display:none}
+.vTell summary::before{content:"?";display:grid;place-items:center;flex:none;width:21px;height:21px;border:1px solid #6f9a55;border-radius:50%;color:#9adf69;font-size:14px}
+#content .vTell p{margin:0;padding:0 12px 9px;text-align:left}
+.vTell b{color:#f0cf8c}
+.vTell .pools{display:flex;flex-wrap:wrap;gap:6px 22px;padding:0 12px 9px}
+.vTell table{flex:1 1 230px;border-collapse:collapse;font-size:13.5px}
+.vTell caption{text-align:left;color:#f0cf8c}
+.vTell :is(th,td){padding:1px 0;font-weight:500;text-align:right;white-space:nowrap}
+.vTell :is(th,td):first-child{text-align:left}
+.presenting .vTell{display:none}
+/* A laptop window has no height for it, so it opens upwards from the bar below. */
+.forgeFooter{position:relative}
+.forgeFooter .vTell{margin:0;border:0;background:none}
+.forgeFooter .vTell summary{min-height:0;height:28px;padding:0 6px;font-size:13px;white-space:nowrap}
+@media(max-width:1279px){.forgeFooter .vTell summary{padding:0 1px}.forgeFooter .vTell summary em{display:none}}
+.vTell em{font-style:normal}
+.forgeFooter .vTellBox{white-space:normal;position:absolute;z-index:8;left:14px;bottom:calc(100% + 6px);width:min(600px,100% - 28px);max-height:min(470px,calc(100dvh - 150px));overflow:auto;box-sizing:border-box;padding:12px 4px 3px;border:1px solid #8a7550;background:#0b090df7;box-shadow:0 8px 24px #000c;scrollbar-width:thin}
 #content p.vNote{margin:4px 0;color:#c4bdc5;font-size:13px;line-height:1.28;text-shadow:0 1px 3px black}
 .forgeMessage{padding:7px 0 2px;font-size:14px;color:#e4c895;margin-top:auto}
 .forgeMessage.up{color:#a2edc5;animation:spark .35s ease-out}
@@ -179,7 +196,6 @@
   .forgeInner{padding-inline:14px}
   .vCrest{margin-inline:-14px}
   .bagSide{padding:10px}
-  .breakpoints button{font-size:11px}
   .bagActions button{font-size:13px;padding:0 6px}
   .bagActions img{display:none}
   #modified{display:none}
@@ -269,7 +285,6 @@
   #lootBtn{padding-left:6px}
   #lootBtn svg{display:none}
   .equippedTitle svg{display:none}
-  .breakpoints button{font-size:13px;height:44px}
 }
 /* Short screens, such as a phone with the browser bars up. The art gives way
    so that the action and what it needs fit without scrolling. */

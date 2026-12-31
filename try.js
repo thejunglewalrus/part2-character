@@ -75,8 +75,16 @@
         const fresh=scene.goals.filter((g,i)=>met[i]&&!shown[i]);
         shown=[...met];
         paint();
-        app.report('Goal done · '+fresh.map(g=>g.text).join(' · '));
+        const learned=shown.every(Boolean)&&scene.learned;
+        app.report('Goal done · '+fresh.map(g=>g.text).join(' · ')+(learned?'. '+learned:''));
+        if(learned)teach(learned);
       },40);
+    }
+    // What a finished lesson comes down to, above the strip for a while.
+    function teach(text){
+      inBar('.tryLearned')?.remove();
+      const box=Object.assign(document.createElement('p'),{className:'tryLearned',textContent:text});
+      bar.append(box);setTimeout(()=>box.remove(),14000);
     }
     function build(){
       bar=document.createElement('section');
@@ -100,7 +108,7 @@
             if(save.disabled){unfold(false);save.form.reportValidity();return;}
             save.click();
           }
-          leave(true);find('#scenarios [aria-pressed=true]').focus({preventScroll:true});}
+          leave(true);find('.startFrom [aria-pressed=true],#configure').focus({preventScroll:true});}
       };
       document.body.append(bar);
       watcher.observe(bar);

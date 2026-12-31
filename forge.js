@@ -29,15 +29,27 @@
     '<div class="fgHelp" id="help-'+id+'" role="note">'+help+'</div>';
   const pool=(title,rows)=>'<table><caption>'+title+'</caption><tr><th>Effect</th><th>Chance</th><th>✦ Flash</th></tr>'+
     rows.map(r=>'<tr><td>'+r.name+'</td><td>'+r.odds+'%</td><td>+'+r.flash+'</td></tr>').join('')+'</table>';
+  // What the special effects do, from Korea's patch notes.
+  const means={
+    Maximize:'<b>Maximize</b> has a chance to raise your minimum and maximum damage.',
+    Mastery:'<b>Mastery</b> raises your minimum damage.',
+    Blessing:'<b>Blessing:</b> when you protect an ally, that ally deals more damage.',
+    Stigma:'<b>Stigma:</b> your brand lowers the target’s resistance to crits and crit damage.'
+  };
   const about={
     lines:v=>'<p>Each Refine opens one line, five in all. The effect and its value are random.</p><div class="pools">'+
       pool('Lines 1, 2 and 4',v.pools[0])+pool('Lines 3 and 5',v.pools[1])+'</div>'+
-      '<p><b>✦ Flash</b> is the highest value an effect can have, a 5% chance on every roll. Odds are Korea’s.</p>',
+      '<p>'+v.pools[1].map(r=>means[r.name]).find(Boolean)+'</p><p><b>✦ Flash</b> is the highest value an effect can have, a 5% chance on every roll. Odds are Korea’s.</p>',
     reroll:v=>'<p>The <b>↻</b> beside a line rolls it again: a new effect and a new value. The other lines stay.</p>'+
-      '<p>Each reroll takes 1 '+v.group.toLowerCase()+' stone and '+n(v.fee)+' Gold. Stones come from dismantling Tier 4 Ancient '+v.group.toLowerCase()+' gear.</p>'+
-      '<p>A <b>✦ Flash</b> line stays Flash and only changes its effect.</p>',
-    material:v=>'<p>Refine uses up a second <b>'+v.rarity+' '+v.kind+'</b> of the same tier that was never refined. Your own piece stays and always goes up.</p>'+
+      '<p>Each reroll takes 1 '+v.group+' Tuning Stone and '+n(v.fee)+' Gold. Stones come from Adventurer Requests, the weekly exchange shop, Guardian Frontier, some raids and dismantled Tier 4 Ancient gear.</p>'+
+      '<p>A <b>✦ Flash</b> line stays Flash and only changes its effect. On average Flash takes 20 rolls, and Flash with the best effect 39.</p>',
+    material:v=>'<p>Refine uses up a second <b>'+v.rarity+' '+v.kind+'</b> of the same tier that was never refined. Your own piece stays and always goes up. Refine never changes its rarity: a better one has to drop.</p>'+
       '<p>Raids and other content drop them. <b>Get loot</b> shows where.</p>',
+    honing:v=>'<p>Honing belongs to the <b>slot</b>. Swap the piece and it stays. It raises your Combat Power, not your item level.</p>'+
+      '<p>A miss no longer raises the chance. It fills <b>Artisan’s Energy</b>, and when that is full the next try can’t fail.</p>',
+    infusion:v=>'<p>Every roll fills the <b>Phase</b> bar, up to Phase 11, and a higher Phase makes every effect stronger. After that you can still roll. Only the Phase stops.</p>'+
+      (v.support?'<p><b>Skill Damage Support</b> and <b>Skill Power Support</b> add to what your buffs give allies. Korea’s tooltips say they do nothing for companions.</p>':
+        '<p><b>Skill Damage</b> raises your skills’ damage, except Hyper Awakening Skills. <b>Skill Power</b> raises it too, and more against bosses.</p>'),
     rework:v=>'<p>Change up to three things in this roll before you save it.</p>'+
       '<p><b>Left ↻</b> rolls a new effect and keeps the grade. <b>Right ↻</b> rolls a new grade and keeps the effect.</p>'+
       '<p>Each one takes 1 '+(v.artifact?'artifact':'accessory')+' controller. Saving ends the reworks.</p>'
@@ -86,7 +98,7 @@
         '<div class="fgSide" '+box(970,346,180,302)+'></div>'+
         mark('reroll','Effect change',1060,398,'fgGold',about.reroll(v))+
         '<img class="fgStone" src="assets/'+v.stone.file+'.webp" alt="" style="left:1037px;top:431px">'+
-        T(1060,492,v.group+' stone','fgDim')+
+        T(1060,492,'Tuning Stone','fgDim')+
         T(1060,514,'<span data-stones="'+v.group+'" class="'+(v.owned||v.free?'ok':'short')+'">'+n(v.owned)+' / 1</span>')+
         T(1060,550,'Cost','')+T(1060,574,n(v.fee)+' '+coin('gold'),'')+
         small('salvage','Dismantle',1008,598);
@@ -113,7 +125,7 @@
       T(730,277,v.name+' slot','fgName white','title')+
       T(730,305,'<span class="was">+'+h.level+'</span>'+(cap?' <span class="now">Maximum</span>':chev+'<span class="now">+'+(h.level+1)+'</span>'),'fgStep')+
       T(730,331,'Artisan’s Energy <b>'+energyText(h.energy)+'%</b>'+(cap?'':' <em>(+'+energyText(h.rate>=100?0:h.rate/2.15)+'%)</em>'),'fgArtisan')+
-      T(732,411,'Success rate','fgRateName')+'<div class="wings">'+T(732,458,'<strong>'+(cap?'MAX':h.rate.toFixed(2)+'%')+'</strong>','fgRate'+(h.boost?' boosted':''))+'</div>'+
+      mark('honing','Success rate',732,411,'fgRateName',about.honing(v))+'<div class="wings">'+T(732,458,'<strong>'+(cap?'MAX':h.rate.toFixed(2)+'%')+'</strong>','fgRate'+(h.boost?' boosted':''))+'</div>'+
       '<label class="fgTrial" title="Practice from any starting level">Start at <select id="honeLevel" aria-label="Set current slot honing">'+Array.from({length:26},(_,i)=>'<option value="'+i+'" '+(h.level===i?'selected':'')+'>+'+i+'</option>').join('')+'</select></label>'+
       T(730,598,stat('Attack Amplification',0)+(v.armor?stat('Vigor',1):''),'fgStats')+
       (v.proof?T(730,620,v.proof,'fgDim fgProof'):'')+(cap?T(730,708,'This slot has reached +25.','fgDim'):
@@ -141,7 +153,7 @@
       T(730,224,v.name+' slot','fgName white','title')+
       (v.power?.trial?T(730,252,'<small>Combat Power</small> <span class="was">'+v.power.now+'</span>'+chev+'<span class="now '+v.power.trial.css+'">'+v.power.trial.next+({up:' ▲',down:' ▼',same:''})[v.power.trial.css]+'</span>'+(v.power.trial.pct?' <small>'+v.power.trial.pct+'</small>':''),'fgStep fgTrialPower','trial'):'')+
       T(730,v.power?.trial?282:252,(trial?'Unsaved roll':v.saved?'Saved effects':'Empty slot')+' <em>'+(v.support?'Support':'Damage')+'</em>','fgState','progress')+
-      T(570,322,'Phase '+v.phase,'r fgPhase')+'<div class="fgXp" role="progressbar" aria-label="Phase experience" aria-valuemin="0" aria-valuemax="'+v.need+'" aria-valuenow="'+(v.max?v.need:v.xp)+'"><i style="width:'+(v.max?100:v.xp/v.need*100)+'%"></i><small>'+(v.max?'Max':n(v.xp)+' / '+n(v.need))+'</small></div>'+
+      mark('infusion','Phase '+v.phase,570,322,'r fgPhase',about.infusion(v))+'<div class="fgXp" role="progressbar" aria-label="Phase experience" aria-valuemin="0" aria-valuemax="'+v.need+'" aria-valuenow="'+(v.max?v.need:v.xp)+'"><i style="width:'+(v.max?100:v.xp/v.need*100)+'%"></i><small>'+(v.max?'Max':n(v.xp)+' / '+n(v.need))+'</small></div>'+
       (v.saved?'<div class="fgSaved"><b>Current saved effects</b>'+v.saved.map(l=>'<span>'+l.name+' <em class="grade-'+l.grade+'">+'+l.value+' ('+l.gradeName+')</em></span>').join('')+'</div>':'')+
       '<div class="fgDrum '+(trial?'rolled':'')+'">'+(trial?'<i class="fgFace"></i>':'')+'</div>'+[0,1,2].map(line).join('')+
       (trial?'<div class="fgRework">'+mark('rework','Rework',1056,431,'fgGold',about.rework(v))+'<img class="fgCtrl" src="assets/forge/ctrl-a.webp" alt="">'+
@@ -174,5 +186,5 @@
     if(room.style.getPropertyValue('--k')!==k.toFixed(4))room.style.setProperty('--k',k.toFixed(4));
     root.classList.toggle('alone',!bagged);
   }
-  global.ForgeView={powerPlate,html,fit,slotArt,stays,W,H};
+  global.ForgeView={about,powerPlate,html,fit,slotArt,stays,W,H};
 })(globalThis);

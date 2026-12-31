@@ -13,7 +13,7 @@
     chest:()=>'Odds of the paid View Reward chest, Korea, '+P.oddsDate+'. We use them for the clear too. That is our reading.',
     // Name, how often, and what it pays.
     requests:['Adventurer Requests','5 a day, any slot'],compass:['Golden Compass','weekly, keep one of six'],frontier:['Guardian Frontier','weekly, you pick the piece'],
-    level:'by your average',
+    level:'by that side’s average',
     lit:'Bright: better than yours',
     stage:'stage',fan:'Stages from a Korean fan site.',
     // What to do with a drop, for a worn piece.
@@ -49,7 +49,7 @@
     legend:'Korea, Dec 29. No mark: Smilegate’s own number. Bound or not: Smilegate, the game’s files and fan sites. It can differ in the West.',
     // Can it be sold? By source, because the same thing can be bound from one and not from
     // another. `open` is said out loud: a blank would read as tradable.
-    binds:{char:'Character-bound',tier:'Character-bound, from reward tier 9 roster-bound',roster:'Roster-bound',none:'Can’t be traded',craft:'Tradable if your Life Crystals are',open:'Bound or not? Nobody says yet'},
+    binds:{char:'Character-bound',tier:'Character-bound, from reward tier 9 roster-bound',roster:'Roster-bound',none:'Can’t be traded',craft:'Tradable if your Life Crystals are',open:'Bound or not? Nobody says yet',low:'Roster-bound at low reward tiers, no label higher up'},
     trade:{market:'<b>Sold on the market.</b> What you earn yourself is mostly bound.',never:'<b>Can’t be sold,</b> wherever it comes from.'},
     worn:'Gear can’t be traded or sold. It’s bound to your character.',
     materials:{
@@ -58,13 +58,15 @@
         ['Raids','weekly, by difficulty','40 to 115, the paid chest 70 to 180','data','char'],
         ['Clear Medal shop','weekly','100 for 350 medals from raids','seen','char'],
         ['Guardian Frontier','weekly, if you take the gear set','51 to 211 by stage','fan','open'],
-        ['World Boss','weekly, once per account','177 to 620','fan','open']],also:'the market, Hell chests.'},
+        ['Frontier first clears','once a season for each guardian','5,300 over stages 2, 12 and 14','fan','open'],
+        ['World Boss','weekly, once per account','177 to 620','fan','low']],also:'the market, Hell chests.'},
       s1:{trade:'market',use:'Every honing try on an armor slot takes some.',from:[
         ['Adventurer Requests','5 a day, about 3 a week pay this','648 to 2,250 each','','tier'],
         ['Raids','weekly, by difficulty','120 to 345, the paid chest 210 to 540','data','char'],
         ['Clear Medal shop','weekly','300 for 1,050 medals from raids','seen','char'],
         ['Guardian Frontier','weekly, if you take the gear set','153 to 633 by stage','fan','open'],
-        ['World Boss','weekly, once per account','531 to 1,860','fan','open']],also:'the market, Hell chests.'},
+        ['Frontier first clears','once a season for each guardian','15,900 over stages 2, 12 and 14','fan','open'],
+        ['World Boss','weekly, once per account','531 to 1,860','fan','low']],also:'the market, Hell chests.'},
       s2:{trade:'market',use:'Every honing try takes some, on all eight gear slots.',from:[
         ['Golden Compass','weekly, a roster pick when it shows up','40 to 140. Special pays double','','open'],
         ['Clear Medal shop','weekly','50 for 350 medals from raids','seen','char'],
@@ -77,13 +79,15 @@
         ['Adventurer Requests','5 a day, about 3 a week pay this','2 to 5 each','','tier'],
         ['Golden Compass','weekly, when it shows up','6 to 21. Special pays double','','open'],
         ['Guardian Frontier','weekly, if you take the accessory set','7 to 28 by stage','fan','open'],
-        ['World Boss','weekly, once per account','6 to 21','fan','open'],
+        ['Frontier first clears','once a season for each guardian','400 over stages 7 and 15','fan','open'],
+        ['World Boss','weekly, once per account','6 to 21','fan','low'],
         ['Stronghold','any time','10 for 900 Life Crystals and 1,800 Gold','data','craft']],also:'the market, Hell chests.'},
       s6:{trade:'market',use:'10 for each Magick Infusion roll on an accessory slot.',from:[
         ['Adventurer Requests','5 a day, about 3 a week pay this','6 to 15 each','','tier'],
         ['Golden Compass','weekly, when it shows up','18 to 63. Special pays double','','open'],
         ['Guardian Frontier','weekly, if you take the accessory set','21 to 84 by stage','fan','open'],
-        ['World Boss','weekly, once per account','18 to 63','fan','open'],
+        ['Frontier first clears','once a season for each guardian','1,200 over stages 7 and 15','fan','open'],
+        ['World Boss','weekly, once per account','18 to 63','fan','low'],
         ['Stronghold','any time','10 for 300 Life Crystals and 600 Gold','data','craft']],also:'the market, Hell chests.'},
       s50:{trade:'never',use:'1 for each rework on Halidom or Sigil, up to 3 before you save.',from:[
         ['Peyto Snow Festival','event shop, to Mar 17','1 per roster','','roster'],
@@ -97,12 +101,14 @@
         ['Adventurer Requests','5 a day, about 3 a week pay this','1, 2 or 3 each','fan','tier'],
         ['Exchange shop','weekly, 5 at most','1,000 Destruction Stones of Life each','seen','char'],
         ['Guardian Frontier','weekly from stage 5, in the gear set','3 to 7','fan','open'],
+        ['Frontier first clears','once a season for each guardian','30 over stages 5, 9 and 13','fan','open'],
         ['Belgardin','weekly, gate 2 and its paid chest','Master 1, Nightmare 2 from each','data','char'],
         ['Dismantling','Tier 4 Ancient Weapon or Vambraces','Nobody knows how many yet','','char']]},
       s9:{trade:'never',use:'1 for each line you reroll on Ancient armor.',from:[
         ['Adventurer Requests','5 a day, about 3 a week pay this','3, 6 or 9 each','fan','tier'],
         ['Exchange shop','weekly, 15 at most','1,000 Guardian Stones of Life each','seen','char'],
         ['Guardian Frontier','weekly from stage 5, in the gear set','9 to 21','fan','open'],
+        ['Frontier first clears','once a season for each guardian','90 over stages 5, 9 and 13','fan','open'],
         ['Belgardin','weekly, gate 2 and its paid chest','Master 3, Nightmare 6 from each','data','char'],
         ['Dismantling','Tier 4 Ancient armor','Nobody knows how many yet','','char']]},
       s10:{trade:'never',use:'1 for each line you reroll on an Ancient Halidom or Sigil.',from:[
@@ -111,7 +117,7 @@
         ['Guardian Frontier','weekly from stage 5, in the accessory set','3 to 7','fan','open'],
         ['Serca','weekly, gate 2 and its paid chest','Nightmare 2 from each','data','char'],
         ['Dismantling','Tier 4 Ancient Halidom or Sigil','Nobody knows how many yet','','char']]},
-      s11:{trade:'never',use:'1 for each line you reroll on an Ancient accessory.',from:[
+      s11:{trade:'never',use:'1 for each line you reroll on an Ancient accessory. Tier 4 only, so not on the Tier 5 accessories Korea gets on January 20.',from:[
         ['Adventurer Requests','5 a day, about 3 a week pay this','3, 6 or 9 each','fan','tier'],
         ['Exchange shop','weekly, 15 at most','1,000 Guardian Stones of Life each','seen','char'],
         ['Guardian Frontier','weekly from stage 5, in the accessory set','9 to 21','fan','open'],

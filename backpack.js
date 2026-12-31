@@ -221,7 +221,8 @@
       const rows=candidates(),grid=bag.querySelector('#bagGrid'),key=[mode,station,target,filter,query].join();
       const arrived=key!==shownFor&&station;
       visibleRows=[];
-      Dom.parts(grid,[...sections(rows).map(x=>{
+      const moved=(mode==='sheet'||mode==='single')&&filter==='all'&&!query&&ctx.moved?.();
+      Dom.parts(grid,[...(moved?[['moved',moved]]:[]),...sections(rows).map(x=>{
         // Cells count from the start of their section, so one item less changes one section.
         let i=0;
         // Folding never hides what the open vendor needs or a search result.
@@ -446,6 +447,7 @@
       const b=e.target.closest('button');
       if(!b||b.disabled)return;
       const {cellId,packFilter,fold,more,bag:act}=b.dataset;
+      if(b.dataset.moved){ctx.onMoved(b.dataset.moved);bag.querySelector('[data-moved]')?.focus({preventScroll:true});return;}
       if(fold){
         folded.has(fold)?folded.delete(fold):folded.add(fold);opened.delete(fold);
         try{localStorage.setItem(foldKey,JSON.stringify([...folded]));}catch{}

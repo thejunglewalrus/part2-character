@@ -18,7 +18,7 @@
 .fgT.r{transform:translate(-100%,-50%)}
 .fgT small{font-size:.82em}
 .ok{color:#a9dc3a}
-.short,.fgSum.short{color:#d8513f}
+.growth .short,.fgSum.short{color:#d8513f}
 /* tabs */
 .fgTabs button{position:absolute;top:0;width:230px;height:80px;padding:9px 0 0 118px;justify-content:flex-start;color:#a9a296;font:550 20px var(--serif);background:none;z-index:1}
 .fgTabs .s-hone{padding-left:120px}
@@ -101,6 +101,8 @@
 #help-reroll{right:28px;top:414px;width:23em}
 #help-material{left:480px;bottom:273px;width:27em}
 #help-rework{right:28px;top:447px;width:23em}
+#help-honing{left:480px;top:428px;width:27em}
+#help-infusion{left:480px;top:338px;width:29em}
 .fgHelp p{margin:0}
 .fgHelp p+p{margin-top:.55em}
 .fgHelp b{color:#f0cf8c}

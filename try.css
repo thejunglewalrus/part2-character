@@ -26,6 +26,11 @@
 .tryButtons [data-try=next] span{overflow:hidden;text-overflow:ellipsis}
 .tryButtons:has(.shareLink){flex-wrap:wrap;justify-content:flex-end}
 
+/* One sentence to take along when every goal is done. The scene below stays pressable. */
+.tryLearned{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:min(92vw,720px);margin:0;padding:9px 20px;border:1px solid #ffd98a;background:#15101ef5;box-shadow:0 0 24px #ffb84a55;color:#F4CE62;font:400 27px/1.12 var(--hand);text-align:center;pointer-events:none}
+.no-marks .tryLearned{font:600 17px/1.35 var(--font)}
+@media(max-width:760px){.tryLearned{font-size:22px;padding:8px 14px}}
+
 /* Room below everything the strip would cover */
 body.trying{padding-bottom:var(--strip,0px)}
 .trying main{min-height:calc(100svh - var(--strip,0px))}

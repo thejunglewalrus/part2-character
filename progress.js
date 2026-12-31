@@ -42,17 +42,16 @@
   // power: what the page shows. typed: the player's own number, not the example.
   // support: no weeks then, because only damage dealers were simulated. level: the sheet's
   // average item level, to notice a character unlike the simulated one.
-  function look({power,typed=false,support=false,level=null}){
+  function look({power,typed=false,imported=false,support=false,level=null}){
     if(!Number.isFinite(power)||power<=0)return null;
     const all=doors(),open=all.filter(d=>power>=d.need),now=open.at(-1)??null;
     const step=d=>({...d,missing:d.need-power,lobbyMissing:Math.max(0,d.lobby-power),
       weeks:support?{why:'support'}:weeks(power,d.need),lobbyWeeks:support?{why:'support'}:weeks(power,d.lobby)});
     const ahead=all.filter(d=>power<d.need).map(step),next=ahead[0]??null,at=week(power);
-    const from=now?.need??0;
     const usual=at===null||at===Infinity?null:D.level[Math.round(at)];
-    return {said,power,typed,support,now,lobbyNow:all.filter(d=>power>=d.lobby).at(-1)??null,next,ahead,
-      // How much of the way from the last raid to the next one is done.
-      share:next?(power-from)/(next.need-from):1,
+    return {said,power,typed,imported,support,now,lobbyNow:all.filter(d=>power>=d.lobby).at(-1)??null,next,ahead,
+      // How much of the next raid's number is there.
+      share:next?power/next.need:1,
       usual,unlike:usual!==null&&level!==null&&Math.abs(level-usual)>=LEVELS_APART};
   }
   const n=x=>Math.ceil(x-1e-6).toLocaleString('en-US'),many=x=>x===1?'1 week':x+' weeks';
@@ -75,7 +74,9 @@
       out.missing=n(v.next.missing)+' to go';
       out.weeks=say(v.next.weeks);
       out.who='For '+D.who+'.';
-      out.lobby='Solo needs '+n(v.next.need)+'. Lobbies ask for about '+n(Math.round(v.next.lobby/50)*50)+'.';
+      // Normal is solo only, Nightmare is for parties only.
+      const solo='Solo needs '+n(v.next.need)+'.',group='Lobbies ask for about '+n(Math.round(v.next.lobby/50)*50)+'.';
+      out.lobby=v.next.difficulty===0?solo:v.next.difficulty===3?group:solo+' '+group;
     }
     if(!v.typed)out.example='An example. Type in your own Combat Power for your raid.';
     if(v.unlike)out.unlike='At this Combat Power our new character wears about '+Math.floor(v.usual).toLocaleString('en-US')+' gear. Yours differs, so your weeks will too.';

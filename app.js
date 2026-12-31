@@ -60,7 +60,8 @@
     if(id===2)avatar[current]=false;
   }
   let presenter=null;
-  let current=2, inputs=initialLevels(), home, stage=275, moving=!reduced.matches&&Sound.options.effects, zoomed=false;
+  let current=2, inputs=initialLevels(), home, stage=1725, moving=!reduced.matches&&Sound.options.effects, zoomed=false;
+  let me=null,others={};
   const trials = [{},{},{}];
   const pinned = [{},{},{}];
   const pinKey = id => (current===1?stage:0)+'-'+id;
@@ -107,7 +108,13 @@
     }
     return strengths.get(key);
   }
-  // The number typed in and its build, and the text of it this tab last saw stored.
+  const powerBuildOf=build=>build.map(b=>({support:false,infusionSupport:false,...b}));
+  const slotted=build=>build.map((b,id)=>({...b,slot:slots[id],item:P.stats(b.piece)}));
+  const reckon=({who,gems},build)=>Whole.total(slotted(build),who,gems);
+  // The number typed in and its build, and the text of it this tab last saw stored. For an
+  // imported character `who` and `gems` instead, which whole.js turns into the whole number.
+  // `gems` are the ones they wear, or the roster's best once the player asked for them.
+  // `best` is what those were, and `came` who they were before engravings or cores changed.
   let ownPower=null,typedText=null,shelved=null,adopted=false;
   // Another tab may have changed it. True if it did.
   function readPower(){
@@ -116,7 +123,8 @@
       if(text===typedText)return false;
       typedText=text;ownPower=null;
       const saved=JSON.parse(text);
-      if(saved?.value>0&&saved.build?.length===slots.length&&strength(saved.build)>0)ownPower=saved;
+      if(saved?.who&&!(reckon(saved,powerBuildOf(plain))>0))delete saved.who;
+      if(saved?.value>0&&saved.build?.length===slots.length&&strength(saved.build)>0||saved?.who)ownPower=saved;
       return true;
     }catch{return false;}
   }
@@ -129,7 +137,7 @@
   function weigh(id,trial,worn){
     const build=powerBuild(id,trial,worn);
     if(build.some(b=>P.stats(b.piece).tier!==4))return null;
-    const n=strength(build)*(ownPower?ownPower.value/strength(ownPower.build):Power.EXAMPLE/strength(plain));
+    const n=ownPower?.who&&!ownPower.value?reckon(ownPower,build):strength(build)*(ownPower?ownPower.value/strength(ownPower.build):Power.EXAMPLE/strength(plain));
     return Number.isFinite(n)&&n>0?n:null;
   }
   // The number to show. A recording has it only when its switch is on.
@@ -158,9 +166,11 @@
       art:ids.map(id=>icon(slots[id],P.stats(after[id]))).join('')};
   }
   function setPower(value){
-    ownPower=value===null?null:{value,build:powerBuild()};
+    // An import stays behind a number typed over it.
+    const {who,gems,best,came}=ownPower??{},from=who?{who,gems,best,came}:null;
+    ownPower=value===null?from:{...from,value,build:powerBuild()};
     // A practice copy keeps nothing.
-    if(!held)writePower();
+    if(!held&&stored)writePower();
     render();
   }
   const avatar = [false,false,true];
@@ -342,19 +352,24 @@
     }
     if(modal.open || e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.key==='Escape') hideTip();
-    if(['1','2','3'].includes(e.key)) switchTo(+e.key-1);
+    if(['1','2','3'].includes(e.key)&&!(e.key==='3'&&novice())) switchTo(+e.key-1);
   });
-  $('#scenarios').innerHTML=scenarios.map((s,i)=>'<button data-scenario="'+i+'" aria-keyshortcuts="'+(i+1)+'"><span class="count">'+(i+1)+'</span>'+s.name+'</button>').join('');
-  const tabs=$$('[data-scenario]');
-  tabs.forEach((el,i)=>{
-    el.onclick=()=>switchTo(i);
-    el.onkeydown=e=>{
-      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-      e.preventDefault();
-      const target=(i+(e.key==='ArrowLeft'?2:1))%3;
-      tabs[target].focus();
-      switchTo(target);
-    };
+  // Where a character starts: a new one, one the Ark Booster has finished, or old gear at a
+  // level. The same buttons whatever is on show.
+  const starts=[1700,1770,1775,1790,1800];
+  // Somebody who said they are new, and has no character from before Part 2 here.
+  const novice=()=>current!==2&&!me&&!home&&!held&&!presenter?.recording()&&Welcome.isNew();
+  function startFrom(){
+    const same=current===2&&inputs.every(x=>x===inputs[0]);
+    return '<div class="startFrom" role="group" aria-label="Start from">'+[[0,'Base character','Base'],[1,'Ark Booster','Booster']].map(([i,name,short])=>'<button data-scenario="'+i+'" aria-label="'+name+'" title="'+name+'" aria-keyshortcuts="'+(i+1)+'" aria-pressed="'+(current===i)+'"><span>'+name+'</span><span class="short">'+short+'</span></button>').join('')+
+      (novice()?[]:starts).map(v=>'<button data-break="'+v+'" title="Transfer '+v+' to '+convert(v)+'" aria-pressed="'+(same&&inputs[0]===v)+'">'+v+'</button>').join('')+'</div>';
+  }
+  $('#scenarioInfo').addEventListener('click',e=>{
+    if(e.target.closest('[data-played]')){Welcome.played();render();if(brings())bring.enter();else configure();return;}
+    const b=e.target.closest('[data-scenario],[data-break]');
+    if(!b)return;
+    if(b.dataset.break)breakpoint(+b.dataset.break);
+    else{switchTo(+b.dataset.scenario);($('[data-scenario="'+current+'"]')??$('#configure')).focus({preventScroll:true});}
   });
   function switchTo(i){
     if (i===current) return;
@@ -433,6 +448,14 @@
   function hang(){
     const undo=$('.undo:not(.tryEnd)'),gear=$('.inventory').getBoundingClientRect();
     if(undo&&small.matches)Object.assign(undo.style,{top:'min(100dvh - var(--strip,0px) - 61px,'+Math.max(14,gear.top+8)+'px)',bottom:'auto',left:(gear.left+gear.right)/2+'px'});
+    else return;
+    // Somewhere on the way the weapons pass under it. Then it takes the nearest free place.
+    const box=undo.getBoundingClientRect(),taken=$$('main :is(button,select,label,a)').map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.left<box.right&&r.right>box.left);
+    const free=top=>!taken.some(r=>r.top<top+box.height+2&&r.bottom>top-2),low=innerHeight-box.height-14;
+    if(!free(box.top))for(let step=8;step<innerHeight;step+=8){
+      const top=[box.top+step,box.top-step].find(t=>t>=14&&t<=low&&free(t));
+      if(top){undo.style.top=top+'px';break;}
+    }
   }
   addEventListener('scroll',hang,{passive:true});
   addEventListener('resize',hang);
@@ -443,13 +466,15 @@
   function offerUndo(text,path,done,focus,more){
     const shelves=[sessions,trials,pinned,refinements,maxSnapshots,avatar],last=$('.undo');
     const gear=()=>made(live(),[path]);
-    const was=last?.path===path?last.was:{...structuredClone({inputs,home,stage,profiles,savedStages,build:shelves.map(s=>s[path])}),applied,gear:gear()};
+    const was=last?.path===path?last.was:{...structuredClone({inputs,home,stage,profiles,savedStages,build:shelves.map(s=>s[path])}),me,others:{...others},applied,gear:gear()};
+    // Pressed one after another, the way back also has what came with the first.
+    if(last?.path===path&&last.more&&!more)[more,text,done]=[last.more,last.text,last.done];
     // Shown once the change is made, unless that was the way back itself.
     return ()=>{
       const undo=document.createElement('div'),after=gear(),six=inputs.join();
       $('.undo')?.remove();
       if(was.gear===after&&(path!==2||was.inputs.join()===six&&''+was.home===''+home))return;
-      undo.className='undo';undo.was=was;undo.path=path;
+      undo.className='undo';undo.was=was;undo.path=path;undo.more=more;undo.text=text;undo.done=done;
       undo.stale=()=>gear()!==after||path===2&&inputs.join()!==six;
       // The text can hold a name from elsewhere, so it is text and nothing more.
       undo.append(text+' ',Object.assign(document.createElement('button'),{textContent:'Undo'}));
@@ -457,10 +482,10 @@
       const timer=setTimeout(()=>undo.remove(),25000);
       undo.querySelector('button').onclick=()=>{
         clearTimeout(timer);undo.remove();
-        if(path===2)({inputs,home,profiles,applied}=was);
+        if(path===2)({inputs,home,profiles,applied,me,others}=was);
         if(path===1){stage=was.stage;Object.keys(savedStages).forEach(k=>delete savedStages[k]);Object.assign(savedStages,was.savedStages);}
         shelves.forEach((s,i)=>{s[path]=was.build[i];});
-        more?.();current=path;render();
+        more?.();current=path;render();if(more)keepPower();
         $(focus).focus({preventScroll:true});report(done);
       };
     };
@@ -468,10 +493,21 @@
   // Characters come from Lost Ark Bible on a page with an address, and never into a recording.
   let bring=null;
   const brings=()=>!!bring&&Bible.possible()&&!presenter?.recording();
+  // Everybody of a roster, and who is on the page. Without one it says what is on show.
+  const roomy=()=>{const box=$('.scenarioBar');return innerWidth<=815?1e4:box.clientWidth-$('.planBar').scrollWidth-16;};
+  function drawRoster(){
+    const box=$('#roster');
+    Dom.set(box,brings()&&!held&&!novice()?bring.row(roomy(),current===2&&me?weigh():null,Object.keys(others).filter(own).map(id=>[id,others[id].name])):'<h2>'+scenarios[current].name+'</h2>');
+    box.classList.toggle('many',!!box.querySelector('.rosterOne'));
+  }
+  $('#roster').onclick=e=>{
+    const b=e.target.closest('button');
+    if(b)b.dataset.roster!==undefined&&own(b.dataset.roster)?backToOwn(b.dataset.roster):bring.enter(b.dataset.roster);
+  };
+  addEventListener('resize',()=>{if(bring)drawRoster();});
   function render(){
     hideTip();
     if(held)$('.undo')?.remove();
-    tabs.forEach((el,i)=>el.setAttribute('aria-pressed',i===current));
     const levels=equipped(), [avg,left,right]=summary(levels);
     $('#avg').innerHTML=valueHtml(avg);
     $('#leftAvg').textContent=left;$('#rightAvg').textContent=right;
@@ -483,7 +519,7 @@
     const cp=current===1 && !hasTrials && stages[stage].cp;
     const worked=power();
     $('#cp').innerHTML=worked?valueHtml(Power.format(worked))+'<small>'+'Our estimate'+(ownPower?'':' · example')+'</small>':
-      cp?valueHtml(cp)+'<small>KR example</small>':'— <small>'+(current===2||hasTrials?'Not calculated':'Not shown')+'</small>';
+      cp?valueHtml(cp)+'<small>KR example</small>':'— <small>'+(current===2||hasTrials?'Not calculated':'From item level 1675')+'</small>';
     $('#undoMax').hidden=!maxSnapshots[current][stageKey()];
     // Hidden while presenting, but its width holds the buttons beside it in place.
     const tried=presenting()?count():slots.filter(trying).length;
@@ -494,27 +530,37 @@
       const look='slot g'+item.grade+(changed?' trial':'')+(slotRoll(slot)?' infused':'')+(rows[i].refinement?' refined':'');
       if(el.className!==look)el.className=look;
       Dom.set(el,'<span class="slotText"><span>'+slot.name+'</span><b>'+approx(item.level,slot)+'</b></span>'+icon(slot,item));
-      el.setAttribute('aria-label',slot.name+', '+item.rarity+', item level '+item.level+(trying(slot)?', trial':'')+(slotRoll(slot)?', saved infusion':'')+(rows[i].refinement?', chosen Refine lines':'')+'. Inspect gear and roll odds');
+      el.setAttribute('aria-label',slot.name+', '+item.rarity+', item level '+item.level+(trying(slot)?', trial':'')+(slotRoll(slot)?', saved infusion':'')+(rows[i].refinement?', chosen Refine lines':'')+'. Open Refine and '+(slot.id<8?'honing':'Magick Infusion'));
     });
     const info=$('#scenarioInfo');
+    // From a new character back to the transferred one that was here.
+    document.documentElement.classList.toggle('novice',novice());
+    const back=()=>novice()?'<div class="infoLinks"><button data-played>I’ve played before</button></div>':'<div class="infoLinks"><button data-scenario="2">Back to '+(me||home?'my gear':'transferred gear')+'</button></div>';
+    drawRoster();
+    // Whose sign and class it is. The Tracer on the picture stands in for everybody.
+    const own=current===2&&me&&came()?Bring.look(came().job??''):null;
+    $('.className').textContent=own?.name??'Tracer';
+    $('.crest').classList.toggle('own',!!own?.sign);$('.crest').style.backgroundImage=own?.sign?'url('+own.sign+')':'';
     if(current===2){
-      const same=inputs.every(x=>x===inputs[0]),what='<button id="whatChanged" aria-haspopup="dialog">What changed</button>';
+      const what='<button id="whatChanged" aria-haspopup="dialog">What changed</button>';
       // A preset leaves the player's own six levels behind. Undo goes, this stays.
-      const away=home&&home.join()!==inputs.join()&&profiles[home.join()]&&!presenter?.recording();
+      // The sample's level has no button, so what was made of it is found the same way.
+      const mine=home??initialLevels(),[tried,pins,lines,kept]=profiles[mine.join()]??[];
+      const away=mine.join()!==inputs.join()&&kept&&(home||!bare(tried)||!bare(pins)||!bare(lines)||kept[0]?.history.length)&&!presenter?.recording();
       // The address of the page itself opens the sample. Their own gear is shared from here.
       const link=away?'<button id="goHome">Back to my gear</button>':home?.join()===inputs.join()&&!held?'<button id="shareGear">Share</button>':'';
-      Dom.set(info,'<h2>Transfer breakpoints</h2><p>Part 1 <b>'+format(mean(inputs))+'</b> → Part 2 <b>'+format(mean(baseline()))+'</b></p>'+(link?'<div class="infoLinks">'+what+link+'</div>':what)+'<div class="breakpoints">'+[1700,1725,1750,1770,1775,1790,1800].map(v=>'<button data-break="'+v+'" title="Transfer '+v+' to '+convert(v)+'" aria-pressed="'+(same&&inputs[0]===v)+'">'+v+'</button>').join('')+'</div>'+(brings()?'<div class="mine"><button id="bringMine">Import character</button><button class="primary" id="configure">'+svg('edit')+'Edit levels</button></div>':'<button class="primary" id="configure">'+svg('edit')+'Edit transfer levels</button>'));
-      if($('#bringMine'))$('#bringMine').onclick=()=>bring.enter();
-      $$('[data-break]').forEach(b=>b.onclick=()=>breakpoint(+b.dataset.break));
+      Dom.set(info,'<h2>Start from</h2><p>Part 1 <b>'+format(mean(inputs))+'</b> → Part 2 <b>'+format(mean(baseline()))+'</b></p>'+(link?'<div class="infoLinks">'+what+link+'</div>':what)+startFrom()+'<button class="primary" id="configure">'+svg('edit')+'Edit transfer levels</button>');
       $('#configure').onclick=()=>configure();
       $('#whatChanged').onclick=showTransfer;
       if($('#shareGear'))$('#shareGear').onclick=shareGear;
       if(away)$('#goHome').onclick=()=>{
-        openTransfer([...home]);render();$('#configure').focus({preventScroll:true});
+        openTransfer([...mine]);render();$('#configure').focus({preventScroll:true});
         report('Your gear is back. Item level '+format(mean(equipped())));
       };
+    } else if(current===1&&novice()&&stage===1725){
+      Dom.set(info,'<h2>Your new character</h2><p>What Ark Booster gives a new player in Korea: all 16 pieces at <b>1725</b>. Whether we get it here isn’t known yet. Press Get loot for your first raids.</p>'+startFrom()+back());
     } else if(current===1){
-      Dom.set(info,'<h2>Ark Booster · Korea only</h2><p>'+({212.5:'Tutorial example. <b>275</b> gear and <b>150</b> accessories match the 212.50 average.',275:'Chapter 1 example, after the tutorial. Open Inventory to try the next rewards.',900:'A later Tracer loadout during Booster progression. Trials hide the recorded Combat Power.',1725:'Example at the Korean completion target. Ark Booster Plus is a separate event.'})[stage]+'</p><div class="stagePicker">'+Object.keys(stages).map(Number).sort((a,b)=>a-b).map(level=>'<button data-stage="'+level+'" aria-pressed="'+(level===stage)+'">'+stages[level].name+'<b>'+level+'</b></button>').join('')+'</div>');
+      Dom.set(info,startFrom()+back()+'<h2>Ark Booster · Korea only</h2><p>'+({212.5:'Tutorial example. <b>275</b> gear and <b>150</b> accessories match the 212.50 average.',275:'Chapter 1 example, after the tutorial. Press Get loot for the next rewards.',900:'A later Tracer loadout during Booster progression. Trials hide the recorded Combat Power.',1725:'Example at the Korean completion target. Ark Booster Plus is a separate event.'})[stage]+'</p><div class="stagePicker">'+Object.keys(stages).map(Number).sort((a,b)=>a-b).map(level=>'<button data-stage="'+level+'" aria-pressed="'+(level===stage)+'">'+stages[level].name+'<b>'+level+'</b></button>').join('')+'</div>');
       $$('[data-stage]').forEach(el=>el.onclick=()=>{
         if(stage===+el.dataset.stage)return;
         savedStages[stage]=trials[1];
@@ -526,13 +572,13 @@
         report('Ark Booster '+stages[stage].name+', level '+format(mean(equipped())));
       });
     } else {
-      Dom.set(info,'<h2>First look · Korea only</h2><p>A Tracer in Common gear at <b>50.00</b> in the Korean tutorial. Press Get loot to collect your first gear.</p><button class="secondary" id="startBoost">View Ark Booster '+svg('arrow')+'</button>');
-      $('#startBoost').onclick=()=>{switchTo(1);tabs[1].focus();};
+      Dom.set(info,startFrom()+back()+'<h2>First look · Korea only</h2><p>'+(m=>m<=50?'A Tracer in Common gear at <b>50.00</b> in the Korean tutorial. Press Get loot to collect your first gear.':
+        m<1725?'You’re at <b>'+format(m)+'</b>. Get loot has the next Ark Booster step.':'Ark Booster is done. Raids are next.')(mean(equipped()))+'</p>');
     }
     if(flash===80&&top===24){
       const buildType=rows.every(r=>r.refinement.support) ? 'Support' : rows.every(r=>!r.refinement.support) ? 'Damage' : 'Custom';
       info.querySelector('h2').textContent=buildType+' · Max rolls';
-      info.querySelector('p').innerHTML='All 16 pieces at <b>1825</b> with Flash and Phase 11 Top rolls.';
+      info.querySelector('p').innerHTML='All 16 pieces at <b>1825</b> with Flash and Phase 11 Top rolls. Honing stays where it was: +'+format(honed())+' on average.';
       $('#whatChanged')?.remove();Dom.forget(info);
     }
     drawPortrait();
@@ -611,6 +657,7 @@
     });
     draw();
   }
+  const every=[0,1,2,3,4,5],names=sources;
   // Every set of six levels keeps its own build. Leaving one stores it and
   // returning opens it as it was. `carry` starts a new set from this build.
   const shelf=()=>[trials[2],pinned[2],refinements[2],sessions[2],maxSnapshots[2],avatar[2]];
@@ -626,7 +673,8 @@
   let applied=null;
   const started=()=>count(2)||Object.keys(pinned[2]).length||Object.keys(plans()).length||workshopState().history.length;
   function breakpoint(v){
-    if(inputs.every(n=>n===v))return;
+    if(inputs.every(n=>n===v)){switchTo(2);return;}
+    if(current!==2&&!held)switchTo(2);
     // Only the player's own gear needs a way back.
     if(!inputs.every(n=>n===inputs[0])&&!applied?.sent&&!presenter?.lesson())home=inputs;
     // The way back to another character's gear is worth more than one to a preset.
@@ -677,31 +725,99 @@
   // `touched` names the boxes that were typed in, and `from` whose numbers the rest are.
   function transferTo(six,honing,carry,sent,touched,from){
     applied={six,honing,sent,touched,from};
+    const old=me&&came();
     if(six.join()!==inputs.join()){
       openTransfer(six,carry,honing);
       baseline().forEach((v,i)=>{if(v===trials[2][i]&&!wearing(slots[i])) delete trials[2][i];});
     }
     TransferView.edit(workshopState(),honing);
+    // Somebody who came along keeps what they came with at other levels too, and gets no sample spares.
+    if(old&&!workshopState().old){
+      const s=workshopState(),{have,buy,...gear}=old;
+      s.old=structuredClone(gear);s.bag=s.bag.filter(p=>!p.starter);
+    }
     render();showTransfer();returnTo=$('#configure');
     report('Transfer applied. Item level '+format(mean(equipped())));
   }
-  // Somebody's character from Lost Ark Bible, name, role and all. The one that was here stays
-  // under its own six levels, and Undo brings it back whole.
-  function bringIn(who,gear){
-    const was={name:$('#rename span').textContent,role:$('#maxRole').value,power:ownPower,current};
+  // ---------- characters from Lost Ark Bible ----------
+  // Each one has the whole transfer side to themselves, with their own presets and upgrades,
+  // because two of them can have the same six levels. `me` is who is on the page, null for the
+  // character somebody made here, and `others` holds everybody else under their id.
+  // What they came with, also while one of the levels is on show instead.
+  const came=()=>sessions[2][0].old??profiles[home?.join()]?.[3]?.[0]?.old;
+  const scrolled=id=>!!Scrolls.used(workshopState(),slots[id],slotRoll(slots[id]));
+  function useScrolls(on){
+    const s=workshopState();
+    for(const [id,grade] of s.old.scrolls){
+      const slot=slots[id],write=pin=>writePin(slot,pin);
+      if(on)Scrolls.use(s,slot,grade,s.old.support,slotRoll(slot),write);else Scrolls.undo(s,slot,slotRoll(slot),write);
+    }
+  }
+  // As they came: the 16 pieces, the honing, and the scrolls on their slots.
+  function settle(old){
+    inputs=[...old.six];home=[...old.six];profiles={};
+    [trials[2],pinned[2],refinements[2],sessions[2],maxSnapshots[2],avatar[2]]=[{},{},{},TransferView.start(inputs,TransferView.honing(old.six,old.honing)),{},true];
+    applied={six:home,honing:TransferView.honing(old.six,old.honing),touched:every.filter(i=>!old.guessed.includes(i))};
+    const was=current;current=2;
+    const s=workshopState();
+    // Nobody has spare gear on the first day. The materials stay examples until they are typed in.
+    s.bag=s.bag.filter(p=>!p.starter);
+    const {have,buy,...gear}=old;
+    s.old=structuredClone(gear);
+    useScrolls(true);s.history=[];current=was;
+  }
+  // A second character made here is one of these with a name.
+  const MADE='||',own=id=>id===''||id.startsWith(MADE);
+  // Whoever is on the page steps aside for `id`, '' being the character made here. True if
+  // their upgrades were still here and are on the page now.
+  function trade(id,fresh){
+    others={...others};
+    if((me??'')!==id&&(me||ownPower||!untouched(live())))others[me??'']={name:$('#rename span').textContent,role:$('#maxRole').value,power:ownPower,inputs,home,profiles,build:shelf()};
+    const back=others[id];
+    delete others[id];me=id||null;
+    if(!back||fresh)return false;
+    ({inputs,home,profiles}=back);[trials[2],pinned[2],refinements[2],sessions[2],maxSnapshots[2],avatar[2]]=back.build;
+    applied=null;rename(back.name);$('#maxRole').value=back.role;ownPower=back.power;
+    return true;
+  }
+  // The number belongs to whoever was saved. Without room for the save it stays the old one's.
+  const keepPower=()=>{if(stored)writePower();};
+  function backToOwn(id=''){
+    if(current!==2)switchTo(2);
+    $('.undo')?.remove();
+    if(!trade(id))return;
+    zoomed=false;render();keepPower();$('#configure').focus({preventScroll:true});
+    report($('#rename span').textContent+' is back. Item level '+format(mean(equipped())));
+  }
+  // `fresh` starts somebody over whose upgrades are still here.
+  function bringIn(p,fresh){
+    // On the page already, behind Ark Booster or the base character.
+    if(p.id===me&&!fresh){close();switchTo(2);return;}
+    const gear={...p.gear,job:p.job,support:p.who.support,scrolls:p.scrolls,bracelet:p.who.bracelet,stone:p.who.slots,gems:Whole.worn(p.who),karma:p.who.karma};
+    // Imported before there were rosters: the same name and the same six pieces. It is them.
+    if(!me&&!fresh&&!others[p.id]&&home?.join()===p.gear.six.join()&&$('#rename span').textContent===p.name.slice(0,18)){
+      if(current!==2)switchTo(2);
+      me=p.id;ownPower={...ownPower,who:p.who,gems:p.gems,best:p.best};workshopState().old??=structuredClone(gear);
+      close();render();keepPower();report(p.name+' is here, with your upgrades.');return;
+    }
+    const was={name:$('#rename span').textContent,role:$('#maxRole').value,power:ownPower};
     if(current!==2)switchTo(2);
     // Every character is a step of its own to go back.
     $('.undo')?.remove();
-    const offer=offerUndo(who.name+' is here',2,'Your character from before is back','#configure',()=>{rename(was.name);$('#maxRole').value=was.role;ownPower=was.power;writePower();});
-    rename(who.name.slice(0,18));$('#maxRole').value=gear.support?'support':'damage';
-    // A number typed for somebody else says nothing about this one.
-    if(who.name!==was.name&&ownPower){ownPower=null;writePower();}
-    home=[...gear.six];
-    transferTo([...gear.six],TransferView.honing(gear.six,gear.honing),false,undefined,every.filter(i=>!gear.guessed.includes(i)));
-    offer();
-    if(gear.guessed.length)say(gear.guessed.length>5?'Lost Ark Bible has no levels for these pieces, so all six show the average.':names[gear.guessed[0]]+' item level is worked out from the average.');
+    const offer=offerUndo(p.name+' is here',2,'Your character from before is back','#configure',()=>{rename(was.name);$('#maxRole').value=was.role;ownPower=was.power;});
+    const back=trade(p.id,fresh),who={who:p.who,gems:p.gems,best:p.best};
+    if(!back){
+      settle(gear);
+      rename(p.name.slice(0,18));$('#maxRole').value=p.who.support?'support':'damage';ownPower=who;
+    }
+    close();zoomed=false;render();
+    // Another tab saved somebody first, and they are on the page now.
+    if(me!==p.id)return;
+    keepPower();returnTo=$('#roster .on');offer();
+    report(p.name+' is here. Item level '+format(mean(equipped())));
+    const {guessed}=p.gear;
+    if(guessed.length&&!back)say(guessed.length>5?'Lost Ark Bible has no levels for these pieces, so all six show the average.':names[guessed[0]]+' item level is worked out from the average.');
   }
-  const every=[0,1,2,3,4,5],names=sources;
   // `again` names the boxes typed in when the form comes back as it was.
   function configure(six=inputs,typed,again){
     const here=applied&&(again||applied.six.join()===six.join())?applied:null,own=home?.join()===six.join();
@@ -710,7 +826,7 @@
     // Somebody with a character comes back to a practice link. Their numbers are one tap away.
     const saved=held&&!presenter?.recording()&&!presenter?.lesson()&&savedLevels();
     open('Endgame transfer','transfer',
-      (brings()?'<button type="button" class="bringGo" id="bringGo"><span><b>Import your character</b><small>Log in with Lost Ark Bible. Your gear and honing fill themselves in.</small></span><i aria-hidden="true">›</i></button>':'')+
+      (brings()?'<button type="button" class="bringGo" id="bringGo"><span><b>Import your character</b><small>'+(Bible.finds()?'By name, or with your Lost Ark Bible login.':'Log in with Lost Ark Bible.')+' Your gear and honing fill themselves in.</small></span><i aria-hidden="true">›</i></button>':'')+
       '<p>Enter the highest item level you own in each Part 1 slot. <br>Sidereal Weapons are not included.<span>≈ is our guess. Type in your Vambraces honing.</span></p>'+
       '<div class="bulk"><label>Set all six <input type="number" inputmode="numeric" min="51" max="1800" step="1" placeholder="Mixed" enterkeyhint="done" id="bulkLevel" aria-describedby="bulkWhy"></label><button type="button" id="fill" class="secondary">Fill all</button>'+(saved&&saved.six.join()!==six.join()?'<button type="button" id="useSaved" class="secondary">Use my saved levels</button>':'')+'<small id="bulkWhy" role="status"></small></div><form id="transferForm">'+
       '<div class="transferRows"><div class="trHead"><span>Part 1</span><span>Item level</span><span>Honing</span><span>Part 2</span><span>Also sets</span></div>'+
@@ -817,7 +933,7 @@
       ['Equipped','Gear','Accessories'].map((t,n)=>'<tr class="totals"><th>'+t+'</th>'+plans.map(p=>'<td>'+summary(p)[n]+'</td>').join('')+'</tr>').join('')+
       slots.map((slot,i)=>'<tr><th>'+slot.name+'</th>'+plans.map((p,j)=>'<td class="g'+itemAt(slot,p[i],j).grade+'"><span>'+icon(slot,itemAt(slot,p[i],j))+approx(p[i],slot)+(trials[j][i]?' <sup>◆</sup>':'')+'</span></td>').join('')+'</tr>').join('')+
       '</tbody></table></div><p class="fine">Booster · '+stages[stage].name+' &nbsp; / &nbsp; Transfer before trials · '+format(mean(baseline(2)))+' &nbsp; / &nbsp; <b class="up">◆</b> Manual trial</p>');
-    $$('[data-path]').forEach(el=>el.onclick=()=>{close();switchTo(+el.dataset.path);tabs[current].focus();});
+    $$('[data-path]').forEach(el=>el.onclick=()=>{close();switchTo(+el.dataset.path);$('[data-scenario="'+current+'"],[data-break]').focus({preventScroll:true});});
   }
   $('#compare').onclick=compare;
   $('#rollTotals').onclick=()=>{
@@ -864,13 +980,16 @@
   };
   $('#reset').onclick=()=>{
     const path=current,offer=offerUndo(scenarios[path].name+' reset',path,'Reset undone','#reset');
+    // Somebody who came along starts over with the gear they came with.
+    const old=path===2&&me?came():null;
     sessions[path]=path===2?TransferView.start(initialLevels()):{};if(path===2)profiles={};
     trials[path]={};
     pinned[path]={};
     refinements[path]={};
     maxSnapshots[path]={};
     if(path===2){inputs=initialLevels();home=undefined;applied=null;}
-    if(path===1){stage=275;Object.keys(savedStages).forEach(k=>delete savedStages[k]);}
+    if(old)settle(old);
+    if(path===1){stage=1725;Object.keys(savedStages).forEach(k=>delete savedStages[k]);}
     avatar[path]=scenarios[path].pose==='avatar';zoomed=false;
     render();offer();
     report(scenarios[path].name+' reset');
@@ -893,8 +1012,10 @@
   };
   function levelNote(){
     const [all,left,right]=summary(equipped());
-    return '<h3>Equipped Item Level</h3><p>Weapon &amp; armor <b>'+left+'</b></p><p>Artifacts &amp; accessories <b>'+right+'</b></p><p>All 16 slots <b>'+all+'</b></p><small>The averages use the full item levels, then truncate to two decimals. The orb is separate.</small>';
+    return '<h3>Equipped Item Level</h3><p>Weapon &amp; armor <b>'+left+'</b></p><p>Artifacts &amp; accessories <b>'+right+'</b></p><p>All 16 slots <b>'+all+'</b></p><small>Your item level is the average of all 16 pieces, cut to two decimals. The orb is separate. Raids ask for Combat Power, not item level.</small>';
   }
+  // Average honing of the eight gear slots.
+  const honed=()=>mean(slots.slice(0,8).map(slot=>workshopState().hone[slot.id]?.level??0));
   // What a formula says about itself is in its own file. One without it works as well.
   const powerAbout=()=>Power.about??{};
   function powerNote(){
@@ -902,10 +1023,10 @@
     if(!Studio.shows('power'))return '<h3>Combat Power</h3><p>Gear alone cannot predict Combat Power. Gems, engravings and other systems also contribute.</p><p>Reward Combat Power is a separate score. Neither is estimated here.</p>';
     const now=power();
     if(now===null)return '<h3>Combat Power</h3><p>Worked out for Tier 4 gear only. Nothing has been read for lower tiers.</p>';
-    return '<h3>Combat Power <b>'+Power.format(now)+'</b></h3><p><strong>Our estimate.</strong> '+(powerAbout().source??'')+(ownPower?' Your gems, engravings and Ark Grid are part of the number you typed, but nothing here changes them.':' Gems, engravings and Ark Grid are not counted.')+'</p>'+
-      '<p>'+(ownPower?'You typed <b>'+Power.format(ownPower.value)+'</b>. This is what the gear on the sheet makes of it now.':'An example. A Korean Tracer showed '+Power.format(Power.EXAMPLE)+' at item level 1725 in Part 2.')+' Use it to see what an upgrade adds.</p>'+
+    return '<h3>Combat Power <b>'+Power.format(now)+'</b></h3><p><strong>Our estimate.</strong> '+(powerAbout().source??'')+(ownPower?.value?' Your gems, engravings and Ark Grid are part of the number you typed, but nothing here changes them.':ownPower?' It counts your gems, engravings, Ark Grid, orb and avatars as they came along.':' Gems, engravings and Ark Grid are not counted.')+'</p>'+
+      '<p>'+(ownPower&&!ownPower.value?'Worked out from your import, with '+(ownPower.gems.join()===Whole.worn(ownPower.who).join()?'the gems this character wears':'the roster’s best gems')+'. The scroll your bracelet becomes isn’t in it, because nobody has published its Grade.':ownPower?'You typed <strong>'+Power.format(ownPower.value)+'</strong>. This is what the gear on the sheet makes of it now.':'An example. A Korean Tracer showed '+Power.format(Power.EXAMPLE)+' at item level 1725 in Part 2.')+' Use it to see what an upgrade adds.</p>'+
       // The sheet shows no honing, so two characters at one item level can look alike.
-      '<p>It goes by gear, Refine, infusion and <b>slot honing</b>, which item level leaves out. Yours averages +'+format(mean(slots.slice(0,8).map(slot=>workshopState().hone[slot.id]?.level??0)))+'.</p>'+
+      '<p>It goes by gear, Refine, infusion and <strong>slot honing</strong>, which item level leaves out. Yours averages +'+format(honed())+'. So two characters at the same item level can be far apart.</p>'+
       '<small>'+Power.VERSION.label+'</small>';
   }
   // `then` is where a new number leads, the sheet unless somebody came from elsewhere.
@@ -914,26 +1035,41 @@
     open('Combat Power','simple powerView',powerNote()+(now===null?'':
       '<form id="powerForm" class="powerForm"><label for="powerValue">Your Part 2 Combat Power, with the gear on this sheet</label><div><input id="powerValue" inputmode="decimal" autocomplete="off" placeholder="Optional" aria-describedby="powerWhy"><button class="secondary">Use mine</button></div><p id="powerError" role="alert"></p>'+
       '<p id="powerWhy">Only a number from Part 2 fits. Until January 20 a Western profile shows a Part 1 number, and that one is on another scale. No Part 2 number yet? Leave this empty. Everything works without it.</p></form>'+
-      (ownPower?'<button id="powerExample" class="secondary">Back to the example</button>':'')+
+      (ownPower?.value?'<button id="powerExample" class="secondary">'+(ownPower.who?'Back to your import':'Back to the example')+'</button>':'')+
       (powerAbout().proof?'<h3>How good is it?</h3><p>'+Power.about.proof+'</p>':'')+
       '<p>Maximize, Mastery, Blessing and Stigma are our working names. The Western client has no English for them yet.</p>'));
     if(now===null)return;
     $('#powerForm').onsubmit=e=>{
       e.preventDefault();
       const text=$('#powerValue').value,value=Power.parse(text);
-      if(!text.trim()){if(ownPower){$('#powerError').textContent='Type a new number, or press Back to the example.';$('#powerValue').focus();}else then();return;}
+      if(!text.trim()){if(ownPower?.value){$('#powerError').textContent='Type a new number, or press the button below.';$('#powerValue').focus();}else then();return;}
       if(!value){$('#powerError').textContent='Enter a number from 100 to 100,000.';$('#powerValue').focus();return;}
       setPower(value);then();report('Part 2 Combat Power set to '+Power.format(value));
     };
     $('#powerValue').oninput=()=>{$('#powerError').textContent='';};
-    if($('#powerExample'))$('#powerExample').onclick=()=>{setPower(null);then();report('Combat Power is the example again');};
+    if($('#powerExample'))$('#powerExample').onclick=()=>{setPower(null);then();report(ownPower?'Combat Power comes from your import again':'Combat Power is the example again');};
   }
+  // Everybody who came from Lost Ark Bible has a window for what is behind the number, as long
+  // as it is worked out here and not typed in.
+  const behind=Behind.create({open,close,explain:()=>powerDialog(()=>behind.show()||close()),
+    facts(){
+      if(current!==2||!me||!ownPower?.who||ownPower.value||power()===null)return null;
+      const {who,gems,came:first=who}=ownPower,live=bring.best(me),look=Bring.look(came()?.job??'');
+      return {...look,name:$('#rename span').textContent,rows:slotted(powerBuild()),who,gems,came:first,worn:Whole.worn(who),best:live?.best??ownPower.best??null,shared:!!live?.shared};
+    },
+    keep({who,gems}){
+      const f=ownPower.came??ownPower.who,{came:_,...rest}=ownPower;
+      ownPower={...rest,who,gems,...(JSON.stringify(f)===JSON.stringify(who)?{}:{came:f})};
+      render();keepPower();report('Combat Power '+Power.format(power()));$('#power').focus({preventScroll:true});
+    }
+  });
   for (const [id,fn,title] of [['level',levelNote,'Item levels'],['power',powerNote,'Combat Power']]) {
-    attachTip($('#'+id),()=>'<div class="helpTip">'+fn()+'</div>');
-    $('#'+id).onclick=()=>id==='power'?powerDialog():open(title,'simple',fn());
+    attachTip($('#'+id),()=>'<div class="helpTip">'+(id==='power'&&behind.can()?'<h3>Combat Power <b>'+Power.format(power())+'</b></h3><p><strong>Our estimate.</strong> Click to see what your gems, engravings and Ark Grid cores add, and to change them.</p>':fn())+'</div>');
+    $('#'+id).onclick=()=>id==='power'?behind.show()||powerDialog():open(title,'simple',fn());
   }
   $('#lookInfo').onclick=()=>open('Appearance','simple','<p>Gear follows the chestpiece. Change its tier to see a different recorded outfit. Tier 3 uses the Tier 4 look as a stand-in. Avatar shows the same optional hooded cosmetic over any set.</p><p>These are complete looks from Korean recordings. Individual pieces change your gear and averages without redrawing each layer of clothing. No cosmetic is included in the transfer calculation.</p>');
   $('#notes').onclick=$('#info').onclick=()=>open('Preview notes & sources','notes',
+    '<div class="tipsBack"><span>Tips show up the first time you open a screen.</span><button type="button" class="secondary" data-tips>Show all tips again</button></div>'+
     '<h3>What you’re seeing</h3><p>A fan preview using the December 23 Korean update. Tracer, the sample name, badges and wardrobe are illustrative. Builds and bags save in this browser when local storage is available.</p>'+
     '<h3>Base &amp; Ark Booster</h3><p>The tutorial shows 50.00. Another Tracer reaches 212.50 with mixed gear. A chapter 1 capture shows 275.00. Every 275 slot now has a recorded item tooltip across the tutorial captures. No Western Powerpass rewards are assumed. The Korean guide lists 1725 at completion. Booster Plus is separate.</p>'+
     '<h3>Transfer &amp; gear trials</h3><p>Amazon’s table sets rarity, item level and the new Refine. Honing carries over to the slot. A value marked ≈ is our estimate from the item level. Enter six regular piece levels, 51–1800. Teal diamonds mark changes. Purple diamonds mark saved infusions. Trying a piece on never costs you gear. Restore brings your own piece back. Every set of six levels keeps its own build.</p>'+
@@ -949,10 +1085,10 @@
   const saveKey='ark-sheet:inventory:1:'+(location.protocol==='file:'?location.pathname:location.pathname.replace(/index\.html$/,''));
   // A practice link runs on a copy, so not even the first draw may save.
   // `blank` stays true until the player has a character of their own here.
-  let storageStatus='Saved locally',held=!!Scenes.link(),blank=held,watch=null,known=null,seen='';
+  let storageStatus='Saved locally',stored=true,held=!!Scenes.link(),blank=held,watch=null,known=null,seen='';
   const sampleName=$('#rename span').textContent;
   const live=()=>({current,stage,inputs,sessions,trials,pinned,refinements,maxSnapshots,profiles,savedStages,
-    avatar,character:$('#rename span').textContent,role:$('#maxRole').value,practice:Supply.free,bagVisible:shop.visible(),home});
+    avatar,character:$('#rename span').textContent,role:$('#maxRole').value,practice:Supply.free,bagVisible:shop.visible(),home,me,others});
   const collect=()=>structuredClone(live());
   // One build as text, without what its windows only show: the choices in the loot
   // window, the booster box, and the record a slot gets when its vendor opens, which
@@ -987,7 +1123,35 @@
     return all.sort().join('\n');
   }
   // A save as far as it can be lost. Which preset, chapter or tab is open is not part of it.
-  const whole=data=>JSON.stringify([made(data),data.character,data.home,data.role,!!data.practice]);
+  const whole=data=>JSON.stringify([made(data),data.character,data.home,data.role,!!data.practice,data.me??null,data.others??{}]);
+  // Everybody who waits for their turn, once more in a place of their own. A tab still open on
+  // an older build writes the save without them, and this brings them back.
+  const sideKey=saveKey.replace(':inventory:',':others:');
+  let sides=null;
+  function keepSides(){
+    const name=$('#rename span').textContent;
+    if(sides?.me===me&&sides.others===others&&sides.name===name)return;
+    try{
+      if(me||!bare(others))localStorage.setItem(sideKey,JSON.stringify({me,others,name}));else localStorage.removeItem(sideKey);
+      sides={me,others,name};
+    }catch{}
+  }
+  function withSides(data){
+    if('others' in data)return data;
+    try{
+      let {me,others,name}=JSON.parse(localStorage.getItem(sideKey))||{};
+      if(!others||typeof others!=='object')return data;
+      // The older tab may have turned to somebody else. Then they are found by name, or they
+      // were made there, and whoever was made here before steps aside for them.
+      if(name!==undefined&&name!==data.character){
+        me=[me,...Object.keys(others)].find(id=>id&&id.split('|').pop().slice(0,18)===data.character)??null;
+        if(me===null&&others['']){others[MADE+others[''].name]=others[''];delete others[''];}
+        delete others[me];
+      }
+      Object.assign(data,{me,others});
+    }catch{}
+    return data;
+  }
   function persist(){
     if(held){watch?.();return;}
     // An effect that ends in a tab left behind must not save the older character. A
@@ -1005,8 +1169,9 @@
     setAside();
     try{
       localStorage.setItem(saveKey,text);known=text;
-      storageStatus=lost?'Last save would not open · copy kept':'Saved locally';
-    }catch{storageStatus='Session only · local save unavailable';}
+      storageStatus=lost?'Last save would not open · copy kept':'Saved locally';stored=true;
+    }catch{storageStatus='Session only · local save unavailable';stored=false;}
+    keepSides();
     const status=$('#saveStatus');
     if(status)status.textContent=storageStatus;
   }
@@ -1022,10 +1187,12 @@
   // the special pieces in older saves change with it.
   const read=text=>JSON.parse(text.replaceAll('"special":7','"special":6'));
   function load(data){
-    current=data.current;stage=data.stage;inputs=data.inputs;home=data.home;profiles=data.profiles||{};
+    current=data.current;stage=data.stage;inputs=data.inputs;home=data.home;profiles=data.profiles||{};me=data.me??null;others=data.others||{};
     for(const [dest,source] of [[sessions,data.sessions],[trials,data.trials],[pinned,data.pinned],[refinements,data.refinements],[maxSnapshots,data.maxSnapshots],[avatar,data.avatar]]) dest.splice(0,3,...source);
     Object.keys(savedStages).forEach(k=>delete savedStages[k]);
     Object.assign(savedStages,data.savedStages);
+    // A trial at a level this build doesn't have is left out, or it would stop the page.
+    for(const tries of [...trials,...Object.values(savedStages),...Object.values(profiles).map(p=>p?.[0]),...Object.values(others).flatMap(o=>[o.build[0],...Object.values(o.profiles||{}).map(p=>p?.[0])])])for(const id in tries)if(!items[tries[id]])delete tries[id];
     $('#maxRole').value=data.role==='support'?'support':'damage';
     Supply.free=!!data.practice;
     rename(data.character);
@@ -1038,7 +1205,7 @@
       const data=read(text);
       if(!valid(data))return null;
       known=text;
-      return data;
+      return withSides(data);
     }catch{return null;}
   }
   // A save that can't be read, cut short or from a newer build, is somebody's character all
@@ -1068,7 +1235,7 @@
   }
   // Looking around the sample saves it as well, presets and all. Nobody has made it
   // theirs until they entered levels, changed a piece or gave it a name.
-  const untouched=data=>data.character===sampleName&&!data.home&&
+  const untouched=data=>data.character===sampleName&&!data.home&&!data.me&&bare(data.others)&&
     [data.inputs.join(),...Object.keys(data.profiles||{})].every(six=>new Set(six.split(',')).size===1)&&!made(data);
   // The six levels of the saved character, with the honing typed for them.
   function savedLevels(){
@@ -1089,7 +1256,7 @@
   }
   const bagVisible=restore();
   const tracker=Tracker.create({
-    facts:()=>({power:power(),typed:!!ownPower,support:$('#maxRole').value==='support',level:mean(equipped())}),
+    facts:()=>({power:power(),typed:!!ownPower,imported:!!ownPower?.who&&!ownPower.value,support:$('#maxRole').value==='support',level:mean(equipped())}),
     bag:bagPower,shows:()=>Studio.shows('power'),sync:()=>shop.syncBag(),open,close,turn,type:powerDialog
   });
   const shop=Workshop.create({
@@ -1098,10 +1265,17 @@
     saved:()=>storageStatus,
     get:wornPiece,set:replacePiece,owned,release,readPin:slotRoll,writePin,power,weigh,ownPower:()=>!!ownPower,
     role:()=>$('#maxRole').value==='support',setRole(support){$('#maxRole').value=support?'support':'damage';},
-    context:()=>({current,stage,inputs})
+    context:()=>({current,stage,inputs}),
+    // What an imported character's old gear became stands on top of the bag.
+    moved:()=>current===2?Moved.panel(workshopState(),{used:scrolled,gems:me&&ownPower?.who&&!ownPower.value&&weigh()!==null?ownPower.gems:null}):'',
+    onMoved(what){
+      if(what==='parts')behind.show();
+      else if(what==='type')Moved.ask(workshopState(),{open,close,done:text=>{render();report(text);}});
+      else{useScrolls(what==='use');render();report(what==='use'?'Your scrolls are on their slots':'Your scrolls are off their slots');}
+    }
   });
   // Before anything is drawn or a link opens its window: both have a button for it.
-  bring=Bring.create({open,close,say,apply:bringIn,typeIn:()=>{if(!modal.matches('.transfer'))configure();},away:()=>held});
+  bring=Bring.create({open,close,say,apply:bringIn,typeIn:()=>{if(!modal.matches('.transfer'))configure();},away:()=>held,here:()=>held||current!==2?null:me,known:id=>id===me||!!others[id],redraw:()=>{if(bring)drawRoster();}});
   // Sound and animation switches sit in the title bar of every window.
   $$('.fxToggles').forEach(box=>{
     box.innerHTML='<button class="plain" data-switch="sound"></button><input type="range" min="0" max="100" step="5" aria-label="Volume" title="Volume"><button class="plain" data-switch="effects"></button>';
@@ -1230,6 +1404,14 @@
     // A link opens while its tool is still being made. Then the address knows.
     lesson(){const to=strips[1]?strips[1].moment():Scenes.link();return !!to&&!to.own;}};
   for(const tool of [Presenter,TryMode])strips.push(tool.create(tools));
+  content.addEventListener('click',e=>{if(e.target.closest('[data-tips]')){Tips.again();close();}});
+  Tips.start();
   // Last, because it can open a window over all of this.
-  if(brings())bring.arrive();
+  if(brings())bring.arrive().then(how=>{
+    // Somebody the page knows nothing about yet.
+    if(how==='none'&&!held&&!modal.open&&!bring.size()&&untouched(live()))Welcome.ask({
+      fresh(){stage=1725;switchTo(1);$('#lootBtn').focus({preventScroll:true});},
+      back(){bring.enter();}
+    });
+  });
 })();

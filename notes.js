@@ -11,7 +11,7 @@
   // Everything there is to say about the next honing level. `ahead` is Progression.honeAhead.
   function words({info,ahead,name}){
     const keep=['New '+name.toLowerCase()+'?','You keep this!'],kept=' New '+name.toLowerCase()+'? The slot keeps its honing.';
-    if(!ahead)return {big:'Done!',small:['+25 is the top.','No more levels.'],keep,plain:'+25 is the highest level. Nothing left to hone here.'+kept};
+    if(!ahead)return {big:'Done!',small:['+25 is the top','for now.'],keep,plain:'+25 is the highest level for now. Nothing left to hone here.'+kept};
     // Whose Gold it is stands beside the number: a viewer may be thinking of Western costs.
     const cost=M.gold(ahead.gold),gold='Korea: '+cost+' Gold fees';
     if(ahead.most===1)return {big:'1 try',small:['and it’s done',gold],full:['It’s full!','This one can’t fail.'],keep,plain:'Artisan’s Energy is full, so the next try can’t fail. It costs '+cost+' Gold in fees in Korea.'+kept};

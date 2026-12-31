@@ -12,7 +12,7 @@
   const up=x=>Math.ceil(x-1e-6).toLocaleString('en-US'),down=x=>Math.floor(x+1e-6).toLocaleString('en-US');
   const pic=(w,h,inner,css)=>'<svg class="'+css+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+inner+'</svg>';
   const tick=pic(24,20,M.pen([[2,11],[9,17],[22,3]],C.mint,3.6),'tkTick');
-  // From the last raid that is open to the next one: a scribble in a box drawn by hand.
+  // How much of the next raid’s number is there: a scribble in a box drawn by hand.
   function bar(share,have,need){
     // Full is where the number of the next raid begins.
     // Past the middle the number ends the scribble, or it would run into the other one.
@@ -29,8 +29,8 @@
   }
   function head(v,doors){
     const next=v?.next,door=next??(v?doors.at(-1):doors[0]);
-    const [weeks,why]=!v?['We can’t tell yet','We only work out Combat Power for Tier 4 gear.']:next?split(T.say(next.weeks)):[T.words(v).next,''];
-    const from=v?'<div class="tkFrom"><span>'+(v.typed?'This goes by the number you typed.':'This number is an example.')+'</span> <button type="button" data-track="type">'+(v.typed?'Change it':'Type yours')+'</button></div>':'';
+    const [weeks,why]=!v?['We can’t tell yet','Combat Power starts with Tier 4 gear, at item level 1675. Ark Booster takes you there.']:next?split(T.say(next.weeks)):[T.words(v).next,''];
+    const from=v?'<div class="tkFrom"><span>'+(v.imported?'This goes by the gear you imported.':v.typed?'This goes by the number you typed.':'This number is an example.')+'</span> <button type="button" data-track="type">'+(v.typed?'Change it':'Type yours')+'</button></div>':'';
     return '<div class="tkHead" data-raid="'+door.raid+'"><h2>'+door.name+'</h2><div class="tkBig">'+(!v?'Opens at '+up(door.need):next?up(next.missing)+' to go':'You’re in!')+'</div>'+
       '<div class="tkWeeks">'+weeks+'</div>'+(why?'<div class="tkWhy">'+why+'</div>':'')+
       bar(v?.share??0,v?down(v.power):'',next||!v?up(door.need):'')+from+

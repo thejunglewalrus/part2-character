@@ -120,6 +120,7 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
 .stockInfo p{margin:4px 0}
 .packOnly{width:min(520px,calc(100% - 14px))}
 .packOnly #content{padding:0}
+.packOnly .fxToggles input{display:none}
 .packOnly .titlebar h2:before{content:"";width:44px;height:38px;display:block;background:url(assets/bag.webp) center/contain no-repeat;mix-blend-mode:screen;margin-right:4px}
 .bagWindow{width:min(1290px,calc(100% - 22px))}
 .bagWindow .bagLayout{min-height:0;grid-template-columns:minmax(0,1fr) minmax(360px,clamp(385px,calc(100dvh - 330px),512px))}
@@ -149,17 +150,14 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
   main:has(#packDock:not([hidden])) .slotText{min-width:70px;font-size:13px}
   main:has(#packDock:not([hidden])) .slot{gap:7px}
   main:has(#packDock:not([hidden])) .duo .slotText{min-width:0}
-  main:has(#packDock:not([hidden])) #scenarios button{padding:0 10px;min-width:auto;font-size:14px;gap:6px}
   main:has(#packDock:not([hidden])) .planBar{gap:4px}
   main:has(#packDock:not([hidden])) .planBar button{padding:3px 7px}
   main:has(#packDock:not([hidden])) .lookInfo span{display:none}
-  main:has(#packDock:not([hidden])) .breakpoints button{font-size:11px}
   main:has(#packDock:not([hidden])) .averages div{gap:4px;font-size:12px}
   main:has(#packDock:not([hidden])) .averages b{font-size:14px}
 }
 @media(min-width:1240px) and (max-width:1380px){
   main:has(#packDock:not([hidden])) .brand span{display:none}
-  main:has(#packDock:not([hidden])) #scenarios .count{display:none}
   main:has(#packDock:not([hidden])) .rail .slotText{min-width:0;position:absolute;bottom:0;inset-inline:0;z-index:1;align-items:center;background:linear-gradient(transparent,#010204d1);text-shadow:0 1px 3px #000}
   main:has(#packDock:not([hidden])) .rail .slotText span{display:none}
   main:has(#packDock:not([hidden])) .rail .slotText b{color:white}
@@ -222,3 +220,5 @@ main:has(#packDock:not([hidden])) .window{min-width:0;flex:1 1 1160px;max-width:
   .packStatus{font-size:12px}
   #bagGrid .slotLevel{font-size:8px}
 }
+/* Under what an import became there is no free middle for it. */
+:has(>.movedGear) .emptyFilter,.movedGear~.emptyFilter{position:static}

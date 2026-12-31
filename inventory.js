@@ -255,11 +255,24 @@
     // Adventurer Requests, Golden Compass and Guardian Frontier look the same.
     const tile=(name,title,body,button)=>'<section class="lootCard tile '+name+'"><span class="ic">'+art[name]+'</span><div><h4>'+title+'</h4>'+body+'</div>'+button+'</section>';
     const line=text=>'<p>'+text+'</p>';
+    // A new character's big button is the next step of the story, until all of it is collected.
+    const nextStep=s=>taped()||!storyFirst?null:bundles.find((_,i)=>!told(s).includes(i))??null;
+    // How far a raid is, by the Combat Power on the page. A recording keeps its measured buttons.
+    function away(cp){
+      if(taped())return '';
+      const now=ctx.power(),miss=now==null?cp:Math.ceil(cp-now-1e-6);
+      return miss>0?'<span class="need">'+(now==null?'Needs '+n(cp):n(miss)+' to go')+'</span>':'<span class="need ok"><span aria-hidden="true">✓ </span>You can enter</span>';
+    }
     // What was already done this week is not played again, so the button leaves it out.
     function hero(s){
       const open=s.week&&!s.week.done?s.week:null,had=open?Week.ran(s):[];
+      const step=nextStep(s);
+      if(step){
+        const all=step.groups.flat();
+        return '<button class="weekGo" data-bag="nextstep"><i aria-hidden="true"><u></u></i><b>'+step.title.split(' · ')[0]+'</b><small><span>Your next Ark Booster step</span> · <span>'+all.length+' pieces, up to '+n(Math.max(...all.map(p=>p.level)))+'</span></small></button>';
+      }
       const fits=P.raids.filter((_,i)=>!had.includes(i)&&Week.hardest(i,mean(levels()),ctx.power())>=0).length;
-      return '<button class="weekGo" data-bag="fullweek"><i aria-hidden="true"><u></u></i><b>1 week of rewards</b><small>'+['7 days of requests',...(fits?[fits+(fits>1?' raids':' raid')+' at your level']:[]),...(open?.kept?[]:['Golden Compass']),...(open?.picked?[]:['Guardian Frontier'])].map(x=>'<span>'+x+'</span>').join(' · ')+'</small></button>';
+      return '<button class="weekGo" data-bag="fullweek"><i aria-hidden="true"><u></u></i><b>1 week of rewards</b><small>'+['7 days of requests',...(fits?[fits+(fits>1?' raids':' raid')+' you can enter']:[]),...(open?.kept?[]:['Golden Compass']),...(open?.picked?[]:['Guardian Frontier'])].map(x=>'<span>'+x+'</span>').join(' · ')+'</small></button>';
     }
     // What the last week brought. It is as tall before the first one, and with any
     // numbers in it, because the raids below must not move.
@@ -278,7 +291,7 @@
         '<div><small>New gear</small><b>'+r.gear+(r.gear===1?' piece':' pieces')+'</b></div><div><small>Upgrades</small><b class="up">'+r.ups+'</b></div>'+
         '<div'+(r.shut.length?' class="shut"':'')+'><small>'+(r.shut.length?'Gold ran out':'Gold')+'</small><b>'+signed(r.gold)+'</b></div>'+ways(can,fed)+'</section>';
     }
-    const daily=s=>'<section class="lootDaily">'+band('Daily')+tile('requests','Adventurer Requests',line(s.week?.done?Week.offersPerWeek+' offers collected this week.':(taped()?'5 a day.':'<span class="wide">You get the best </span>5 of 6 a day.')+' 4 in 100 are gear<span class="wide">, the rest materials and Gold</span>.'),btn('daily','5 offers','primary'))+'</section>';
+    const daily=s=>'<section class="lootDaily">'+band('Daily')+tile('requests','Adventurer Requests',line(s.week?.done?Week.offersPerWeek+' offers collected this week.':(taped()?'5 a day.':'<span class="wide">You get the best </span>5 of 6 a day.')+' 4 in 100 are gear<span class="wide">, the rest materials and Gold</span>.'),btn('daily','Do 5 requests','primary'))+'</section>';
     function raids(s){
       const week=s.week||{n:1,clears:[]},left=P.weeklyClears-week.clears.length;
       return '<section class="lootRaids">'+band('Weekly','<span class="weekLine"><b>Week '+week.n+'</b>'+(week.done?' done'+unfit(s):' · '+week.clears.length+' of '+P.weeklyClears+' Gold clears')+'</span>',
@@ -288,14 +301,14 @@
           return '<article class="raidCard" data-raid="'+i+'"><header><h4>'+r.name+'</h4><small>'+r.pool+'</small><em'+(done?' class="ok"':!left?' class="spent"':'')+'>'+
             // The raid the week button could not pay for.
             (week.done&&s.report?.n===week.n&&s.report.shut.includes(i)?'Chests stayed shut, not enough Gold':done||!taped()&&Week.ran(s).includes(i)?'<span aria-hidden="true">✓ </span>Cleared '+(week.at?.[i]>=0?'on '+P.modes[week.at[i]]:'this week')+(done?'':', no Gold'):!left?'No Gold for a third clear':'Clear pays '+n(pay[0])+' to '+n(pay.at(-1))+' Gold')+'</em></header><div class="raidNav">'+r.rows.map((row,d)=>{
-              const p=plan(s,i,d);
-              return '<button data-loot="'+i+'-'+d+'"'+(p.broke?' disabled':'')+(p.low?' class="low"':'')+' title="'+rates(row)+' per piece. The first run of a week also pays the clear, by the same odds. That is our reading. '+(p.entry?'Korea asks for item level '+p.entry+' and ':'Korea asks for ')+n(p.cp)+' Combat Power'+(Supply.free?'':'. The chests cost '+n(p.cost)+' Gold')+'"><span class="mode"><b>'+P.modes[d]+'</b><span class="price">'+(Supply.free?'Free':'<span class="sr">Costs </span>'+(p.broke?'Need ':'−')+n(p.cost)+coin+'<span class="sr"> Gold</span>')+'</span></span><span class="rates">'+best(row)+
-                (p.low?'<small><span class="sr">Korea entry: </span>'+p.entry+'+</small>':'')+'</span></button>';
+              const p=plan(s,i,d),need=away(p.cp),css=[p.low&&'low',need&&'far',need&&!need.includes(' ok"')&&'shut'].filter(Boolean).join(' ');
+              return '<button data-loot="'+i+'-'+d+'"'+(p.broke?' disabled':'')+(css?' class="'+css+'"':'')+' title="'+rates(row)+' per piece. The first run of a week also pays the clear, by the same odds. That is our reading. '+(p.entry?'Korea asks for item level '+p.entry+' and ':'Korea asks for ')+n(p.cp)+' Combat Power'+(Supply.free?'':'. The chests cost '+n(p.cost)+' Gold')+'"><span class="mode"><b>'+P.modes[d]+'</b><span class="price">'+(Supply.free?'Free':'<span class="sr">Costs </span>'+(p.broke?'Need ':'−')+n(p.cost)+coin+'<span class="sr"> Gold</span>')+'</span></span><span class="rates">'+best(row)+
+                (p.low?'<small><span class="sr">Korea entry: </span>'+p.entry+'+</small>':'')+'</span>'+need+'</button>';
             }).join('')+'</div></article>';
         }).join('')+'</div></section>';
     }
     // Under the picks: the Gold, where the prices are from, and the way to a new week by hand.
-    const weekRow=s=>'<div class="weekRow"><span class="goldLine"'+(s.boundUntil==null?'>Gold '+n(Supply.gold(s)):' title="Bound Gold can’t be traded. Every upgrade and chest spends it first.">Gold '+n(Supply.gold(s))+' · '+n(Supply.bound(s))+' bound')+'</span><span class="lootSub">View Reward chests · Korea’s odds and prices, '+P.oddsDate+'</span>'+btn('week','Next week')+'</div>';
+    const weekRow=s=>'<div class="weekRow"><span class="goldLine"'+(s.boundUntil==null?'>Gold '+n(Supply.gold(s)):' title="Bound Gold can’t be traded. Every upgrade and chest spends it first.">Gold '+n(Supply.gold(s))+' · '+n(Supply.bound(s))+' bound')+'</span><span class="lootSub">Prices are for the extra View Reward chests · Korea, '+P.oddsDate+'</span>'+btn('week','Next week')+'</div>';
     const onPhone=text=>'<span class="onPhone">'+text+'</span>';
     // The offer that was kept, in words, and where it went.
     const prize=o=>o.drops?slots[o.drops[0].slot].kind+' '+o.drops[0].level+(o.special?' × 2':''):named(o.resource,keeps(o));
@@ -333,6 +346,7 @@
       const asked=records.filter(x=>x.group==='Request');
       return '<div class="lootNotes">'+(notes?
         '<p><b>1 week of rewards.</b> Seven days of requests, one run of every raid you have not run this week, the Golden Compass and Guardian Frontier. Each raid runs on the hardest difficulty your Combat Power opens, our estimate against Korea’s minimum, with both paid chests. The two that pay the most Gold come first. The Compass takes what raises your item level most, else a spare you can still Refine with. The Frontier goes to the slot that is furthest behind. All of it goes by what you wear when you press.</p>'+
+        '<p><b>Solo or party.</b> Normal is solo with companions. Nightmare needs a party. Hard and Master have both.</p>'+
         '<p><b>Raids.</b> The first run of a week clears the raid and opens the View Reward chest of both gates. After that a press opens only the chests. Korea pays clear Gold for two raids a week. From Hard up, the bound part is a group’s. Solo pays the same total up to Master, all of it bound. Bound Gold can’t be traded and is spent first. View Reward is the paid extra chest, at Korea’s rates and prices with no weekly limit here. Since December 30 Korea asks only for Combat Power at the door, not for an item level. This page does not check it, so every raid opens and pays. Honing stones and Tuning Stones come from the game’s files: the clear pays them once a week, the chests every time. Which slot drops is our guess.</p>'+
         '<p><b>Gear from the clear.</b> In Korea the clear pays as many pieces as the chest. Smilegate publishes odds for the chest. On December 30 it raised them “per gate”, and in the game’s files the clear and the chest point at the same reward box. So the clear rolls the chest’s odds here. That is our reading.</p>'+
         '<p><b>What else drops.</b> The clear and the chest also pay Ark Grid cores, at Smilegate’s odds. The odds have a safety net after a run of bad luck, and it counts for each character here. The clear can drop a Relic engraving recipe or a card, by the game’s files, and the chest of gate 2 holds a card pack. No upgrade here uses them, so they are shown and not kept.</p>'+
@@ -356,7 +370,7 @@
       const s=session(),foot=['foot','<div class="lootFoot">'+(log?'':'<button data-bag="notes" aria-expanded="'+notes+'">'+(notes?'Hide where the numbers come from':'Where the numbers come from')+'</button>')+'<button id="runHistory" data-bag="history">'+(log?'Back to rewards':'Activity log · '+s.history.length)+'</button></div>'];
       const steps=['story',endgame()?'<section hidden></section>':story(s)];
       Dom.parts($('.lootSide'),log?[['log','<section><h3>Recent activity</h3><p>Everything this build earned and spent.</p>'+s.history.map(msg=>'<p class="logLine">'+escape(msg)+'</p>').join('')+'</section>'],foot]:
-        [...(storyFirst?[steps]:[]),['hero',hero(s)],['result',result(s)],['daily',daily(s)],['raids',raids(s)],['more','<div class="lootMore">'+compass(s)+frontier(s)+'</div>'],['week',weekRow(s)],
+        [...(storyFirst?[steps]:[]),['hero',hero(s)],...(nextStep(s)?[]:[['result',result(s)]]),['daily',daily(s)],['raids',raids(s)],['more','<div class="lootMore">'+compass(s)+frontier(s)+'</div>'],['week',weekRow(s)],
           ['practice','<div>'+Moments.practice()+'</div>'],...(storyFirst?[]:[steps]),['real',footage()],['notes',sources()],foot,['got',tray(s)]]);
     }
     function paint(){
@@ -375,7 +389,8 @@
       root.onclick=e=>{
         const b=e.target.closest('button');
         if(!b||b.disabled)return;
-        const s=session(),{loot,times:often,story:step,bag:act=''}=b.dataset;
+        const s=session(),{loot,times:often,bag:act=''}=b.dataset;
+        const step=act==='nextstep'?bundles.indexOf(nextStep(s)):b.dataset.story;
         if(act==='where'){
           // A filter or a folded section would hide it.
           const bag=$('#playerBag'),name=got?shelf(got):'New loot';
@@ -385,15 +400,17 @@
           return;
         }
         // The offers and the pieces open under the finger. A double tap must not keep one unread.
-        if(/^(compass|claim|pick|take)/.test(act)){if(performance.now()-dealt<350)return;dealt=performance.now();}
+        if(/^(compass|claim|pick|take)/.test(act)){if(e.timeStamp-dealt<350)return;dealt=e.timeStamp;}
         // The picture stays for another run. For anything else the page below it is wanted.
         if(!loot&&!often&&act!=='fullweek')Haul.close();
         // The second half of a double click is not a second run. Pressing again and again is. The
         // times are the finger's, not those of a page that was busy drawing.
-        const name=b.dataset.loot??b.dataset.story??(/^(daily|fullweek|actual)/.test(act)?act:null),now=e.timeStamp;
+        const name=b.dataset.loot??b.dataset.story??(/^(daily|fullweek|nextstep|actual)/.test(act)?act:null),now=e.timeStamp;
         if(name==null)pressed=null;
         else if(e.detail){
-          if(pressed?.name===name&&now-pressed.at<(act==='fullweek'?420:250))return;
+          // After the last step the week button stands where that one was.
+          if(act==='fullweek'&&pressed?.name==='nextstep'&&now-pressed.at<900)return;
+          if(pressed?.name===name&&now-pressed.at<(['fullweek','nextstep'].includes(act)?420:250))return;
           pressed={name,at:now};
         }
         if(act==='wear'){pack.best();$('.lootGot button')?.focus({preventScroll:true});return;}
@@ -405,7 +422,7 @@
         if(act==='fullweek'&&Moments.hurry())return;
         // Guardian Frontier's pieces open where its button was. A quick second press hasn't
         // seen them yet.
-        if(act?.startsWith('take')&&performance.now()-opened<600&&!taped())return;
+        if(act?.startsWith('take')&&e.timeStamp-opened<600&&!taped())return;
         if(!['notes','history'].includes(act)&&often==null){got=null;if(act!=='pick')picking=false;}
         if(loot){
           pressedLoot=loot;
@@ -453,10 +470,10 @@
         // The button that was pressed keeps the focus. Where it is gone, the next one takes over.
         const key=['data-loot','data-times','data-story','data-bag'].find(k=>b.hasAttribute(k));
         const same=root.querySelector('['+key+'="'+b.getAttribute(key)+'"]');
-        const heir=same&&!same.disabled?same:act==='compass'?$('.offer'):got?$('[data-bag=compass]'):act.startsWith('take')?$('[data-bag=pick]'):loot?$('#practice'):step!=null?$('[data-bag=story]')??root.querySelector('[data-loot]'):null;
+        const heir=same&&!same.disabled?same:act==='compass'?$('.offer'):got?$('[data-bag=compass]'):act.startsWith('take')?$('[data-bag=pick]'):loot?$('#practice'):step!=null?$('[data-bag=nextstep]')??$('[data-bag=story]')??root.querySelector('[data-loot]'):null;
         heir?.focus({preventScroll:true});
         if(act==='compass')$('.compassOptions').scrollIntoView({block:'nearest'});
-        else if(picking)$('.frontierPicks').scrollIntoView({block:'nearest'});
+        else if(picking)$('.frontierPicks')?.scrollIntoView({block:'nearest'});
         else if(got&&act.startsWith('claim'))$('.compassGot').scrollIntoView({block:'nearest'});
       };
       ctx.persist();

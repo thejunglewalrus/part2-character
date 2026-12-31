@@ -10,7 +10,7 @@
   const mat=(image,title,qty)=>'<div class="material"><img src="assets/'+image+'.webp" alt=""><span>'+title+'</span><b>'+qty+'</b></div>';
   const act=(id,txt,css='secondary',disabled=false)=>'<button data-forge="'+id+'" class="'+css+'" '+(disabled?'disabled':'')+'>'+txt+'</button>';
   const btn=(id,txt,disabled=false)=>act(id,txt,'forgeAction',disabled);
-  const titles={refine:'Refine',hone:'Slot honing',magic:'Magick Infusion'};
+  const titles={refine:'Refine',hone:'Honing',magic:'Magick Infusion'};
   const sequence=[6,7,0,1,2,3,4,5,15,14,8,9,10,11,12,13];
   // The drawn scene shrinks with the window. Below 800 pixels high its prices and
   // counts would drop under 10 pixels, so a laptop window gets the flowing layout
@@ -106,7 +106,7 @@
       const isAncient=item.tier===4&&item.grade===6;
       const costPerRoll=Dismantle.price(s,slot);
       const {stone,owned,gold,reason}=costPerRoll;
-      const tuning='<div class="tuneCost"><div class="tuneStock"><img src="assets/'+stone.file+'.webp" alt=""><span>'+slot.group+' stone</span>'+
+      const tuning='<div class="tuneCost"><div class="tuneStock"><img src="assets/'+stone.file+'.webp" alt=""><span>Tuning Stone</span>'+
         '<strong class="'+(owned?'up':'down')+'" data-stones="'+slot.group+'">'+owned+' / 1</strong></div>'+
         '<span class="tuneFee"><small>Cost in Korea</small>'+n(gold)+' Gold</span>'+act('salvage','Dismantle','toSalvage')+'</div>';
       const lines=Array.from({length:5},(_,i)=>{
@@ -122,13 +122,13 @@
       return '<div class="subForge"><button data-bank="0" aria-pressed="'+(active<8)+'">Gear</button><button data-bank="1" aria-pressed="'+(active>=8)+'">Accessories</button></div>'+
         '<div class="vProgress" data-ui="progress">Refine '+p.refine+' ('+item.level+') <b>'+(bonusOnly?'Special +'+selected.special+'%':cap?'Maximum':'→ '+(p.refine+1)+' ('+(item.level+5)+')')+'</b></div>'+
         (isAncient?'<div class="ancientBox"><div class="forgeLines">'+lines+'</div>'+tuning+'</div>'+
-          '<div class="tuneHelp" data-ui="help">'+(p.refine===0?'Refine once to open your first line.':reason?'<span class="down">'+reason+'.</span> '+(!owned?'Dismantle Tier 4 Ancient '+slot.group.toLowerCase()+' gear.':''):'Each ↻ reroll costs 1 '+slot.group+' stone and '+n(gold)+' Gold in Korea.')+'</div>':
+          '<div class="tuneHelp" data-ui="help">'+(p.refine===0?'Refine once to open your first line.':reason?'<span class="down">'+reason+'.</span> '+(!owned?'Requests, Guardian Frontier and dismantled Ancient gear give them.':''):'Each ↻ reroll costs 1 '+slot.group+' Tuning Stone and '+n(gold)+' Gold in Korea.')+'</div>':
           '<div class="fireRing"><div><b>'+(cap?'MAX':'+'+(p.refine+1))+'</b><span>'+(cap?item.level:item.level+5)+'</span></div></div>')+
         (cap?'':'<div class="feedRow"><div class="vPreview">'+icon(slot,item)+'<span>'+(selected?'Material selected':'No matching spare')+'<small>'+item.rarity+' '+slot.kind+' · '+(selected?choices.length+' in bag':'Refine 0')+(selected?.special?' · +'+selected.special+'% special':'')+'</small></span></div>'+
           (selected?act('choose','Choose in bag'):act('bag','Check bag'))+'</div>'+
           '<div class="forgeAct"><div class="forgeCost"><div>Cost in Korea'+(cost&&P.priceEstimated(p)?' <small>estimate</small>':'')+'</div><b>'+(cost?n(cost)+' Gold':P.refineSilver(p)?n(P.refineSilver(p))+' Silver':'Unverified')+'</b></div>'+
           '<div class="forgeBtns">'+act('rewards','Get loot')+btn('refine',bonusOnly?'Transfer bonus':'Refine',!selected||blocked)+'</div>'+(selected?shortage(missing):'')+'</div>')+
-        '<p class="vNote">'+(bonusOnly?'Consumes the special duplicate. Level and Refine lines stay unchanged.':cap?'This piece has reached Refine 5.':!selected?'Get loot to find another unrefined '+item.rarity+' '+slot.kind+'.':isAncient?'Refine consumes one duplicate and opens a new line.':'Consumes one unrefined matching piece. Random lines open on Tier 4 Ancient items.')+'</p>';
+        '<p class="vNote">'+(bonusOnly?'Consumes the special duplicate. Level and Refine lines stay unchanged.':cap?'This piece has reached Refine 5.'+(item.grade<6?' A better rarity has to drop.':''):!selected?'Get loot to find another unrefined '+item.rarity+' '+slot.kind+'.':isAncient?'Refine consumes one duplicate and opens a new line.':'Consumes one unrefined matching piece. Random lines open on Tier 4 Ancient items.')+'</p>';
     }
     const powerLine=v=>v?.trial?'<span class="powerTrial" data-ui="trial"><small>Combat Power</small> '+v.now+' <i aria-hidden="true">›››</i> <b class="'+v.trial.css+'">'+v.trial.next+' '+arrow[v.trial.css]+'</b>'+(v.trial.pct?' <small>'+v.trial.pct+'</small>':'')+'</span>':'';
     function magic(s,slot){
@@ -214,9 +214,9 @@
         const bonusOnly=p.refine===5&&!!selected,cap=p.refine>=5&&!bonusOnly,ancient=item.tier===4&&item.grade===6;
         const {stone,owned,gold,reason}=Dismantle.price(s,slot);
         Object.assign(v,{cost,estimated:!!cost&&P.priceEstimated(p),coins:P.refineSilver(p),selected,matches:choices.length,missing,blocked,bonusOnly,cap,ancient,stone,owned,fee:gold,
-          lines:Array.from({length:5},(_,i)=>lineInfo(s,slot,p,i)),pools:[1,3].map(line=>R.refine(slot,line,p.lines?.support??ctx.role())),capText:'This piece has reached Refine 5.',
+          lines:Array.from({length:5},(_,i)=>lineInfo(s,slot,p,i)),pools:[1,3].map(line=>R.refine(slot,line,p.lines?.support??ctx.role())),capText:'This piece has reached Refine 5.'+(item.grade<6?' A better rarity has to drop.':''),
           note:!selected&&!cap?'Get loot to find another unrefined '+item.rarity+' '+slot.kind+'.':'Consumes one unrefined matching piece. Refine always succeeds.',
-          help:p.refine===0?'Refine once to open your first line.':reason?reason+'. '+(!owned?'Dismantle Tier 4 Ancient '+slot.group.toLowerCase()+' gear.':''):''});
+          help:p.refine===0?'Refine once to open your first line.':reason?reason+'. '+(!owned?'Requests, Guardian Frontier and dismantled Ancient gear give them.':''):''});
       }else if(mode==='hone'){
         const h=P.honeInfo(s,slot.id),gains=HoningGains[armor?'armor':slot.id===6?'weapon':'vambraces'];
         const extra=armor?'Great Needle':'Great Ember';
@@ -237,6 +237,15 @@
       return v;
     }
     const bagButton=(s,slot)=>act('bag',scrolls.away(slot,mode)?'Scroll prices':'Inventory ('+Supply.count(s)+')');
+    // What the drawn vendor explains behind its question marks, for every smaller screen. It
+    // stays open while somebody works below it.
+    let telling=false;
+    function tell(s,slot,p){
+      const say=ForgeView.about,item=P.stats(p),ancient=item.tier===4&&item.grade===6;
+      const parts=mode==='hone'?[say.honing()]:mode==='magic'?[say.infusion({support:s.magic[slot.id].support}),say.rework({artifact:slot.group==='Artifact'})]:
+        [say.material({rarity:item.rarity,kind:slot.kind}),...(ancient?[say.lines({pools:[1,3].map(line=>R.refine(slot,line,p.lines?.support??ctx.role()))}),say.reroll({group:slot.group,fee:Dismantle.price(s,slot).gold})]:[])];
+      return '<details class="vTell"'+(telling?' open':'')+'><summary aria-label="How it works">'+(wide.matches?'<em>How it works</em>':'How '+({refine:'Refine',hone:'honing',magic:'Magick Infusion'})[mode]+' works')+'</summary><div class="vTellBox">'+parts.join('')+'</div></details>';
+    }
     // The bag beside the vendor stays where it is.
     function put(html){
       const old=$('#content>.growth');
@@ -263,18 +272,22 @@
       const view=mode==='magic'?magic(s,slot):mode==='hone'?hone(s,slot):refine(s,slot,p);
       put('<div class="growth '+mode+'"><div class="forgeTabs">'+Object.entries(titles).map(([k,title])=>'<button data-station="'+k+'" aria-pressed="'+(k===mode)+'">'+svg(k==='magic'?'reset':k==='hone'?'gear':'crown')+title+'</button>').join('')+'</div>'+
         (power&&!narrow.matches?plate(power):'')+'<div class="forgeLayout">'+rail(s)+'<section class="forgeScene"><div class="vArt"></div><div class="forgeInner">'+top(s,slot,p)+view+
-        '<div role="status" class="forgeMessage '+(success?'up':feedback?'':'idle')+'">'+(feedback||'Inventory and upgrade costs follow this build.')+'</div></div></section></div>'+
+        '<div role="status" class="forgeMessage '+(success?'up':feedback?'':'idle')+'">'+(feedback||'Inventory and upgrade costs follow this build.')+'</div>'+(wide.matches?'':tell(s,slot,p))+'</div></section></div>'+
         '<div class="forgeFooter">'+bagButton(s,slot)+'<span>Spent · '+n(s.spend)+' Gold</span>'+
-        Moments.practice()+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div></div>');
+        Moments.practice()+(wide.matches?tell(s,slot,p):'')+act('details','Compare gear')+act('odds','Odds & exact rolls')+'</div></div>');
       FX.ambient($('.forgeScene'),mode);
       inventory.vendor(active,mode,mode==='refine'?material(s,p).selected?.uid:null,uses(s,slot,p));
       FX.ready(mode,s,active);
       const flow=$('.growth');
+      flow.querySelector('.vTell').ontoggle=e=>{telling=e.target.open;};
       if(mode==='hone'&&!Marker.quiet())Notes.honeFlow(flow,{info:P.honeInfo(s,slot.id),ahead:P.honeAhead(s,slot.id),name:slot.name});
       if(mode==='magic'&&Notes.wanted()&&better(s,slot))Notes.saveFlow(flow,s.magic[slot.id].draft.remaining&&(Supply.free||Supply.owned(s,controller(s.magic[slot.id]))>0));
       bind(flow,s,slot,p,focus);
     }
     function bind(box,s,slot,p,focus){
+      // With the bag beside it there is nothing to check. Get loot is right there.
+      const beside=document.querySelector('#playerBag')?.offsetWidth;
+      box.querySelectorAll('.feedRow [data-forge=bag],.fgSmall[data-forge=bag]').forEach(b=>{b.hidden=!!beside;});
       scrolls.draw(box,slot,mode);
       if(box.querySelector('.mkSave'))Notes.far(box);
       // The honing, Phase and Save screens are cut to the panel. On a tablet or a
@@ -350,7 +363,7 @@
           scene={kind:'reroll',line:i,flash:lines.lines[i].step===6&&!had};
           set(slot,next);
           const now=R.refineValue(slot,i,lines.lines[i],lines.support);
-          feedback='Line '+(i+1)+' · '+now.name+' +'+now.value+(now.flash?' ✦ Flash':'')+(Supply.free?'':' · −1 '+slot.group.toLowerCase()+' stone · −'+n(Dismantle.price(s,slot).gold)+' Gold');
+          feedback='Line '+(i+1)+' · '+now.name+' +'+now.value+(now.flash?' ✦ Flash':'')+(Supply.free?'':' · −1 '+slot.group+' Tuning Stone · −'+n(Dismantle.price(s,slot).gold)+' Gold');
           selector='[data-convert="'+i+'"]';success=true;
         }else if(cmd==='hone'||cmd==='multi'){
           const h=P.honeInfo(s,active),cost=honeCost(active,h);
@@ -441,10 +454,13 @@
     function unhelp(){
       const open=document.querySelectorAll('.fgQ[aria-expanded=true]');
       for(const b of open)b.setAttribute('aria-expanded',false);
-      return open.length>0;
+      // The box over the vendor on a laptop is one of them. Below the buttons it is in nobody's way.
+      const box=document.querySelector('.forgeFooter .vTell[open]');
+      if(box){telling=false;box.open=false;}
+      return open.length>0||!!box;
     }
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&unhelp()){e.preventDefault();e.stopPropagation();}},true);
-    document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fgQ,.fgHelp'))unhelp();},true);
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fgQ,.fgHelp,.vTell'))unhelp();},true);
     wide.addEventListener('change',relayout);
     narrow.addEventListener('change',()=>{if(ctx.power()!==null)redraw();});
     tall.addEventListener('change',relayout);

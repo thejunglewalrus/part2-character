@@ -6,11 +6,16 @@
 // docs: https://lostark.bible/help/oauth-api
 (function(global){
   'use strict';
+  const W=typeof module!=='undefined'&&module.exports?require('./whole.js'):global.Whole;
   const HOST='https://lostark.bible',SCOPE='rosters loadouts';
   // The app's public name at Lost Ark Bible. Its two addresses are registered there. A copy on
   // the owner's own computer goes by the app's test name, kept in that browser.
   const CLIENT='tsnywd4b5wer2uyfczz7rxs7lu';
   const client=()=>{try{return location.hostname.startsWith('local')&&localStorage.getItem('bible-client')||CLIENT;}catch{return CLIENT;}};
+  // Where a typed name is looked up, without a login: our own small server, which answers like
+  // Lost Ark Bible's login API does. Empty until it is up, and then the page shows nothing of it.
+  const FINDER='';
+  const finder=()=>{try{return location.hostname.startsWith('local')&&localStorage.getItem('bible-names')||FINDER;}catch{return FINDER;}};
   // ---------- reading a loadout ----------
   // The page's six old pieces in its order, by the names Lost Ark Bible has for them.
   const parts=['weapon','head','shoulder','upper_body','lower_body','hand'];
@@ -47,7 +52,7 @@
     return {six,honing:[...worn.map((i,k)=>open.includes(k)?null:honed(i)),honed(all.find(i=>i.slot==='bracer'))],guessed:open,support:!!loadout.battlePoint?.isSupport,updated:loadout.lastUpdated};
   }
   // Everybody on the account, the highest first.
-  const people=answer=>(answer?.rosters||[]).flatMap(r=>(r.characters||[]).map(c=>({name:String(c.name),job:String(c.class),level:Number(c.ilvl)||0,region:String(r.region),world:String(r.world??'')}))).sort((a,b)=>b.level-a.level);
+  const people=answer=>(answer?.rosters||[]).flatMap(r=>(r.characters||[]).map(c=>({name:String(c.name),job:String(c.class),level:Number(c.ilvl)||0,region:String(r.region),world:String(r.world??''),seen:Number(c.lastUpdate)||0}))).sort((a,b)=>b.level-a.level);
   // Class names as the Western client writes them.
   const jobs={destroyer:'Destroyer',warlord:'Gunlancer',berserker:'Berserker',berserker_female:'Slayer',holyknight:'Paladin',holyknight_female:'Valkyrie',
     battle_master:'Wardancer',battle_master_male:'Striker',infighter:'Scrapper',infighter_male:'Breaker',force_master:'Soulfist',lance_master:'Glaivier',
@@ -79,10 +84,10 @@
   }
   const form=data=>({method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data)});
   // Back from there. The code leaves the address at once, whatever comes of it. Answers
-  // 'none' when this is no return, 'in', or 'denied' or 'failed'.
+  // 'none' when this is no return, 'again' after reopen(), 'in', or 'denied' or 'failed'.
   async function back(){
     const q=new URLSearchParams(location.search),{again,verifier,state}=trip.read();
-    if(again){trip.keep(null);if(known())return 'in';}
+    if(again){trip.keep(null);return 'again';}
     if(!q.has('state')||!q.has('code')&&!q.has('error'))return 'none';
     history.replaceState(history.state,'',location.pathname+location.hash);trip.keep(null);
     if(!state||state!==q.get('state'))return 'failed';
@@ -95,7 +100,7 @@
       return 'in';
     }catch{return 'failed';}
   }
-  // The list on the page itself, from a practice link where somebody is logged in already.
+  // The window on the page itself, from a practice link where no login is needed first.
   function reopen(){trip.keep({again:true});location.assign(here());}
   // The key stops working there too, not only here. False when they didn't confirm it.
   async function logout(){
@@ -103,18 +108,36 @@
     if(!token)return true;
     try{return (await fetch(HOST+'/oauth/revoke',{...form({token,client_id:client()}),keepalive:true})).ok;}catch{return false;}
   }
+  // Nobody waits longer than this for one answer.
+  const soon=()=>global.AbortSignal?.timeout?.(15000);
   async function ask(path){
-    const r=await fetch(HOST+path,{headers:{Authorization:'Bearer '+key().token}});
+    const r=await fetch(HOST+path,{headers:{Authorization:'Bearer '+key().token},signal:soon()});
     if(r.status===401||r.status===403){forget();throw new Error('login');}
     if(r.status===404)return null;
     if(!r.ok)throw new Error('busy');
     return r.json();
   }
   const roster=async()=>people(await ask('/api/oauth/rosters'));
-  const character=async who=>gear(pick((await ask('/api/oauth/loadouts/'+encodeURIComponent(who.name)+'?region='+encodeURIComponent(who.region)))?.loadouts));
+  // Levels and honing, and everything else whole.js counts. Null when there is no complete gear.
+  const count=answer=>{const best=pick(answer?.loadouts),got=gear(best);return got&&{gear:got,who:W.read(best)};};
+  const character=async who=>count(await ask('/api/oauth/loadouts/'+encodeURIComponent(who.name)+'?region='+encodeURIComponent(who.region)));
+
+  // ---------- a typed name ----------
+  // The same two questions as above for anybody who isn't hidden. The key is never sent there.
+  const finds=()=>!!finder()&&possible();
+  async function seek(who,more=''){
+    const r=await fetch(finder()+'/'+encodeURIComponent(who.region)+'/'+encodeURIComponent(who.name)+more,{signal:soon()});
+    if(r.status===404)return null;
+    if(!r.ok)throw new Error('busy');
+    return r.json();
+  }
+  const find=who=>({
+    async roster(){const all=people(await seek(who));if(!all.length)throw new Error('none');return all;},
+    character:async p=>count(await seek(p,'/loadouts'))
+  });
   // Somebody logged out in another tab, or in as somebody else.
   const changed=tell=>global.addEventListener?.('storage',e=>{if(e.key===KEY||e.key===null)tell();});
-  const api={parts,level,pick,gear,people,job,jobs,possible,known,login,back,reopen,changed,logout,roster,character};
+  const api={parts,level,pick,gear,people,job,jobs,possible,known,login,back,reopen,changed,logout,roster,character,finds,find};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.Bible=api;
 })(globalThis);

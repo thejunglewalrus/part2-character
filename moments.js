@@ -122,7 +122,7 @@
     }
   }
   // Interface sounds that need no knowledge of what a button does.
-  const plain='.titlebar button,#scenarios button,.breakpoints button,.stagePicker button,.viewSwitch button,.viewControls button,.wardrobe button,.primary,.secondary,.raidCard button,.weekGo,.frontierPicks button,.weekRow button,.lootTimes button,.storySteps button,.realDrops button,.packTools button,.pageBtns button,.fgTabs button,.fgBanks button,.fgRail button,.forgeTabs button,.subForge button,.vList button,.fgSmall,.planBar button,.offer,.salGrades button,.breakpoint';
+  const plain='.titlebar button,#roster button,.startFrom button,.stagePicker button,.viewSwitch button,.viewControls button,.wardrobe button,.primary,.secondary,.raidCard button,.weekGo,.frontierPicks button,.weekRow button,.lootTimes button,.storySteps button,.realDrops button,.packTools button,.pageBtns button,.fgTabs button,.fgBanks button,.fgRail button,.forgeTabs button,.subForge button,.vList button,.fgSmall,.planBar button,.offer,.salGrades button,.breakpoint';
   document.addEventListener('click',e=>{
     const b=e.target.closest?.('button,select,input[type=checkbox]');
     if(!b||b.disabled||b.closest('#presentBar,.fxCurtain'))return;

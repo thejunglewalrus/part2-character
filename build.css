@@ -1,6 +1,5 @@
 /* Build controls remain available without hiding any equipped slot. */
 .scenarioBar{display:flex;align-items:stretch;margin:0 16px;border-bottom:1px solid #46423b}
-#scenarios{margin:0;border:0;flex:1}
 .planBar{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:14px}
 .planBar select{font-size:14px;background:#171b23;color:#dccbb4;height:33px;padding:2px 4px;border-color:#504941;cursor:pointer}
 .planBar button{min-height:33px;padding:4px 10px;gap:5px;color:#dec8a5}
@@ -43,25 +42,19 @@
 .maxed .slot:is(:hover,:focus-visible) .icon{box-shadow:0 0 0 2px #ffd792,0 0 14px #ffcf77}
 .maxed .glow{background:radial-gradient(ellipse at 50% 5%,#e8ad573b,transparent 67%),radial-gradient(ellipse 29% 2% at 50% 97%,#e0b68766,transparent)}
 @media (max-width:1080px){
-  #scenarios button{min-width:0;padding-inline:13px;font-size:15px;gap:6px}
   .planBar{gap:5px}
   #maxBuild,.planBar button{padding-inline:8px}
 }
 @media(max-width:960px){
   .scenarioBar{margin:0 10px}
-  #scenarios .count{display:none}
-  #scenarios button{font-size:14px;padding-inline:10px}
   #undoMax svg{display:none}
 }
 @media(max-width:815px){
   .scenarioBar{flex-direction:column}
-  #scenarios{flex:auto}
-  #scenarios button{flex:1;font-size:15px}
   .planBar{justify-content:center;border-top:1px solid #494034;padding:6px 0;gap:7px}
 }
 @media(max-width:700px){
   .scenarioBar{margin:0 8px}
-  #scenarios button{font-size:14px;padding-inline:2px}
   .planBar{padding:3px 0;justify-content:flex-end;gap:5px}
   .planBar select{margin-left:auto}
   #undoMax{margin-right:auto}
@@ -87,7 +80,6 @@
   #cards .chosenRefines b{margin-left:auto}
 }
 @media(max-width:390px){
-  #scenarios button{font-size:12.5px}
   .planBar{gap:4px}
   #maxBuild,.planBar button{padding-inline:5px}
   #maxBuild svg,#rollTotals svg{display:none}
